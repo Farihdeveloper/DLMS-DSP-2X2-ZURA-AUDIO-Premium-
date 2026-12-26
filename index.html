@@ -124,7 +124,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 <div id="presetToast" class="preset-toast" hidden><div><strong id="presetToastTitle"></strong><div id="presetToastText" role="status" aria-live="polite" aria-atomic="true"></div></div><button id="presetToastClose" aria-label="Tutup notifikasi preset">×</button></div>
 <div class="wrap">
 <header class="row">
- <strong style="color:#38bdf8;font-size:14px">DLMS MINI DSP 2x2 ZURA AUDIO <small style="color:#94a3b8">V3.0 • PROFESSIONAL EDITION</small></strong>
+ <strong style="color:#38bdf8;font-size:14px">DLMS MINI DSP 2x2 ZURA AUDIO <small style="color:#94a3b8">V3.1 • PROFESSIONAL EDITION</small></strong>
  <div class="row" id="pre"></div>
  <div class="v3-toolbar"><label>Workspace <select id="v3Mode" aria-label="Mode workspace"><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label><button id="tuneLock" aria-pressed="false" title="Kunci kontrol tuning; transport tetap tersedia">LOCK TUNING</button></div>
  <span id="presetState" class="preset-state" role="status">FLAT / DEFAULT</span>
@@ -205,12 +205,8 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
    <div class="row"><button id="wsUndo" disabled>UNDO</button><button id="wsRedo" disabled>REDO</button><span id="wsHistory" class="mut">0 langkah</span></div>
    <span class="mut">Recall saat STOP; mute tetap sesuai kondisi terkini.</span>
   </section>
-  <section class="ws-group"><h3>A/B Compare</h3>
-   <div class="row"><button id="wsSaveA">STORE A</button><button id="wsRecallA" disabled>RECALL A</button><button id="wsSaveB">STORE B</button><button id="wsRecallB" disabled>RECALL B</button></div>
-   <span id="wsAB" class="mut">A dan B kosong.</span>
-  </section>
  </div>
- <div class="ws-bottom"><span id="wsSelected" class="mut"></span><span id="wsStatus" role="status" aria-live="polite" class="mut">Paste, undo/redo, dan recall A/B memerlukan STOP.</span></div>
+ <div class="ws-bottom"><span id="wsSelected" class="mut"></span><span id="wsStatus" role="status" aria-live="polite" class="mut">Paste, undo/redo, memerlukan STOP.</span></div>
 </details>
 <div class="main">
  <div>
@@ -1316,7 +1312,11 @@ function setRun(on,expectedCapture=null,expectedFileEpoch=null){
    if(!running){if(generatedKind($('kind').value)){sourceRevision++;testElapsed=0;}running=true;lastBeat=performance.now();flushSend();startFile();setOutputGate();}
    else{flushSend();startFile();setOutputGate();}
   }else{
-   mCancel("Audio STOP.");running=false;setOutputGate(true);flushSend();stopFile();stopTab();clearMeters();
+   mCancel("Audio STOP.");running=false;
+   // Turunkan gain sampai nol selagi context masih berjalan, baru matikan dan suspend.
+   if(ctx&&outputGate&&ctx.state==='running'){const g=outputGate.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(0,t,.005);g.setValueAtTime(0,t+.04);await new Promise(r=>setTimeout(r,70));}
+   else setOutputGate(true);
+   flushSend();stopFile();stopTab();clearMeters();
    if(ctx&&ctx.state==='running')await ctx.suspend();
   }
   updateAudioInfo();
@@ -2500,9 +2500,9 @@ function setName(c,v){NM[c]=v.trim().slice(0,12)||DEF[c];sset('names',JSON.strin
 function loadNames(){try{const a=JSON.parse(sget('names'));DEF.forEach((d,c)=>NM[c]=String(a[c]||d).slice(0,12));}catch(e){}labels();}
 
 /* ---------- V2.2 professional workspace ---------- */
-const WS_MAX=48,WS_AB={A:null,B:null};
-let wsABDiff="",wsReady=false,wsRestoring=false,wsHistory=[],wsIndex=-1,wsLastGroup='',wsLastTime=0,wsClipboard=null,wsPasteArm=null;
-// Mute is a safety control, never restored by history, paste or A/B.
+const WS_MAX=48;
+let wsReady=false,wsRestoring=false,wsHistory=[],wsIndex=-1,wsLastGroup='',wsLastTime=0,wsClipboard=null,wsPasteArm=null;
+// Mute is a safety control, never restored by history or paste.
 function wsKey(s){return JSON.stringify([s.cfg.map(v=>v.map((x,p)=>p===MUTE?0:x)),s.routing,s.dynamics,s.phase,s.advanced]);}
 function wsEntry(){const data=snap();return {data,key:wsKey(data)};}
 function wsInit(){wsHistory=[wsEntry()];wsIndex=0;wsLastGroup='';wsLastTime=0;wsReady=true;wsRefresh();}
@@ -2562,25 +2562,6 @@ function wsStep(direction){
  if(!wsRecall(wsHistory[next].data,direction<0?'Undo berhasil.':'Redo berhasil.',false))return false;
  wsIndex=next;wsLastGroup='';wsLastTime=0;wsRefresh();return true;
 }
-function wsStoreAB(which){
- if(!['A','B'].includes(which))return false;
- WS_AB[which]=wsEntry();wsABDiff=wsDiff(WS_AB.A,WS_AB.B);wsStatus('Snapshot '+which+' disimpan dalam sesi. Audio tidak berubah.');wsRefresh();return true;
-}
-function wsRecallAB(which){
- if(!['A','B'].includes(which)||!WS_AB[which])return false;
- return wsRecall(WS_AB[which].data,'Snapshot '+which+' diterapkan.',true);
-}
-function wsDiff(a,b){
- if(!a||!b)return '';
- let count=0;for(let c=0;c<4;c++){const x=a.data,y=b.data;
-  for(let p=0;p<NP;p++)if(p!==MUTE&&x.cfg[c][p]!==y.cfg[c][p])count++;
-  if(JSON.stringify(x.dynamics[c])!==JSON.stringify(y.dynamics[c]))count++;
-  if(JSON.stringify(x.phase[c])!==JSON.stringify(y.phase[c]))count++;
-  if(JSON.stringify(x.advanced[c])!==JSON.stringify(y.advanced[c]))count++;
- }
- for(let c=0;c<2;c++)for(let i=0;i<2;i++)if(JSON.stringify(a.data.routing[c][i])!==JSON.stringify(b.data.routing[c][i]))count++;
- return count+' perbedaan parameter/grup';
-}
 function fwExportProfile(s=snap()){
  const q=validatedPreset(s);
  if(q.advanced.some(advEnabled))throw Error("Gate/Dynamic EQ masih Virtual/PWA-only; nonaktifkan pada semua kanal sebelum ekspor ESP32.");
@@ -2611,16 +2592,11 @@ function wsRefresh(){
  $('wsClipboard').textContent=clip?'Clipboard: '+NM[clip.c]+' · '+(clip.scope==='eq'?'PEQ + GEQ':'Processing DSP'):'Clipboard kosong.';
  $('wsUndo').disabled=!allowed||wsIndex<=0;$('wsRedo').disabled=!allowed||wsIndex>=wsHistory.length-1;
  $('wsHistory').textContent=wsIndex+' undo / '+(wsHistory.length-1-wsIndex)+' redo';
- $('wsRecallA').disabled=!allowed||!WS_AB.A;$('wsRecallB').disabled=!allowed||!WS_AB.B;
- const key=wsHistory[wsIndex]?.key;
- $('wsAB').textContent=(WS_AB.A?'A: tersimpan'+(key===WS_AB.A.key?' (aktif)':''):'A: kosong')+' · '+(WS_AB.B?'B: tersimpan'+(key===WS_AB.B.key?' (aktif)':''):'B: kosong')+(wsABDiff?' · '+wsABDiff:'');
 }
 $('wsLinkIn').onchange=()=>wsSetLink(1,$('wsLinkIn').value);
 $('wsLinkOut').onchange=()=>wsSetLink(0,$('wsLinkOut').value);
 $('wsCopy').onclick=()=>wsCopy();$('wsPaste').onclick=()=>wsPaste();
 $('wsUndo').onclick=()=>wsStep(-1);$('wsRedo').onclick=()=>wsStep(1);
-$('wsSaveA').onclick=()=>wsStoreAB('A');$('wsSaveB').onclick=()=>wsStoreAB('B');
-$('wsRecallA').onclick=()=>wsRecallAB('A');$('wsRecallB').onclick=()=>wsRecallAB('B');
 function start(s){
  if(s?.cfg){try{apply(s);}catch(e){notice('Snapshot lama tidak valid; setelan default dipakai.','warn');}}
  else{const l=sget('lastq');if(l!==null&&l!==''&&used(+l)){slot=+l;load(slot);}}
