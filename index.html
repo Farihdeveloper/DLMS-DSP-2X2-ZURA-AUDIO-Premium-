@@ -124,7 +124,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 <div id="presetToast" class="preset-toast" hidden><div><strong id="presetToastTitle"></strong><div id="presetToastText" role="status" aria-live="polite" aria-atomic="true"></div></div><button id="presetToastClose" aria-label="Tutup notifikasi preset">×</button></div>
 <div class="wrap">
 <header class="row">
- <strong style="color:#38bdf8;font-size:14px">DLMS MINI DSP 2x2 ZURA AUDIO <small style="color:#94a3b8">V3.1 • PROFESSIONAL EDITION</small></strong>
+ <strong style="color:#38bdf8;font-size:14px">DLMS MINI DSP 2x2 ZURA AUDIO <small style="color:#94a3b8">V3.2 • PROFESSIONAL EDITION</small></strong>
  <div class="row" id="pre"></div>
  <div class="v3-toolbar"><label>Workspace <select id="v3Mode" aria-label="Mode workspace"><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label><button id="tuneLock" aria-pressed="false" title="Kunci kontrol tuning; transport tetap tersedia">LOCK TUNING</button></div>
  <span id="presetState" class="preset-state" role="status">FLAT / DEFAULT</span>
@@ -2604,4 +2604,42 @@ function start(s){
 }
 start();wsInit();wsLatencyRefresh();updatePlaylistUI(true);
 if(location.protocol!=='file:'&&'serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PWA SW:',e.message));
-</script></body></html>
+</script><style id="layout32">
+#mbar{display:none}
+@media(min-width:1100px){
+ .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+ .wrap>header,.wrap>.main{grid-column:1/-1}.wrap>.card{margin:0;min-width:0}
+ .wrap>.main{order:1}.wrap>#v3Flow,.wrap>#wsPanel{order:2}
+ .main>:first-child{position:sticky;top:8px;align-self:start;max-height:calc(100vh - 16px);overflow:auto}
+}
+@media(max-width:759px){
+ #mbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--pan,#11161f);border-top:1px solid var(--line,#2b3a4b);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+ #mbar>div{display:flex;gap:4px}#mbar button{flex:1;padding:9px 0;font-size:12px}#mbar #mplay{width:100%;margin-bottom:5px}
+ #mbar button[aria-current=true]{background:var(--acc,#1876c2);color:#fff}
+ body{padding-bottom:110px}#presetToast{bottom:118px!important}
+ body[data-m=src] .m:not(.m-src),body[data-m=mix] .m:not(.m-mix),body[data-m=eq] .m:not(.m-eq),body[data-m=pro] .m:not(.m-pro),body[data-m=pre] .m:not(.m-pro){display:none!important}
+ body[data-m=pre] #wsPanel,body[data-m=pre] #v3Flow{display:none!important}
+ body[data-m=pro] .wrap{display:flex;flex-direction:column}body[data-m=pro] .wrap>*{order:1}body[data-m=pro] .wrap>header{order:0}body[data-m=pro] #v3Flow,body[data-m=pro] #wsPanel{order:2}
+}
+</style>
+<nav id="mbar" aria-label="Menu utama"><button type="button" id="mplay"></button><div></div></nav>
+<script>
+(()=>{
+if(typeof addEventListener!=='function'||typeof MutationObserver!=='function')return;
+const q=s=>document.querySelector(s),wrap=q('.wrap'),main=q('.main'),au=q('#au'),bar=q('#mbar');
+if(!wrap||!main||!au||main.children.length<2)return;
+const tag=(e,p)=>e.classList.add('m','m-'+p);
+for(const e of wrap.children)if(e!==main&&e.tagName!=='HEADER')tag(e,e.id==='wsPanel'||e.id==='v3Flow'?'pro':'src');
+const [mix,right]=main.children;tag(mix,'mix');
+for(const e of right.children)tag(e,e.id==='ed'||e.matches('.module-tabs')||e.querySelector('.module-tabs')?'pro':'eq');
+const play=q('#mplay'),sync=()=>{play.textContent=au.textContent;play.disabled=au.disabled};
+new MutationObserver(sync).observe(au,{childList:true,characterData:true,subtree:true,attributes:true});sync();play.onclick=()=>au.click();
+const tabs=[['src','Sumber'],['mix','Mixer'],['eq','EQ'],['pro','Proses'],['pre','Preset']];
+function show(p){document.body.dataset.m=p;[...bar.lastElementChild.children].forEach((b,i)=>b.setAttribute('aria-current',tabs[i][0]===p));
+ if(p==='pre')[...document.querySelectorAll('.module-tabs button')].find(b=>/preset/i.test(b.textContent))?.click();
+ dispatchEvent(new Event('resize'));scrollTo(0,0)}
+for(const [p,t] of tabs){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>show(p);bar.lastElementChild.append(b)}
+show('mix');
+})();
+</script>
+</body></html>
