@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DLMS Mini DSP 2x2 ZURA AUDIO — Build 7.0.2 • Professional Web Console</title><link rel="manifest" href="./manifest.webmanifest">
+<title>DLMS Mini DSP 2x2 ZURA AUDIO — Build 8.0.1 • Professional Audio Platform</title>
 <meta name="theme-color" content="#101216">
 <meta name="claude:search" content="Simulator DLMS 2x2 di browser. Fader gain dan LED meter dBFS input serta output, PEQ 15 band yang bisa digeser di spektrum, EQ 31 band, compressor, routing input, crossover, delay, limiter, FIR EQ, phase analyzer, measurement, Auto EQ, dan preset.">
 <style>
@@ -202,17 +202,18 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 #lineInput{min-width:0;flex:1 1 180px;max-width:100%;text-overflow:ellipsis}
 #lineInfo{min-height:2.7em;max-height:3.5em;overflow:auto;overflow-wrap:anywhere;line-height:1.35;margin:6px 0}
 @media(max-width:759px){#lineInput,#refreshLine{min-height:44px}.v669-line-controls label{flex-basis:100%}}
-</style></head><body data-v64-view="overview">
+</style><link rel="manifest" href="./manifest.webmanifest"></head><body data-v64-view="overview">
 <div id="presetToast" class="preset-toast" hidden><div><strong id="presetToastTitle"></strong><div id="presetToastText" role="status" aria-live="polite" aria-atomic="true"></div></div><button id="presetToastClose" aria-label="Tutup notifikasi preset">×</button></div>
 <div class="wrap">
 <header class="row">
- <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS MINI 2×2 · V7.0.2</small></div>
+ <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V8.0.1</small></div>
  <div class="row" id="pre"></div>
  <div class="v3-toolbar"><label>Workspace <select id="v3Mode" aria-label="Mode workspace"><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label><button id="tuneLock" aria-pressed="false" title="Kunci kontrol tuning; transport tetap tersedia">LOCK TUNING</button></div>
  <span id="presetState" class="preset-state" role="status">FLAT / DEFAULT</span>
  <span id="pm" class="mut"></span><div class="header-status"><span id="headerEngine" class="engine-state">STOPPED</span><span id="headerRate" class="mut">DSP belum aktif</span><button id="quickReset" hidden>RESET ENGINE</button></div>
  <button class="v4-danger" id="v4Panic" title="Mute kedua output dan hentikan audio segera" aria-label="Emergency stop: mute kedua output dan hentikan audio">EMERGENCY STOP</button>
 </header>
+<div id="v8Platform" aria-label="Professional audio platform"></div>
 <section id="sourceWorkspace" class="v41-source" aria-label="Sumber audio dan preview tab">
 <div id="sourceControls" data-v701-line="off">
 <div id="v701SourcePrimary">
@@ -1020,6 +1021,87 @@ button:hover:not(:disabled){border-color:#76a4bd}
  #sourceControls #linePanel,#sourceControls #v701Transport,#sourceControls #v701Engine{width:100%;align-self:stretch}
 }
 </style>
+<style id="v71-measure-style">
+.v71-live{border:1px solid #356079;border-top:3px solid #40bbd6;background:#11212d;padding:12px;border-radius:8px;margin:0 0 12px;min-width:0;color:#dcebf1}
+.v71-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.v71-heading h3{margin:0;color:#60d2e6;letter-spacing:.045em}.v71-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;align-items:end}
+.v71-live input,.v71-live select{max-width:100%;min-width:0}.v71-live .f{min-width:0}.v71-live [hidden]{display:none!important}
+.v71-live button{white-space:normal;min-height:32px}.v71-actions{margin:10px 0 6px;flex-wrap:wrap}.v71-status{min-height:32px;padding:6px 8px;border-radius:4px;background:#0b1923;color:#7ed5e5;font-size:12px;overflow-wrap:anywhere}
+.v71-readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.v71-readouts>div{padding:7px 8px;border:1px solid #304d60;background:#0c1a24;border-radius:4px;min-width:0}
+.v71-readouts small{color:#8baab9;font-size:10px;display:block}.v71-readouts strong{font:700 13px ui-monospace,monospace;color:#b9f0f7;overflow-wrap:anywhere}
+.v71-plot-tabs{gap:4px;flex-wrap:wrap;margin:8px 0}.v71-canvas{width:100%;height:clamp(230px,36vh,380px);display:block;border:1px solid #36556a;border-radius:5px;background:#0a1722}
+.v71-live #v71PlotLegend{min-height:30px;padding-top:4px}.v71-sub{border-top:1px solid #304c5f;margin-top:10px;padding-top:8px}.v71-sub>strong{color:#92c3d4;font-size:11px;letter-spacing:.05em}
+.v71-sub .row{flex-wrap:wrap;margin:5px 0;align-items:end;gap:6px}.v71-check{display:inline-flex;align-items:center;gap:5px;font-size:11px;min-height:32px}.v71-spl{padding:6px;background:#0a1722;color:#95e3b7;min-height:32px;border-radius:4px;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.v71-live{padding:8px}.v71-readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.v71-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.v71-canvas{height:250px}.v71-actions button{flex:1}.v71-sub .f{max-width:47%}}
+</style>
+<style>
+.v75-panel{border-color:#47798e;display:grid;gap:8px}.v75-panel>strong{color:#69cce7;letter-spacing:.045em}.v75-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;align-items:end}.v75-grid select,.v75-grid input{width:100%;min-width:0}.v75-report{padding:8px;background:#0b1b28;border:1px solid #34566a;border-radius:5px;color:#c9e1ea;line-height:1.45;overflow-wrap:anywhere}.v75-curve{width:100%;height:200px;display:block;border:1px solid #34566a;border-radius:5px}.v75-curve[hidden]{display:none}.v75-report table{width:100%;margin-top:6px}.v75-panel details{padding:7px;border:1px solid #395668;border-radius:5px}.v75-panel details summary{color:#95d6de;cursor:pointer}.v75-panel input[type=file]{max-width:100%}.v75-panel .row{flex-wrap:wrap}.v75-panel .row>*{min-width:0}@media(max-width:600px){.v75-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v75-panel button{min-height:40px}}
+</style>
+
+<style id="v8-platform-style">
+.v8-platform{padding:8px 10px;border:1px solid #38505e;border-radius:7px;background:#111c25;display:grid;gap:7px}.v8-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.v8-nav button{border:1px solid #344b58;background:#182b38;letter-spacing:.04em;color:#aec4cf;font-weight:700}.v8-nav button[aria-pressed=true]{color:#7ee2e7;border-color:#52bbcb;background:#143944}#v8NavDsp[aria-pressed=true]{color:#9dc6ff;border-color:#629ee4;background:#1b3452}#v8NavMeasure[aria-pressed=true]{color:#a0e7bd;border-color:#6acb99;background:#193d37}#v8NavProject[aria-pressed=true]{color:#d6b6fa;border-color:#a284d3;background:#342b48}.v8-state{margin-left:auto;color:#95dceb;font-size:11px;font-weight:800;white-space:nowrap}.v8-rail{display:grid;grid-template-columns:1.35fr 1fr .8fr 1fr .9fr;gap:5px}.v8-node{padding:6px 9px;background:#0c1923;border:1px solid #2b414f;border-radius:4px;min-width:0}.v8-node small,.v8-node strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v8-node small{font-size:10px;color:#8ba6b4;letter-spacing:.05em}.v8-node strong{font-size:12px;color:#dceaf1;line-height:1.5}.v8-flow-details summary{color:#95b9ca;font-size:11px;cursor:pointer}.v8-flow-details .v8-controls{margin:7px 0}.v8-section,.v8-measure-check{margin:8px 0;padding:10px;border-radius:6px;border:1px solid #385b6d;background:#132532;display:grid;gap:8px;min-width:0}.v8-section h3{color:#70d3e2;margin:0;font-size:13px;letter-spacing:.045em}.v8-head{justify-content:space-between}.v8-controls{display:flex;flex-wrap:wrap;align-items:end;gap:7px;min-width:0}.v8-controls>.f{min-width:90px;max-width:100%;flex:1}.v8-controls input,.v8-controls select{max-width:100%;min-width:0;width:100%;box-sizing:border-box}.v8-controls input[type=checkbox]{width:auto}.v8-toggle{display:flex;align-items:center;gap:5px;color:#b1cbd4;font-size:12px;padding:6px 4px}.v8-chart{width:100%;height:250px;display:block;border-radius:5px;border:1px solid #345161;box-sizing:border-box}.v8-chart.v8-short{height:180px}.v8-chart[hidden]{display:none}.v8-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px}.v8-read{padding:8px;background:#0b1b28;border:1px solid #395869;border-radius:5px;color:#cbe1e9;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.v8-check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:5px}.v8-check{border:1px solid #3b5261;background:#0c1d29;padding:6px;border-radius:4px;min-width:0}.v8-check small,.v8-check strong{display:block;overflow-wrap:anywhere}.v8-check small{font-size:10px;color:#a1b8c6}.v8-check strong{font-size:11px;color:#e6c07c}.v8-check.ready strong{color:#91e0b6}
+@media(max-width:759px){.v8-platform{padding:6px;gap:5px}.v8-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.v8-nav button{font-size:10px;min-height:36px;padding:5px 2px;white-space:normal}.v8-state{grid-column:1/-1;margin:0;text-align:right}.v8-rail{grid-template-columns:repeat(5,minmax(102px,1fr));overflow-x:auto;scrollbar-width:thin}.v8-node{padding:4px 6px}.v8-node strong{font-size:11px}.v8-chart{height:215px}.v8-controls>.f{flex:1 1 100px}.v8-controls button{min-height:38px}.v8-check-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v8-section,.v8-measure-check{padding:7px}}
+</style>
+
+
+<style id="v801-panel-layout">
+/* All sides carry the contextual accent, not just the top edge. */
+#eqCard{border:2px solid #54b5db}
+#ed{border:2px solid var(--mod,#54b5db)}
+#ed .pro-section{border:1px solid var(--mod,#54b5db)}
+#v64Gate{border:2px solid #56c8b7}
+#v64Dyn{border:2px solid #e9b26a}
+#spectrumDetails{border:2px solid #54a5c7}
+#ed .v8-section{border-color:var(--mod,#54b5db)}
+#ed .v71-live{border:1px solid #40bbd6}
+.module-tabs button.on{border:1px solid var(--mod,#54b5db)}
+.strip{border:1px solid var(--v65-accent,#54b5db)!important}
+.strip.sel{box-shadow:inset 0 0 0 1px var(--v65-accent,#54b5db)}
+/* Fit the right stack to the adjacent PEQ, not an arbitrary pixel cap. */
+.v65-process-stack>#ed{max-height:none;min-height:0;overflow:auto!important}
+#spectrumDetails #sum{height:clamp(120px,15vh,180px)!important}
+@media(min-width:1100px){
+ body[data-v64-view="detail"] .main>.v62-screen{align-items:stretch;grid-template-rows:auto}
+ body[data-v64-view="detail"] .v62-screen>.v65-process-stack{
+  display:grid;grid-template-rows:minmax(0,1fr) auto;align-self:stretch;min-height:0;
+ }
+ body[data-v64-view="detail"] .v65-process-stack>#ed{contain:size;min-height:230px;height:auto;max-height:none;align-self:stretch;scrollbar-width:thin}
+ body[data-v64-view="detail"] .v65-process-stack>#ed[data-v66-module="1"]{contain:none;min-height:0;overflow:visible!important}
+ body[data-v64-view="detail"] #eqCard{align-self:stretch;display:flex;flex-direction:column;min-height:0}
+ body[data-v64-view="detail"] #eqCard #cv{flex:1 0 auto;min-height:280px;max-height:none}
+ body[data-v64-view="detail"] #eqCard.expanded #cv{min-height:min(65vh,590px)}
+ body[data-v64-view="detail"] #eqCard>#bandctl{margin-top:auto}
+ body[data-v64-view="detail"] #spectrumDetails{align-self:end}
+}
+@media(max-width:1099px){.v65-process-stack>#ed{contain:none;max-height:none;min-height:0;height:auto}}
+/* Four channel crossover overview: paired inputs, then paired outputs. */
+.v801-x-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 7px}
+.v801-x-head h3{margin:0}
+.v801-x-pairs{display:grid;gap:7px;min-width:0}
+.v801-x-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.v801-x-card{min-width:0;background:#11212e;border:1px solid var(--xch);border-radius:6px;padding:6px;display:grid;gap:5px}
+.v801-x-select{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:25px;gap:5px;text-align:left;padding:4px 6px;border:1px solid #354f60;color:var(--xch);background:#1c2e3c;font-weight:800;white-space:normal;overflow-wrap:anywhere}
+.v801-x-select[aria-pressed="true"]{background:color-mix(in srgb,var(--xch) 15%,#152330);border-color:var(--xch);color:var(--xch)}
+.v801-x-select small{font-size:9px;color:#b1c6d0;white-space:nowrap}
+.v801-x-filter{display:grid;gap:3px;min-width:0}
+.v801-x-filter+.v801-x-filter{border-top:1px solid #345063;padding-top:5px}
+.v801-x-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,.9fr);gap:4px;align-items:center}
+.v801-x-toggle{min-height:23px;min-width:0;display:flex;justify-content:space-between;align-items:center;padding:3px 5px;font-size:10px;gap:3px;color:#b6c9d3;background:#233341}
+.v801-x-toggle.on{background:#17463f;border-color:#55b5a5;color:#a3ebd7}
+.v801-x-filter input[type=number],.v801-x-filter select{width:100%;max-width:100%;min-width:0;height:25px;padding:2px 4px;font-size:11px;box-sizing:border-box}
+.v801-x-filter input[type=range]{margin:0;min-width:0;height:14px;accent-color:var(--xch)!important}
+.v801-x-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-width:0}
+.v801-x-options label{min-width:0;display:grid;gap:2px;color:#a6bdca;font-size:9px}
+.v801-x-model{border:1px solid #486884;border-radius:5px;background:#132331;padding:6px;margin-top:7px;min-width:0}
+.v801-x-model>summary{cursor:pointer;font-weight:700;color:#9ac8fa;min-height:24px;line-height:24px}
+.v801-x-model .v8-section{border:0!important;margin:3px 0 0;padding:2px 0}
+@media(max-width:759px){
+ .v801-x-select,.v801-x-toggle,.v801-x-filter input[type=number],.v801-x-filter select{min-height:40px}
+ .v801-x-filter input[type=range]{height:24px}
+}
+@media(max-width:460px){.v801-x-row{grid-template-columns:minmax(0,1fr)}}
+</style>
+
 <script id="dsp-src">
 // Browser DSP engine; 118 base parameters retained; optional advanced dynamics packet.
 // Normalized audio: 1.0 = digital full scale (+12 dB on original ZURA meter).
@@ -1791,6 +1873,196 @@ function pWorkEstimate(p){
  return {biquads,firPairs,tp};
 }
 
+/* V7.1 continuous isolated measurement: pure analysis; executed in dedicated Worker. */
+function v71Weight(f,type){
+ if(type==='Z')return 1;
+ const f2=f*f,lo=20.6**2,hi=12194**2;
+ let r=hi*f2/((f2+lo)*(f2+hi)),db=20*Math.log10(Math.max(r,1e-30))+.06;
+ if(type==='A'){r*=f2/Math.sqrt((f2+107.7**2)*(f2+737.9**2));db=20*Math.log10(Math.max(r,1e-30))+2;}
+ return 10**(db/10);
+}
+function v71Wrap(x){return ((x+180)%360+360)%360-180;}
+function v71BandCenters(div,fs){return Array.from({length:Math.ceil(div*Math.log2(1000))+1},(_,i)=>20*2**(i/div)).filter(f=>f<=Math.min(20000,fs*.49));}
+function v71DB(p){return Number.isFinite(p)&&p>0?10*Math.log10(p):null;}
+class V71Analyzer{
+ constructor(o){
+  const fs=+o.fs,n=+o.n;if(!Number.isFinite(fs)||fs<32000||fs>96000||![8192,16384,32768].includes(n))throw Error('Sample rate/FFT measurement tidak didukung');
+  this.fs=fs;this.n=n;this.half=n/2;this.hop=n/4;this.tf=!!o.tf;this.div=[3,6,12,24].includes(+o.div)?+o.div:3;
+  this.avg=[.25,1,3,10].includes(+o.avg)?+o.avg:1;this.mask=Math.max(.3,Math.min(.99,Number(o.mask)||.7));this.cal=Array.isArray(o.cal)?o.cal:[];this.interfaceCal=Array.isArray(o.interfaceCal)?o.interfaceCal:[];this.lag=0;
+  this.cap=Math.ceil(fs*2)+n+8192;this.x=new Float32Array(this.cap);this.y=new Float32Array(this.cap);this.xr=new Float64Array(n);this.xi=new Float64Array(n);this.yr=new Float64Array(n);this.yi=new Float64Array(n);
+  this.win=Float64Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(n-1)));
+  this.norm=2/(n*this.win.reduce((a,b)=>a+b*b,0));this.corr=new Float64Array(this.half+1);this.wa=new Float64Array(this.half+1);this.wc=new Float64Array(this.half+1);
+  for(let k=1;k<=this.half;k++){const f=k*fs/n,cal=mCalAt(this.cal,f),ic=mCalAt(this.interfaceCal,f);this.corr[k]=cal===null||ic===null?NaN:10**(-(cal+ic)/10);this.wa[k]=v71Weight(f,'A');this.wc[k]=v71Weight(f,'C');}
+  this.xx=new Float64Array(this.half+1);this.yy=new Float64Array(this.half+1);this.cr=new Float64Array(this.half+1);this.ci=new Float64Array(this.half+1);this.rta=new Float64Array(this.half+1);this.refRta=new Float64Array(this.half+1);
+  this.seq=null;this.elapsed=0;this.energy=0;this.fast=0;this.slow=0;this.sampleMeterN=0;this.dropped=0;this.lastIR=null;this.irAt=-Infinity;this.reset(true);
+ }
+ reset(clearRing=false){this.frames=0;this.tfSeconds=0;this.weightSq=0;this.rtaFrames=0;this.peaks=new Map();for(const a of [this.xx,this.yy,this.cr,this.ci,this.rta,this.refRta])a.fill(0);this.since=0;this.lastIR=null;this.irAt=-Infinity;if(clearRing){this.total=0;this.seq=null;}}
+ resetSPL(){this.elapsed=0;this.energy=0;this.fast=this.slow=0;this.sampleMeterN=0;}
+ options(o){const div=+o.div,avg=+o.avg,mask=+o.mask;if([3,6,12,24].includes(div)&&div!==this.div){this.div=div;this.peaks.clear();}if([.25,1,3,10].includes(avg)&&avg!==this.avg){this.avg=avg;this.reset();}if(Number.isFinite(mask)&&mask>=.3&&mask<=.99){if(mask!==this.mask){this.lastIR=null;this.irAt=-Infinity;}this.mask=mask;}}
+ setLag(lag){if(!Number.isFinite(lag)||Math.abs(lag)>this.fs*.25)throw Error('Delay referensi di luar ±250 ms');const v=Math.round(lag);if(v!==this.lag){this.lag=v;this.reset();}}
+ read(a,offset,len){const v=new Float32Array(len);for(let i=0;i<len;i++)v[i]=a[(offset+i)%this.cap];return v;}
+ delay(){if(!this.tf||this.total<Math.round(this.fs*1.5))return {valid:false,reason:'Perlu 1,5–2 detik sinyal broadband kontinu'};const len=Math.min(this.total,Math.round(this.fs*2)),off=this.total-len,x=this.read(this.x,off,len),y=this.read(this.y,off,len),a=mLevel(x),b=mLevel(y);if(a.rms<.003||b.rms<.001||Math.max(a.peak,b.peak)>=.98)return {valid:false,reason:'Level rendah atau clipping'};return mDelay(x,y,this.fs);}
+ push(d){
+  if(!Number.isSafeInteger(d.seq)||!d.x||!d.y||d.x.length!==d.y.length||!d.x.length||d.x.length>8192)throw Error('Blok measurement tidak valid');
+  const gap=this.seq!==null&&d.seq!==this.seq+1;if(gap){this.dropped+=Math.max(1,d.seq-this.seq-1);this.reset(true);}this.seq=d.seq;
+  if(d.missing){this.reset(true);this.lastQuality='Channel referensi/mic tidak tersedia';return {quality:this.lastQuality,gap:true,frames:0};}
+  let en=0,pk=0,rp=0;
+  for(let i=0;i<d.y.length;i++){const x=d.x[i],y=d.y[i];if(!Number.isFinite(x)||!Number.isFinite(y)){this.reset(true);return {quality:'Sampel nonfinite; average direset',gap:true,frames:0};}this.x[this.total%this.cap]=x;this.y[this.total%this.cap]=y;this.total++;en+=y*y;pk=Math.max(pk,Math.abs(y));rp=Math.max(rp,Math.abs(x));}
+  const dt=d.y.length/this.fs,p=en/d.y.length;
+  if(pk>=.98||(this.tf&&rp>=.98)){this.reset(true);this.lastQuality='CLIP / mendekati full scale; turunkan level';return {quality:this.lastQuality,clip:true,frames:0};}
+  this.elapsed+=dt;this.energy+=en;this.sampleMeterN+=d.y.length;this.fast+=(p-this.fast)*(1-Math.exp(-dt/.125));this.slow+=(p-this.slow)*(1-Math.exp(-dt/1));
+  this.since+=d.y.length;if(gap)return {quality:'Sample gap · average direset',gap:true,frames:0};if(this.total<this.n+Math.abs(this.lag)||this.since<this.hop)return null;const elapsed=this.since/this.fs;this.since=0;
+  return this.analyze(elapsed);
+ }
+ analyze(dt){
+  const {n,half,lag,fs}=this,off=this.total-n-Math.abs(lag),ox=off+Math.max(0,-lag),oy=off+Math.max(0,lag);
+  this.xi.fill(0);this.yi.fill(0);let xp=0,yp=0;
+  for(let i=0;i<n;i++){const x=this.x[(ox+i)%this.cap],y=this.y[(oy+i)%this.cap];xp+=x*x;yp+=y*y;this.xr[i]=x*this.win[i];this.yr[i]=y*this.win[i];}
+  mFFT(this.yr,this.yi);if(this.tf)mFFT(this.xr,this.xi);
+  const ra=this.rtaFrames?1-Math.exp(-dt/this.avg):1;this.rtaFrames++;
+  const good=this.tf&&xp/n>=1e-5&&yp/n>=1e-6;
+  if(!good&&this.tf){this.frames=0;this.tfSeconds=0;this.weightSq=0;for(const a of [this.xx,this.yy,this.cr,this.ci])a.fill(0);this.lastIR=null;}
+  const a=this.frames?1-Math.exp(-dt/this.avg):1;
+  let z=0,aw=0,cw=0,uncal=0,peakX=0;
+  for(let k=1;k<=half;k++){const r=this.yr[k],i=this.yi[k],p=(r*r+i*i),s=k===half?this.norm*.5:this.norm;
+   this.rta[k]+=ra*(p*s-this.rta[k]);const v=this.rta[k];uncal+=v;z+=v;aw+=v*this.wa[k];cw+=v*this.wc[k];
+   if(this.tf){const u=this.xr[k],j=this.xi[k],xx=u*u+j*j;this.refRta[k]+=ra*(xx*s-this.refRta[k]);if(good){this.xx[k]+=a*(xx-this.xx[k]);this.yy[k]+=a*(p-this.yy[k]);this.cr[k]+=a*(r*u+i*j-this.cr[k]);this.ci[k]+=a*(i*u-r*j-this.ci[k]);peakX=Math.max(peakX,this.xx[k]);}}
+  }
+  if(good){this.tfSeconds+=this.frames?dt:n/fs;this.weightSq=(1-a)**2*this.weightSq+a*a;this.frames++;}
+  const valid=new Uint8Array(half+1),coh=new Float64Array(half+1),phase=new Float64Array(half+1),mag=new Float64Array(half+1),unwrap=new Float64Array(half+1);phase.fill(NaN);unwrap.fill(NaN);
+  // H1 = mean(Y*conj(X))/mean(|X|²); coherence uses averaged spectra, not mean of ratios.
+  if(this.frames>=4&&good){let last=NaN;
+   for(let k=1;k<half;k++){const px=this.xx[k],py=this.yy[k],r=this.cr[k],i=this.ci[k],sq=r*r+i*i;if(px<Math.max(peakX*1e-6,1e-18)||py<1e-18){last=NaN;continue;}coh[k]=Math.max(0,Math.min(1,sq/(px*py)));if(coh[k]<this.mask||!Number.isFinite(this.corr[k])||sq<=1e-24){last=NaN;continue;}valid[k]=1;mag[k]=10*Math.log10(sq/(px*px)*this.corr[k]);phase[k]=Math.atan2(i,r)*180/Math.PI;unwrap[k]=Number.isFinite(last)?last+v71Wrap(phase[k]-last):phase[k];last=unwrap[k];}
+  }
+  const bands=v71BandCenters(this.div,fs).map(f=>{
+   const lo=f/2**(.5/this.div),hi=f*2**(.5/this.div),start=Math.max(1,Math.ceil(lo*n/fs)),end=Math.min(half-1,Math.ceil(hi*n/fs)-1);let y=0,x=0,hasCal=true,sum=0,c=0,cN=0,g=0,best=-1,dist=Infinity;
+   for(let k=start;k<=end;k++){if(!Number.isFinite(this.corr[k]))hasCal=false;else y+=this.rta[k]*this.corr[k];x+=this.refRta[k];if(this.frames>=4&&this.xx[k]>=Math.max(peakX*1e-6,1e-18)&&this.yy[k]>=1e-18){c+=coh[k];cN++;}if(valid[k]){sum+=mag[k];g++;const d=Math.abs(k*fs/n-f);if(d<dist){dist=d;best=k;}}}
+   const can=best>=0&&g>=Math.max(1,Math.ceil((end-start+1)*.5)),ph=can?phase[best]:null,un=can?unwrap[best]:null,gd=can&&best>1&&valid[best-1]&&valid[best+1]?-(unwrap[best+1]-unwrap[best-1])*1000/(360*2*fs/n)+lag*1000/fs:null;
+   const level=end>=start&&hasCal?v71DB(y):null;let peak=this.peaks.get(f);if(Number.isFinite(level)){if(!peak||level>=peak.value)peak={value:level,age:0};else{peak.age+=dt;if(peak.age>1.5)peak.value=Math.max(level,peak.value-12*dt);}this.peaks.set(f,peak);}else this.peaks.delete(f);
+   return {f,rta:level,peak:peak?.value??null,ref:this.tf&&end>=start?v71DB(x):null,db:can?sum/g:null,coh:cN?c/cN:null,phase:ph,phaseHz:can?best*fs/n:null,unwrapped:un,totalPhase:ph===null?null:v71Wrap(ph-360*best*lag/n),gd};
+  });
+  // Relative, band-limited H1 IR. Not an absolute room-decay/RT60 measurement.
+  if(this.frames>=4&&this.total-this.irAt>=fs*.3){this.irAt=this.total;this.lastIR=this.impulse(valid);}
+  const goodBands=bands.filter(b=>b.db!==null).length;
+  return {bands,fs,n,frames:this.frames,seconds:this.tfSeconds,effective:this.weightSq?1/this.weightSq:0,avg:this.avg,div:this.div,lag,goodBands,refRms:v71DB(xp/n),micRms:v71DB(yp/n),spl:{z:v71DB(uncal),a:v71DB(aw),c:v71DB(cw),fast:v71DB(this.fast),slow:v71DB(this.slow),leq:v71DB(this.energy/Math.max(1,this.sampleMeterN)),seconds:this.elapsed,weightedApprox:true},ir:this.lastIR,dropped:this.dropped,quality:!this.tf?'RTA mikrofon':!good?'Referensi atau mic terlalu rendah':this.frames<4?'Mengumpulkan average H1':goodBands<4?'Koherensi rendah / sumber kurang broadband':'Transfer function aktif'};
+ }
+ impulse(valid){const {n,half,fs}=this,re=new Float64Array(n),im=new Float64Array(n);let usable=0;
+  for(let k=1;k<half;k++){if(!valid[k])continue;const f=k*fs/n;if(f<20||f>Math.min(20000,fs*.46))continue;const w=Math.min(1,(f-20)/60,(Math.min(20000,fs*.46)-f)/1000);re[k]=re[n-k]=w*this.cr[k]/this.xx[k];im[k]=w*this.ci[k]/this.xx[k];im[n-k]=-im[k];usable++;}
+  if(usable<16)return null;mFFT(re,im,true);const span=Math.min(n/2-1,Math.round(fs*.075));let pk=0,at=0;for(let i=-span;i<=span;i++){const v=Math.abs(re[(i+n)%n]);if(v>pk){pk=v;at=i;}}if(pk<=1e-12)return null;
+  const bins=[],step=Math.max(1,Math.ceil((span*2+1)/512));for(let i=-span;i<=span;i+=step){let a=1,b=-1;for(let j=i;j<i+step&&j<=span;j++){const v=re[(j+n)%n]/pk;a=Math.min(a,v);b=Math.max(b,v);}bins.push([i*1000/fs,a,b]);}return {bins,peakMs:at*1000/fs,spanMs:span*1000/fs,dominantSign:Math.sign(re[(at+n)%n])};
+ }
+}
+function v71WorkerSource(){
+ return [mDb.toString().startsWith('function')?mDb.toString():'const mDb='+mDb.toString()+';', 'const mPow2='+mPow2.toString()+';',mFFT.toString(),mLevel.toString(),mDelay.toString(),mCalAt.toString(),v71Weight.toString(),v71Wrap.toString(),v71BandCenters.toString(),v71DB.toString(),V71Analyzer.toString()].join('\n')+
+ '\nlet a=null;onmessage=e=>{const d=e.data;try{if(d.type==="init"){a=new V71Analyzer(d);postMessage({type:"ready"});}else if(d.type==="reset"){a.reset(true);postMessage({type:"reset",gen:d.gen});}else if(d.type==="opts"){a.options(d);}else if(d.type==="spl"){a.resetSPL();}else if(d.type==="lag"){a.setLag(d.lag);postMessage({type:"lag",lag:a.lag});}else if(d.type==="delay"){const delay=a.delay();postMessage({type:"delay",delay,gen:d.gen});}else if(d.type==="block"){const r=a.push(d);postMessage({type:"result",r,gen:d.gen});}}catch(err){postMessage({type:"error",message:err.message,gen:d.gen});}};';
+}
+
+/* V7.5 bounded offline acoustic planning — no audio generation / no implicit DSP edits. */
+const v75Median=a=>{const b=a.slice().sort((x,y)=>x-y),n=b.length;return n?(b[(n-1)>>1]+b[n>>1])/2:null;};
+function v75Hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16).padStart(8,'0');}
+function v75Good(t){return !!(t&&t.mode!=='mic'&&t.frames>=8&&t.seconds>=1&&t.bands.filter(b=>Number.isFinite(b.db)&&b.coh>=.8).length>=8);}
+function v75Compatible(a,b,pair=false){return !!(a&&b&&a.mode===b.mode&&a.tap===b.tap&&(pair||a.channel===b.channel)&&a.fs===b.fs&&a.n===b.n&&a.div===b.div&&a.scope===b.scope&&a.cal===b.cal&&a.config===b.config&&a.bands.length===b.bands.length&&a.bands.every((x,i)=>Math.abs(x.f-b.bands[i].f)<.0001));}
+function v75Aggregate(traces){
+ if(!traces.length||traces.some(t=>!v75Good(t)||!v75Compatible(traces[0],t)))throw Error('Trace perlu TF koheren, grid dan konfigurasi yang sama.');
+ const pos=new Set(traces.map(t=>t.position.toLowerCase()));if(pos.size!==traces.length)throw Error('Posisi pengukuran harus berbeda.');
+ const need=Math.floor(traces.length/2)+1;
+ return traces[0].bands.map((b,i)=>{const v=traces.map(t=>t.bands[i]).filter(q=>Number.isFinite(q.db)&&q.coh>=.8),m=v75Median(v.map(q=>q.db));return {f:b.f,db:v.length>=need?m:null,coh:v.length>=need?v75Median(v.map(q=>q.coh)):null,spread:v.length>=need?Math.max(...v.map(q=>q.db))-Math.min(...v.map(q=>q.db)):null,coverage:v.length};});
+}
+function v75PeqPlan(points,fs,slots,o={}){
+ const lo=+o.lo||40,hi=Math.min(+o.hi||12500,fs*.45),cap=Math.min(6,Math.max(.5,+o.cut||4)),slope=Number(o.slope)||0;
+ if(lo>=hi||lo<20||Math.abs(slope)>12||!slots.length)throw Error('Rentang / slot PEQ tidak valid.');
+ const p=points.filter(b=>b.f>=lo&&b.f<=hi&&Number.isFinite(b.db)&&b.coh>=.8&&(b.spread==null||b.spread<=8));
+ if(p.length<8||p.at(-1).f/p[0].f<2)throw Error('Data koheren belum cukup atau rentang terlalu sempit.');
+ const anchor=v75Median(p.map(b=>b.db-slope*Math.log2(b.f/1000))),target=p.map(b=>anchor+slope*Math.log2(b.f/1000));
+ const initial=p.map((b,i)=>b.db-target[i]),res=initial.slice(),terms=p.map(b=>sosTerms(2*Math.PI*b.f/fs)),grid=Array.from({length:1024},(_,i)=>sosTerms(2*Math.PI*20*(Math.min(20000,fs*.499)/20)**(i/1023)/fs)),dense=new Float64Array(grid.length);
+ const loss=a=>a.reduce((s,x,i)=>s+p[i].coh*x*x*(x<0?1.8:1),0)/p.length,rows=[],qs=[.5,.8,1.2,2,3,4,6,8];
+ for(let step=0;step<Math.min(5,slots.length);step++){
+  let best=null,bestLoss=loss(res);
+  for(let j=0;j<p.length;j++){if(res[j]<.8)continue;const f=Math.round(p[j].f);
+   for(const q of qs)for(let gain=.5;gain<=cap+.00001;gain+=.5){
+    const sos=design(0,f,-gain,q,fs),delta=terms.map(t=>20*Math.log10(sosMagnitude(sos,t))),next=res.map((x,i)=>x+delta[i]),score=loss(next);
+    if(score>=bestLoss-.012)continue;
+    const dg=grid.map(t=>20*Math.log10(sosMagnitude(sos,t)));if(dg.some((x,i)=>x+dense[i]<-cap-.0001))continue;
+    bestLoss=score;best={f,g:-gain,q,delta,dg,next};
+   }
+  }
+  if(!best)break;rows.push({slot:slots[step],f:best.f,g:best.g,q:best.q});res.splice(0,res.length,...best.next);best.dg.forEach((x,i)=>dense[i]+=x);
+ }
+ return {rows,anchor,slope,lo,hi,cap,before:Math.sqrt(loss(initial)),after:Math.sqrt(loss(res)),coverage:p.length,curve:p.map((b,i)=>({f:b.f,db:b.db,pred:target[i]+res[i],target:target[i]}))};
+}
+function v75AlignmentPlan(a,b,base,lo,hi){
+ if(!v75Good(a)||!v75Good(b)||a.channel!==0||b.channel!==1||!v75Compatible(a,b,true)||a.position.toLowerCase()!==b.position.toLowerCase()||!Number.isFinite(a.delay)||!Number.isFinite(b.delay))throw Error('Butuh dua OUT PRE dengan delay terverifikasi, posisi dan konfigurasi yang sama.');
+ if(!(lo>=20&&hi>lo&&hi<=20000))throw Error('Rentang crossover tidak valid.');
+ const d=[a.delay,b.delay],max=Math.max(...d),add=d.map(x=>Math.round((max-x)*100)/100),target=base.map((x,i)=>Math.round((x+add[i])*100)/100);
+ if(target.some(x=>x>150||x<0))throw Error('Target delay di luar 0–150 ms.');
+ const overlap=[];for(let i=0;i<a.bands.length;i++){const x=a.bands[i],y=b.bands[i];if(x.f<lo||x.f>hi||x.coh<.8||y.coh<.8||!Number.isFinite(x.db)||!Number.isFinite(y.db)||!Number.isFinite(x.totalPhase)||!Number.isFinite(y.totalPhase)||!Number.isFinite(x.phaseHz)||x.phaseHz!==y.phaseHz||Math.abs(x.db-y.db)>12)continue;
+  const u=10**(x.db/20),v=10**(y.db/20),before=v71Wrap(x.totalPhase-y.totalPhase),after=v71Wrap(before-360*x.phaseHz*(add[0]-add[1])/1000),sum=deg=>20*Math.log10(Math.max(1e-6,Math.hypot(u+v*Math.cos(deg*Math.PI/180),v*Math.sin(deg*Math.PI/180))/(u+v)));overlap.push({f:x.f,before,after,sum0:sum(before),sum1:sum(after),inv:sum(after+180)});
+ }
+ const med=k=>v75Median(overlap.map(x=>x[k])),valid=overlap.length>=3;
+ return {add,target,delta:d[1]-d[0],bins:overlap.length,before:valid?med('sum0'):null,after:valid?med('sum1'):null,invert:valid?med('inv'):null,sign:[a.ir?.dominantSign??null,b.ir?.dominantSign??null],lo,hi};
+}
+function v75Trace(t){
+ const fail=()=>{throw Error('Format trace tidak valid / batas data terlampaui.');},str=(v,n)=>typeof v==='string'&&v.length<=n?v:fail(),num=(v,l,h)=>typeof v==='number'&&Number.isFinite(v)&&v>=l&&v<=h?v:fail(),opt=(v,l,h)=>v==null?null:num(v,l,h);
+ if(!t||!['mic','internal','dual'].includes(t.mode)||!['pre','post'].includes(t.tap)||![0,1].includes(t.channel)||![8192,16384,32768].includes(t.n)||![3,6,12,24].includes(t.div)||!Array.isArray(t.bands)||!t.bands.length||t.bands.length>256)fail();
+ let last=0;const bands=t.bands.map(b=>{const f=num(b.f,10,20000);if(f<=last)fail();last=f;return {f,rta:opt(b.rta,-250,80),peak:opt(b.peak,-250,80),ref:opt(b.ref,-250,80),db:opt(b.db,-250,100),coh:opt(b.coh,0,1),phase:opt(b.phase,-180.001,180.001),totalPhase:opt(b.totalPhase,-180.001,180.001),unwrapped:opt(b.unwrapped,-1e6,1e6),gd:opt(b.gd,-1e5,1e5),phaseHz:opt(b.phaseHz,0,48000)};});
+ let ir=null;if(t.ir){const r=t.ir;if(!Array.isArray(r.bins)||r.bins.length>512)fail();ir={peakMs:num(r.peakMs,-100,100),spanMs:num(r.spanMs,0,100),dominantSign:num(r.dominantSign,-1,1),bins:r.bins.map(x=>{if(!Array.isArray(x)||x.length!==3)fail();return [num(x[0],-100,100),num(x[1],-1.001,1.001),num(x[2],-1.001,1.001)];})};}
+ return {id:str(t.id,80),name:str(t.name,64),position:str(t.position,64),time:str(t.time,40),mode:t.mode,channel:t.channel,tap:t.tap,scope:str(t.scope,64),cal:str(t.cal,64),config:str(t.config,64),fs:num(t.fs,32000,96000),n:t.n,div:t.div,lag:num(t.lag,-24000,24000),frames:num(t.frames??0,0,1e9),seconds:num(t.seconds??0,0,1e8),effective:num(t.effective??0,0,1e7),delay:opt(t.delay,-250,250),bands,ir};
+}
+function v75ReadTraces(o){if(o?.schema!=='zura-dlms-traces-v2'||!Array.isArray(o.traces)||o.traces.length>24)throw Error('Gunakan JSON trace V7.5 (maks 24).');return o.traces.map(v75Trace);}
+
+function v75PlannerSource(){
+ return ['const clamp='+clamp.toString()+';','const v75Median='+v75Median.toString()+';',design.toString(),sosTerms.toString(),sosPoly.toString(),sosMagnitude.toString(),v75PeqPlan.toString()].join('\n')+'\nonmessage=e=>{try{const d=e.data;postMessage({result:v75PeqPlan(d.points,d.fs,d.slots,d.options)});}catch(err){postMessage({error:err.message});}};';
+}
+
+/* V8 PRO PLATFORM - read-only complex route/sum model and matched trace verification. */
+function v8Add(a,b){return [a[0]+b[0],a[1]+b[1]];}
+function v8Db(z){const a=magC(z);return Number.isFinite(a)?20*Math.log10(Math.max(1e-10,a)):null;}
+function v8RouteModel(p,fs,source){
+ if(!validDspPacket(p,fs)||![0,1,2].includes(source))throw Error('Paket model / input tidak valid.');
+ // Actual DSP linear path, coefficient response + pair latency + fractional delay.
+ const a=responseModel(p,fs,0,0,true,false),b=responseModel(p,fs,1,0,true,false);
+ return f=>{
+  if(!Number.isFinite(f)||f<20||f>Math.min(20000,fs*.49))return null;
+  const z=[0,1].map(c=>source===0?a(f,c):source===1?b(f,c):v8Add(a(f,c),b(f,c)));
+  const [u,v]=z,s=v8Add(u,v),inv=v8Add(u,[-v[0],-v[1]]),mu=magC(u),mv=magC(v),dm=mu+mv,ok=mu>1e-5&&mv>1e-5;
+  return {f,a:v8Db(u),b:v8Db(v),sum:v8Db(s),inv:v8Db(inv),ideal:v8Db([dm,0]),phase:ok?diffC(u,v)*180/Math.PI:null,loss:ok?20*Math.log10(Math.max(1e-10,magC(s)/dm)):null,invLoss:ok?20*Math.log10(Math.max(1e-10,magC(inv)/dm)):null,overlap:ok&&Math.abs(20*Math.log10(mu/mv))<=12};
+ };
+}
+function v8CrossoverData(p,fs,source,lo,hi,probe){
+ const max=Math.min(20000,fs*.49);if(![lo,hi,probe].every(Number.isFinite)||lo<20||hi>max||hi<=lo||probe<lo||probe>hi)throw Error('Rentang frekuensi tidak valid.');
+ const model=v8RouteModel(p,fs,source),n=540,rows=Array.from({length:n+1},(_,i)=>model(lo*(hi/lo)**(i/n))).filter(Boolean);
+ const overlap=rows.filter(q=>q.overlap),at=model(probe);
+ return {rows,at,lo,hi,source,overlap:overlap.length,loss:v75Median(overlap.map(q=>q.loss)),invLoss:v75Median(overlap.map(q=>q.invLoss))};
+}
+function v8TraceCompare(a,b,lo,hi,levelMatch=false){
+ // Different DSP config is allowed here: before/after is advisory only.
+ if(!v75Good(a)||!v75Good(b)||a.id===b.id||!a.position||a.position.trim().toLowerCase()!==b.position.trim().toLowerCase()||a.mode!==b.mode||a.tap!==b.tap||a.channel!==b.channel||a.fs!==b.fs||a.n!==b.n||a.div!==b.div||a.scope!==b.scope||a.cal!==b.cal||a.bands.length!==b.bands.length||!a.bands.every((x,i)=>Math.abs(x.f-b.bands[i].f)<.0001))throw Error('Butuh 2 trace TF koheren, posisi, input scope, tap, Fs, grid dan kalibrasi sama.');
+ if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<20||hi>20000||hi<=lo)throw Error('Rentang evaluasi tidak valid.');
+ const rows=[];let eligible=0,lastIndex=-1;
+ for(let i=0;i<a.bands.length;i++){const x=a.bands[i],y=b.bands[i];if(x.f<lo||x.f>hi)continue;eligible++;
+  if(!Number.isFinite(x.db)||!Number.isFinite(y.db)||x.coh<.8||y.coh<.8)continue;
+  const phase=Number.isFinite(x.totalPhase)&&Number.isFinite(y.totalPhase)&&Number.isFinite(x.phaseHz)&&Math.abs(x.phaseHz-y.phaseHz)<1e-6?v71Wrap(y.totalPhase-x.totalPhase):null;
+  rows.push({f:x.f,before:x.db,after:y.db,raw:y.db-x.db,coh:Math.min(x.coh,y.coh),phase,breakBefore:lastIndex>=0&&i!==lastIndex+1});lastIndex=i;
+ }
+ if(rows.length<8||rows.length<Math.ceil(eligible*.5))throw Error('Data bersama belum cukup: minimal 8 dan >=50% band dalam rentang.');
+ const offset=v75Median(rows.map(q=>q.raw)),base=levelMatch?offset:0;
+ rows.forEach(q=>q.delta=q.raw-base);
+ const rms=Math.sqrt(rows.reduce((s,q)=>s+q.delta*q.delta,0)/rows.length),phase=rows.filter(q=>q.phase!==null).map(q=>Math.abs(q.phase));
+ return {rows,eligible,offset,levelMatch,rms,phaseMedian:phase.length>=3?v75Median(phase):null,phaseBins:phase.length,configChanged:a.config!==b.config,lo,hi};
+}
+function v8TraceMerge(current,incoming,limit=24){
+ // Ignore exact duplicate numeric trace regardless of ID. Keep local originals.
+ const key=x=>{const {id,...rest}=x;return JSON.stringify(rest);},seen=new Set(current.map(key)),add=[];
+ for(const x of incoming){const k=key(x);if(seen.has(k))continue;seen.add(k);add.push(x);}
+ if(current.length+add.length>limit)throw Error('Kapasitas trace '+limit+' terlampaui. Pilih restore DSP saja atau ekspor/hapus trace lama.');
+ return add;
+}
+
+function v8FrameStats(samples){
+ const a=samples.filter(x=>Number.isFinite(x)&&x>0);if(a.length<10)return null;const sum=a.reduce((s,x)=>s+x,0),rank=a.slice().sort((x,y)=>x-y);
+ return {fps:1000*a.length/sum,p95:rank[Math.min(rank.length-1,Math.ceil(rank.length*.95)-1)],long:a.filter(x=>x>33.34).length,count:a.length};
+}
+
 /* ---------- audio lifecycle V2.1 ---------- */
 let ctx=null,node=null,core=null,player=null,fileNode=null,selectedFile=null,fileURL=null,loadedFileURL=null,fileEpoch=0,running=false,an=[],spec=null,mix=null,outputGate=null;
 let initPromise=null,runQueue=Promise.resolve(),sendTimer=null,engineMode='Belum aktif',lastBeat=0,stats={frames:0,faults:0,rejected:0,clips:0,block:0,tpOver:0,delays:[0,0],firDelays:[0,0],tp:[0,0,0,0],rms:[0,0,0,0]},selectedSink='',captureEpoch=0,tabStream=null,tabNode=null,pending=null,captureBusy=false;
@@ -1834,6 +2106,7 @@ function v7MakeLineGraph(own,source,target,k,mode,dc,trims){
  }catch(e){v7DropGraph({parts});try{source.disconnect();}catch(_){}throw e;}
 }
 function v7ApplyTrims(){
+ if(v71Session?.mode==='internal')v71Reset('Source trim berubah · average baru');
  if(!ctx)return;for(let i=0;i<2;i++)if(v7LineGraph)v7GainParam(v7LineGraph.gains[i].gain,v7Amp(v7LineTrim[i]+v7Pad($('kind').value)),ctx);
  if(v7FileGain)v7GainParam(v7FileGain.gain,v7Amp(v7FileTrim+V7_MIX_PAD),ctx);
 }
@@ -2010,6 +2283,7 @@ function take(m){
   for(const k of ['out','ci','co'])if(Number.isFinite(m[k]?.[c]))lvl[k][c]=Math.max(lvl[k][c],m[k][c]);
   for(const k of ['gr','cr'])if(Number.isFinite(m[k]?.[c]))lvl[k][c]=Math.min(lvl[k][c],m[k][c]);
  }
+ v8CaptureProtection(m);if(v71Session?.active&&v71Session.mode==='internal'&&((m.gr?.[v71Session.channel]??1)<.97||(m.cr?.[v71Session.channel]??0)<-.3)){v71Reset('Dynamics OUT aktif mereduksi — kecilkan level untuk transfer');}
  if(mSession?.work&&!mSession.captured){const c=mSession.channel;if((m.gr?.[c]??1)<.97||(m.cr?.[c]??0)<-.3)mCancel('Dynamics OUT sedang mereduksi gain; kecilkan level pengukuran.');}
 }
 function notice(t,type='info'){$('msg').textContent=t;$('msg').style.color=type==='warn'?'#fbbf24':type==='ok'?'#4ade80':'';}
@@ -2453,7 +2727,7 @@ function setRun(on,expectedCapture=null,expectedFileEpoch=null,smooth=false){
    setOutputGate(true);flushSend();stopFile();stopTab();v669StopLine();clearMeters();
    if(ctx&&ctx.state!=='closed'&&ctx.state!=='suspended')await v6Suspend(ctx);
   }
-  updateAudioInfo();return true;
+  updateAudioInfo();v75Refresh();return true;
  };
  const p=runQueue.then(task,task);runQueue=p.catch(()=>{});return p;
 }
@@ -2559,7 +2833,7 @@ function v4Health(){
  v5Text($('v4Budget'),pTiming?.n?Math.round(pTiming.avg)+'% avg / '+Math.round(pTiming.peak)+'% peak':'Belum tersedia');
  v5Text($('v4Ui'),'Full refresh · target 60 FPS+');
 }
-setInterval(updateAudioInfo,500);
+setInterval(updateAudioInfo,500);setInterval(v71Watch,500);
 window.addEventListener('pageshow',e=>{if(e.persisted)disposeAudio();});
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{v5AckPending=null;if(!document.hidden&&running)lastBeat=performance.now();});
 window.addEventListener('pagehide',()=>{v434CancelStart();mCancel('Halaman ditutup.');running=false;setOutputGate(true);releaseFilePlayer();stopTab();v669StopLine();if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});ctx=null;node=null;initPromise=null;});
@@ -2671,7 +2945,7 @@ const strips=['IN 1','IN 2','OUT 1','OUT 2'].map((name,i)=>{
  title.onchange=()=>setName(c,title.value);title.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')title.blur();};
  return {title,selectCh,inv,txt:0,cmp,cr:0,lim,mark,i,c,isIn,get,root,knob,fader,leds,num,lv,rmsRead,holdRead,headRead,peakdot,gr,clip,mute,shown:-100,hold:0,grv:0,grHold:0,clipUntil:0,holdPeak:0,rmsShown:0,preShown:0};
 });
-// V7.0.2: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
+// V8.0.1: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
 
 const v668Surfaces=new Map(),v668Visibility=new WeakMap();
 let v668Observer=null;
@@ -2691,7 +2965,7 @@ function v668Style(e,k,v){if(e.style[k]!==v)e.style[k]=v;}
 let last=performance.now();
 function v5Text(e,v){if(e.textContent!==v)e.textContent=v;}
 function meters(now){
- requestAnimationFrame(meters);if(document.hidden)return;
+ requestAnimationFrame(meters);v8FrameSample(now);if(document.hidden)return;
  const dt=Math.max(0,Math.min(.2,(now-last)/1000));last=now;
  const mixerPage=!v41Mobile()||v41Page==='mixer'||v41Page==='console';
  const paintMixer=mixerPage&&v668Visible('mixer',$('mixer'));
@@ -2736,6 +3010,7 @@ function paintSpectrum(draw,id){
 function spectrumFrame(now){
  requestAnimationFrame(spectrumFrame);
  if(document.hidden)return;
+ try{v71Frame();}catch(e){v71Text('v71PlotLegend','Grafik measurement gagal: '+e.message);}
  // Detail RTA must run even when the mobile EQ page is not active.
  if(running&&tab===10&&v41Visible())v3UpdateRta();
  if(v41Mobile()&&v41Page!=='eq'&&v41Page!=='console'){v5IdleGraphKey=v5IdleSumKey='';v66PeakReset();return;}
@@ -3206,17 +3481,19 @@ function mCleanup(s){
  if(s.stream)for(const t of s.stream.getTracks())try{t.onended=null;t.stop();}catch(_){}
 }
 function mCancel(reason='Pengukuran dihentikan'){
+ v71LegacyCancel(reason);
  if(!mSession)return;const s=mSession;mSession=null;mCleanup(s);mMessage(reason);mRefresh();
 }
 function mFresh(){return !!mResult&&mResult.signature===mSignature()&&mResult.channel===mChannel;}
 async function mStart(){
  if(mSession)return;
+ if(v71Session){mMessage('STOP Live Measurement terlebih dahulu sebelum Snapshot.');return;}
  if(!ctx||ctx.state!=='running'||!running||engineMode!=='AudioWorklet'){mMessage('Mulai audio dalam mode AudioWorklet terlebih dahulu.');return;}
  if(!navigator.mediaDevices?.getUserMedia){mMessage('Izin mikrofon perlu HTTPS/localhost atau konteks file yang didukung browser.');return;}
  if(FS<32000||FS>96000){mMessage('Gunakan sample rate 32–96 kHz.');return;}
  if(cfg[mChannel][MUTE]||!cfg[1-mChannel][MUTE]){mMessage('Aktifkan hanya OUT yang diukur; MUTE OUT pasangan dahulu.');return;}
- if(v7HasLine($('kind').value)){mMessage('Pengukuran mikrofon terpisah belum diaktifkan untuk Line-In. Gunakan pink noise atau file broadband.');return;}
- if(!['pink','white','file','tab'].includes($('kind').value)){mMessage('Pakai pink noise atau materi broadband, bukan sine/sweep.');return;}
+ if(v7HasLine($('kind').value)&&(!v669LineStream||!pMic||pMic===v71TrackId(v669LineStream))){mMessage('Line-In/Mix: pilih perangkat mikrofon terpisah secara eksplisit.');return;}
+ if(!['pink','white','file','tab','line','mix'].includes($('kind').value)){mMessage('Pakai pink noise atau materi broadband, bukan sine/sweep.');return;}
  if(compLink[0]){mMessage('Nonaktifkan stereo compressor link OUT sebelum mengukur transfer.');return;}
  if(advEnabled(advancedSettings[mChannel])){mMessage('Nonaktifkan Noise Gate dan Dynamic EQ pada OUT yang diukur; hasil transfer memerlukan OUT linear.');return;}
  const weights=params().ch[mChannel].mix.slice();if(weights.every(x=>x===0)){mMessage('Routing OUT yang diukur tidak memiliki input aktif.');return;}
@@ -3227,7 +3504,7 @@ async function mStart(){
   const st=await navigator.mediaDevices.getUserMedia({audio:{...(s.micChoice?{deviceId:{exact:s.micChoice}}:{}),channelCount:{ideal:1},echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
   if(s!==mSession){for(const t of st.getTracks())t.stop();return;}
   clearTimeout(s.timer);s.timer=null;s.stream=st;const tr=st.getAudioTracks()[0];if(!tr)throw Error('Tidak ada track mikrofon');
-  const gs=tr.getSettings?.()||{};s.micActual=String(gs.deviceId||s.micChoice||'');if(['echoCancellation','noiseSuppression','autoGainControl'].some(k=>gs[k]===true))throw Error('Nonaktifkan echo cancellation / noise suppression / AGC pada mikrofon. Browser masih mengaktifkan pemrosesan.');
+  const gs=tr.getSettings?.()||{};s.micActual=String(gs.deviceId||s.micChoice||'');if(v7HasLine(s.kind)&&(!v71TrackId(st)||!v71TrackId(v669LineStream)||v71SameDevice(st,v669LineStream)))throw Error('Mikrofon measurement harus berbeda dengan perangkat Line-In aktif');if(['echoCancellation','noiseSuppression','autoGainControl'].some(k=>gs[k]===true))throw Error('Nonaktifkan echo cancellation / noise suppression / AGC pada mikrofon. Browser masih mengaktifkan pemrosesan.');
   if(ctx!==s.context||!running||ctx.state!=='running'||mSignature()!==s.signature||sourceRevision!==s.source)throw Error('Pengaturan berubah saat meminta izin');
   if(!flushSend())throw Error('Konfigurasi DSP tidak terkirim.');
   const deadline=performance.now()+V434_ACK_TIMEOUT;
@@ -3363,7 +3640,7 @@ function v6MeasurementExtras(){
 let mTableNode=null,mTableResult=null;
 function mRefresh(){
  if(tab!==7||!$('mStatus'))return;
- $('mStatus').textContent=mStatus;$('mStart').disabled=!!mSession;$('mCancel').disabled=!mSession;
+ $('mStatus').textContent=mStatus;$('mStart').disabled=!!mSession||!!v71Session;v71RefreshControls();$('mCancel').disabled=!mSession;
  const r=mResult,p=mPlan,valid=mFresh();
  const mq=$('mQuality');if(mq){const accepted=r?.bands?.filter(b=>Number.isFinite(b.db)&&Number.isFinite(b.coh))||[];mq.textContent=r?'Quality: '+accepted.length+'/'+r.bands.length+' band valid • mean coherence '+(accepted.length?(accepted.reduce((s,b)=>s+b.coh,0)/accepted.length).toFixed(2):'—')+' • '+(valid?'konfigurasi sesuai':'hasil lama; ukur ulang'):'Quality: belum ada data ukur.';}
  $('mRead').textContent=r?'OUT '+(r.channel+1)+' • '+r.frames+' FFT windows • '+(r.fs/r.n).toFixed(2)+' Hz/bin\nRef '+r.ref.rms.toFixed(1)+' dBFS RMS / peak '+r.ref.peak.toFixed(1)+' dBFS; mic '+r.mic.rms.toFixed(1)+' dBFS RMS / peak '+r.mic.peak.toFixed(1)+' dBFS\nRelative lag '+(Number.isFinite(r.delay.fractionalMs)?r.delay.fractionalMs:r.delay.ms).toFixed(Number.isFinite(r.delay.fractionalMs)?3:2)+' ms (estimasi I/O + ruang; bukan latency DSP murni) • '+(r.calibrated?'Mic response correction: '+r.calName:'Mic belum dikalibrasi')+(valid?'':' • DATA HISTORIS: ukur ulang sebelum Auto EQ'):'Belum ada hasil. Mic dBFS bukan dB SPL.';
@@ -3372,17 +3649,553 @@ function mRefresh(){
  $('mCalLabel').textContent=mCalName||'Tanpa koreksi mic';
  const tbl=$('mData');if(tbl&&(tbl!==mTableNode||r!==mTableResult)){mTableNode=tbl;mTableResult=r;tbl.replaceChildren(el('tr',{},...['Hz band','H1 (dB)','Koherensi','Phase total (°)','Bin fase (Hz)'].map(t=>el('th',{textContent:t}))),...(r?.bands||[]).map(b=>el('tr',{},...[b.f,b.db===null?'—':b.db.toFixed(2),b.db===null?'—':b.coh.toFixed(2),b.phaseTotal===null?'—':b.phaseTotal.toFixed(1),b.phaseHz===null?'—':b.phaseHz.toFixed(1)].map(t=>el('td',{textContent:String(t)})))));}
 
- pRefreshWorkspace();mDraw();v6ImpulseDraw();v6AlignRefresh();
+ pRefreshWorkspace();mDraw();v6ImpulseDraw();v6AlignRefresh();v75Refresh();
 }
 function mVoltageRead(){
  const v=mVoltage(mVoltageForm.test,mVoltageForm.measured,mVoltageForm.target);if($('mVRead'))$('mVRead').textContent=v?(v.valid?'Threshold ekuivalen '+v.db.toFixed(2)+' dBFS.'+(v.db<-42?' Di bawah rentang limiter (−42..0 dBFS).':''):'Di luar rentang digital −60..0 dBFS.'): 'Isi nilai valid.';
 }
+/* V7.5 live measurement host; capture branch connects only to zero-gain sink. */
+const V71_CAPTURE=`
+registerProcessor('zura-live-measure',class extends AudioWorkletProcessor{
+ constructor(o){super();this.tf=!!o?.processorOptions?.tf;this.size=4096;this.x=new Float32Array(this.size);this.y=new Float32Array(this.size);this.i=0;this.seq=0;this.missing=false;}
+ process(ins,outs){const out=outs[0]?.[0];if(out)out.fill(0);const x=ins[0]?.[0],y=ins[1]?.[0],n=out?.length||128;
+  for(let j=0;j<n;j++){if(!y||this.tf&&!x)this.missing=true;this.x[this.i]=x?.[j]??0;this.y[this.i]=y?.[j]??0;this.i++;
+   if(this.i===this.size){this.port.postMessage({seq:++this.seq,x:this.x,y:this.y,missing:this.missing},[this.x.buffer,this.y.buffer]);this.x=new Float32Array(this.size);this.y=new Float32Array(this.size);this.i=0;this.missing=false;}}
+  return true;}
+});`;
+const v71Modules=new WeakMap(),v71TraceColors=['#c084fc','#fb923c','#a3e635','#f472b6'];
+let v71Session=null,v71Status='Siap · pilih jalur measurement',v71Result=null,v71Candidate=null,v71DelayStatus='Delay referensi tidak mengubah speaker delay.',v71DeviceList=[],v71Memory=[],v71MemSerial=0,v71DrawKey='',v71PaintNode=null,v71Spectro=[],v71SpecConfig='',v71LastSpecResult=null,v71Offset=null,v71Epoch=0;
+const v71Cfg={mode:'internal',device:'',tap:'pre',channel:0,refLane:0,micLane:1,n:16384,div:3,avg:1,mask:.7,lag:0,tab:'rta',phase:'wrapped',peakHold:true,targetOn:false,target:0,slope:0,known:94,name:'',compare:'',auto:false};
+function v71Text(id,value){const e=$(id);if(e)v5Text(e,String(value));}
+function v71DelayMessage(t){v71DelayStatus=t;v71Text('v71DelayRead',t);}
+function v71SetStatus(t){v71Status=t;v71Text('v71Status',t);}
+function v71TrackId(st){return st?.getAudioTracks?.()[0]?.getSettings?.()?.deviceId||'';}
+function v71SameDevice(a,b){const x=v71TrackId(a),y=v71TrackId(b);return !!(x&&y&&x===y);}
+function v71Stop(reason='Measurement STOP',keep=true){
+ const s=v71Session;v71Session=null;v71Epoch++;if(s){
+  clearTimeout(s.timer);if(s.worker){s.worker.onmessage=null;s.worker.onerror=null;s.worker.terminate();}
+  if(s.workerURL)URL.revokeObjectURL(s.workerURL);
+  if(s.work){s.work.onprocessorerror=null;s.work.port.onmessage=null;}
+  for(const [node,dest] of s.links||[])try{node.disconnect(dest);}catch(_){}
+  for(const node of s.nodes||[])try{node.disconnect();}catch(_){}
+  if(s.stream)for(const t of s.stream.getTracks()){try{t.onended=t.onmute=null;t.stop();}catch(_){}}
+  if(s.own&&s.context&&s.context.state!=='closed')try{Promise.resolve(s.context.close()).catch(()=>{});}catch(_){}
+ }
+ if(!keep){v71Result=null;v71Candidate=null;v71Offset=null;v71Spectro=[];v71LastSpecResult=null;v71DrawKey='';}
+ v71SetStatus(reason);v71RefreshControls();if($('mStart'))$('mStart').disabled=!!mSession;
+}
+function v71Reset(reason='Average direset'){
+ const s=v71Session;v71Result=null;v71Candidate=null;v71Spectro=[];v71LastSpecResult=null;v71DrawKey='';
+ if(s?.worker){s.verifiedDelay=null;s.dropPending=false;s.gen++;s.delayPending=false;try{s.worker.postMessage({type:'reset',gen:s.gen});}catch(e){v71Stop('Measurement worker error: '+e.message,false);return;}}
+ v71SetStatus(reason);
+}
+function v71LegacyCancel(reason){
+ if(!v71Session)return;
+ if(reason==='Parameter DSP berubah; ukur ulang.'){
+  if(v71Session.mode==='internal'){
+   const s=v71Session;const weights=params().ch[s.channel].mix;
+   if(s.tap==='pre'&&JSON.stringify(weights)!==JSON.stringify(s.weights)){v71Stop('Routing referensi berubah — START ulang',false);return;}
+   if(!v71InternalValid(s)){v71Stop('Pilih satu OUT aktif dan jalur linear untuk transfer',false);return;}
+  }
+  v71Reset('DSP berubah · average baru');return;
+ }
+ v71Stop('Measurement STOP · '+reason,false);
+}
+function v71InternalValid(s){
+ const c=s.channel;return !!(running&&ctx===s.context&&ctx?.state==='running'&&engineMode==='AudioWorklet'&&!recoveryReason&&!cfg[c][MUTE]&&cfg[1-c][MUTE]&&!cfg[c][C_ON]&&!advEnabled(advancedSettings[c])&&!compLink[0]&&(s.tap==='post'||s.weights?.some(w=>w>0)));
+}
+function v71RefreshControls(){
+ const s=v71Session;
+ for(const id of ['v71Mode','v71Device','v71Tap','v71Output','v71RefLane','v71MicLane','v71FFT','v71RefreshInput'])if($(id))$(id).disabled=!!s;
+ if($('v71Start'))$('v71Start').disabled=!!s||!!mSession;
+ if($('v71Stop'))$('v71Stop').disabled=!s;
+ const tf=v71Cfg.mode!=='mic',internal=v71Cfg.mode==='internal',dual=v71Cfg.mode==='dual';
+ for(const id of ['v71TapField','v71OutField'])if($(id))$(id).hidden=!internal;
+ for(const id of ['v71RefField','v71MicField'])if($(id))$(id).hidden=!dual;
+ for(const id of ['v71Lag','v71Find','v71Auto'])if($(id))$(id).disabled=!tf||!s?.active;
+ if($('v71UseDelay'))$('v71UseDelay').disabled=!s?.active||!v71Candidate?.valid;
+ if($('v71Calibrate'))$('v71Calibrate').disabled=!s?.active||!Number.isFinite(v71Result?.spl?.z);
+ if($('v71Save'))$('v71Save').disabled=!v71Result?.bands?.length||!s?.active||v71Memory.length>=24;
+ if($('v71Export'))$('v71Export').disabled=!v71Result&&!v71Memory.length;
+ if($('v71ClearSPL'))$('v71ClearSPL').disabled=!s?.active;
+ if($('v71Reset'))$('v71Reset').disabled=!s?.active;v75Refresh();
+}
+async function v71Devices(){
+ try{const a=await navigator.mediaDevices.enumerateDevices();v71DeviceList=a.filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default').map((d,i)=>({id:d.deviceId,label:d.label||'Audio input '+(i+1)}));
+  if(v71Cfg.device&&!v71DeviceList.some(d=>d.id===v71Cfg.device))v71Cfg.device='';
+  const e=$('v71Device');if(e){e.replaceChildren(el('option',{value:'',textContent:'Default input sistem'}),...v71DeviceList.map(d=>el('option',{value:d.id,textContent:d.label})));e.value=v71Cfg.device;}
+  v71SetStatus('Input diperbarui; label lengkap bergantung izin browser.');
+ }catch(e){v71SetStatus('Refresh input gagal: '+e.message);}
+}
+async function v71Module(own){
+ let p=v71Modules.get(own);if(!p){p=(async()=>{const u=URL.createObjectURL(new Blob([V71_CAPTURE],{type:'text/javascript'}));try{try{await v434Operation(own.audioWorklet.addModule(u),'Measurement module');}catch(_){await v434Operation(own.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(V71_CAPTURE)),'Measurement module');}}finally{URL.revokeObjectURL(u);}})();v71Modules.set(own,p);p.catch(()=>v71Modules.delete(own));}return p;
+}
+async function v71Start(){
+ if(v71Session||mSession)return false;
+ if(typeof Worker!=='function'||typeof AudioWorkletNode!=='function'||!navigator.mediaDevices?.getUserMedia){v71SetStatus('Worker / AudioWorklet / izin input tidak tersedia. Gunakan HTTPS atau localhost.');return false;}
+ const mode=v71Cfg.mode,internal=mode==='internal',dual=mode==='dual';
+ if(dual&&v71Cfg.refLane===v71Cfg.micLane){v71SetStatus('Referensi dan mic harus channel berbeda.');return false;}
+ const s={mode,own:!internal,context:internal?ctx:null,channel:v71Cfg.channel,tap:v71Cfg.tap,weights:internal&&ctx?params().ch[v71Cfg.channel].mix.slice():[],device:v71Cfg.device,n:v71Cfg.n,refLane:v71Cfg.refLane,micLane:v71Cfg.micLane,links:[],nodes:[],stream:null,worker:null,gen:0,busy:false,drops:0,active:false,source:sourceRevision,beat:performance.now(),delayPending:false,lastAuto:0,calKey:pCalKey(),sourceKind:$('kind').value,testLevel:generatedKind($('kind').value)?testMsg().db:null};
+ if(internal&&!v71InternalValid(s)){v71SetStatus('START DSP AudioWorklet, MUTE OUT lain, nonaktifkan compressor/gate/Dynamic EQ pada OUT yang diukur.');return false;}
+ v71Session=s;if($('mStart'))$('mStart').disabled=true;v71Result=null;v71Candidate=null;v71Offset=null;v71Spectro=[];v71LastSpecResult=null;v71Cfg.lag=0;v71DelayStatus='Delay referensi 0 ms · cari delay dengan broadband dan satu speaker.';v71DrawKey='';v71RefreshControls();v71SetStatus('Meminta izin input…');
+ const current=()=>v71Session===s;
+ const link=(a,b,...ports)=>{a.connect(b,...ports);s.links.push([a,b]);};
+ const make=a=>{s.nodes.push(a);return a;};
+ try{
+  if(s.own){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio tidak tersedia');s.context=new C({latencyHint:'interactive'});await v434Operation(s.context.resume(),'Measurement context resume');if(!current())return false;}
+  const own=s.context;if(!own?.audioWorklet||own.sampleRate<32000||own.sampleRate>96000)throw Error('Measurement membutuhkan AudioWorklet dengan sample rate 32–96 kHz');
+  s.timer=setTimeout(()=>{if(current())v71Stop('Izin input timeout — coba ulang',false);},30000);
+  const st=await navigator.mediaDevices.getUserMedia({audio:{...(s.device?{deviceId:{exact:s.device}}:{}),channelCount:dual?{exact:2}:{ideal:1},echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+  if(!current()){for(const t of st.getTracks())t.stop();return false;}clearTimeout(s.timer);s.timer=null;s.stream=st;
+  const tracks=st.getAudioTracks(),tr=tracks[0];if(tracks.length!==1||!tr||tr.readyState==='ended'||tr.muted)throw Error('Track audio input tidak aktif');const gs=tr.getSettings?.()||{};if(s.device&&gs.deviceId&&gs.deviceId!==s.device)throw Error('Browser memilih input berbeda; pilih ulang perangkat.');
+  if(['echoCancellation','noiseSuppression','autoGainControl'].some(k=>gs[k]===true))throw Error('Input masih menggunakan AGC, noise suppression atau echo cancellation');
+  if(dual&&gs.channelCount!==2)throw Error('Browser tidak mengonfirmasi 2 channel input. Gunakan audio interface stereo yang didukung.');
+  if(running&&v7HasLine($('kind').value)){
+   if(!v669LineStream)throw Error('Line-In belum terhubung');
+   const a=v71TrackId(st),b=v71TrackId(v669LineStream);if(!a||!b||a===b)throw Error('Pilih mikrofon terpisah dari perangkat sumber Line-In/Mix; gunakan mode Dual Channel untuk satu interface stereo.');
+  }
+  s.actualDevice=gs.deviceId||s.device||'default';s.actualChannels=gs.channelCount??null;s.browserProcessingKnown=['echoCancellation','noiseSuppression','autoGainControl'].every(k=>gs[k]===false);
+  if(internal&&!v71InternalValid(s))throw Error('DSP berubah saat izin input');
+  tr.onended=tr.onmute=()=>{if(current())v71Stop('Input measurement terputus / dibisukan',false);};
+  await v71Module(own);if(!current())return false;
+  s.workerURL=URL.createObjectURL(new Blob([v71WorkerSource()],{type:'text/javascript'}));s.worker=new Worker(s.workerURL);
+  s.worker.onerror=()=>{if(current())v71Stop('Worker measurement gagal; browser tidak mendukung modul.',false);};
+  s.worker.onmessage=e=>{if(!current())return;const d=e.data;
+   if(d.type==='error'){v71Stop('Analisis gagal: '+d.message,false);return;}
+   if(d.type==='ready'){s.workerReady=true;s.beat=performance.now();return;}
+   if(d.type==='result'){s.busy=false;s.beat=performance.now();if(d.gen===s.gen&&d.r){if(s.mode==='internal'&&(!v8ConfigReady()||s.v8Wait||s.v8Ack!==v4Applied)){v71Result=null;v71Candidate=null;v71RefreshControls();return;}if(s.dropPending&&!d.r.gap&&!d.r.clip)return;if(d.r.gap||d.r.clip)s.dropPending=false;v71Result=d.r;if(d.r.clip||d.r.gap){s.verifiedDelay=null;v71Candidate=null;v71Spectro=[];v71LastSpecResult=null;v71SetStatus(d.r.quality);}else{v71SetStatus(d.r.quality+' · '+d.r.fs+' Hz · '+d.r.frames+' H1 averages'+(s.drops?' · dropped '+s.drops:''));}v71RefreshControls();}return;}
+   if(d.type==='delay'){if(d.gen!==s.gen)return;s.delayPending=false;v71Candidate=d.delay;if(!d.delay.valid)s.verifiedDelay=null;else if(Math.abs(d.delay.lag*1000/own.sampleRate-v71Cfg.lag)<=1000/own.sampleRate)s.verifiedDelay={ms:d.delay.fractionalMs??d.delay.ms,at:performance.now()};v71DelayMessage(d.delay.valid?'Kandidat '+(d.delay.fractionalMs??d.delay.ms).toFixed(2)+' ms · confidence '+d.delay.ratio.toFixed(2):d.delay.reason||'Delay belum valid — gunakan broadband dan satu speaker');if(v71Cfg.auto&&d.delay.valid){const ms=d.delay.lag*1000/own.sampleRate;if(Math.abs(ms-v71Cfg.lag)>.12)v71UseDelay();}v71RefreshControls();}
+  };
+  const ic=v75CalOn&&v75Cal&&v75CalScope(s)===v75Cal.scope?v75Cal.rows:[];if(ic.length)s.calKey=JSON.stringify([s.calKey,ic]);s.interfaceActive=!!ic.length;s.worker.postMessage({type:'init',fs:own.sampleRate,n:s.n,tf:mode!=='mic',div:v71Cfg.div,avg:v71Cfg.avg,mask:v71Cfg.mask,cal:mCal.map(r=>r.slice()),interfaceCal:ic});
+  s.work=make(new AudioWorkletNode(own,'zura-live-measure',{numberOfInputs:2,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit',channelInterpretation:'discrete',outputChannelCount:[1],processorOptions:{tf:mode!=='mic'}}));
+  s.work.onprocessorerror=()=>{if(current())v71Stop('Measurement Worklet error',false);};
+  s.v8Ack=v4Applied;s.v8Wait=false;s.v8Clip=stats.clipChannels?.[s.channel]??0;s.v8Fault=stats.faults;s.work.port.onmessage=e=>{if(!current()||!s.workerReady||!v8CaptureBlockAllowed(s))return;const d=e.data;
+   if(s.busy){s.drops++;s.dropPending=true;s.verifiedDelay=null;v71Result=null;v71Candidate=null;v71RefreshControls();return;}s.busy=true;
+   try{s.worker.postMessage({type:'block',gen:s.gen,seq:d.seq,x:d.x,y:d.y,missing:d.missing},[d.x.buffer,d.y.buffer]);}catch(err){v71Stop('Transfer sampel gagal: '+err.message,false);}
+  };
+  const src=make(own.createMediaStreamSource(st));
+  if(dual){const split=make(own.createChannelSplitter(2));link(src,split);link(split,s.work,s.refLane,0);link(split,s.work,s.micLane,1);}
+  else{const split=make(own.createChannelSplitter(1));link(src,split);link(split,s.work,0,1);
+   if(internal){if(s.tap==='post')link(an[s.channel],s.work,0,0);else for(let i=0;i<2;i++)if(s.weights[i]>0){const g=make(own.createGain());g.gain.value=s.weights[i];link(an[i+2],g);link(g,s.work,0,0);}}
+  }
+  const sink=make(own.createGain());sink.gain.value=0;link(s.work,sink);link(sink,own.destination);
+  s.active=true;s.beat=performance.now();v71SetStatus('Menunggu sampel kontinu (FFT '+s.n+')');v71RefreshControls();return true;
+ }catch(e){if(current())v71Stop('Measurement gagal: '+e.message,false);return false;}
+}
+function v71Options(){const s=v71Session;if(s?.worker){v71Reset('Pengaturan analisis berubah · average baru');s.worker.postMessage({type:'opts',div:v71Cfg.div,avg:v71Cfg.avg,mask:v71Cfg.mask});}v71Spectro=[];v71LastSpecResult=null;v71DrawKey='';}
+function v71SetLag(ms){
+ const s=v71Session;if(!s?.active||s.mode==='mic'||!Number.isFinite(ms)||Math.abs(ms)>250)return;
+ v71Cfg.lag=Math.round(ms*s.context.sampleRate/1000)*1000/s.context.sampleRate;if($('v71Lag'))$('v71Lag').value=v71Cfg.lag.toFixed(3);
+ v71Reset('Delay referensi berubah · average baru');v71DelayMessage('Reference alignment: '+v71Cfg.lag.toFixed(3)+' ms · speaker delay tidak berubah');s.worker.postMessage({type:'lag',lag:Math.round(v71Cfg.lag*s.context.sampleRate/1000)});
+}
+function v71FindDelay(){const s=v71Session;if(!s?.active||s.mode==='mic'||!s.workerReady||s.delayPending)return;s.delayPending=true;s.lastAuto=performance.now();v71DelayMessage('Mencari delay dari sampel aktual…');s.worker.postMessage({type:'delay',gen:s.gen});}
+function v71UseDelay(){if(v71Candidate?.valid&&v71Session){const d=v71Candidate,s=v71Session;v71SetLag(d.lag*1000/s.context.sampleRate);s.verifiedDelay={ms:d.fractionalMs??d.ms,at:performance.now()};}}
+function v71Watch(){
+ const s=v71Session;if(!s?.active)return;
+ if(running&&v7HasLine($('kind').value)&&v669LineStream&&(!v71TrackId(s.stream)||!v71TrackId(v669LineStream)||v71SameDevice(s.stream,v669LineStream))){v71Stop('Measurement input sama dengan Line-In utama; pisahkan jalur mic',false);return;}
+ if(s.context.state!=='running'||s.mode==='internal'&&(!v71InternalValid(s)||sourceRevision!==s.source)){v71Stop('Measurement dihentikan: engine / sumber berubah',false);return;}
+ if(performance.now()-s.beat>3000){v71Stop('Measurement timeout — tidak ada sampel/hasil worker',false);return;}
+ if(v71Cfg.auto&&s.mode!=='mic'&&performance.now()-s.lastAuto>2500)v71FindDelay();
+}
+function v71Calibrate(){
+ const s=v71Session,v=v71Result?.spl?.z;if(!s?.active||!Number.isFinite(v)||v<-65||v>-3||!Number.isFinite(v71Cfg.known)||v71Cfg.known<40||v71Cfg.known>130)return v71SetStatus('Butuh referensi SPL diketahui dan level mic valid (-65 hingga -3 dBFS).');
+ v71Offset={db:v71Cfg.known-v,device:s.actualDevice,mode:s.mode,lane:s.micLane,fs:s.context.sampleRate,cal:s.calKey};v71Session.worker.postMessage({type:'spl'});v71SetStatus('Offset SPL tersimpan untuk sesi/gain saat ini; bukan sertifikasi SPL.');
+}
+function v71Save(){v75Save();}
+function v71MemoryRefresh(){const sel=$('v71Compare');if(sel){sel.replaceChildren(el('option',{value:'',textContent:'Tanpa overlay'}),...v71Memory.map(m=>el('option',{value:m.id,textContent:m.name})));sel.value=v71Cfg.compare;}v71Text('v71MemoryCount',v71Memory.length+'/24 trace · '+v75Storage);v75Selections();v8VerifySelections();v71RefreshControls();}
+function v71Export(){const s=v71Session,r=v71Result;const mem=v71Memory.map(({cal,device,...m})=>({...m,calibrated:cal!==v75Hash('[]')}));if(!r&&!mem.length)return;
+ pDownload('ZURA-DLMS-LiveMeasurement.json',{schema:'zura-dlms-live-measurement-v1',mode:s?.mode||v71Cfg.mode,reference:s?.tap||v71Cfg.tap,calibratedSPL:!!v71Offset,current:r,trace:mem,target:{anchor:v71Cfg.target,slope:v71Cfg.slope},notes:'Numeric analysis only. dBFS RMS bands; relative H1 and relative IR. SPL offset manual, weighted estimates not certified. No raw samples stored.'});v71SetStatus('Measurement JSON diekspor.');
+}
+
+/* V7.5 trace library, quality gate, preview/apply transaction. */
+const V75_KEY='acoustic-traces-v2',V75_CAL='acoustic-interface-v1',v75Trusted=new Map();
+let v75Job=null,v75Position='Posisi 1',v75Plan=null,v75Undo=null,v75Message='Pilih trace dan buat preview. Tidak ada perubahan DSP otomatis.',v75Storage='Local storage',v75Cal=null,v75CalOn=false,v75Serial=0;
+const v75Form={a:'',b:'',multi:false,lo:40,hi:12500,cut:4,slope:0,xlo:60,xhi:250};
+function v75Id(){return Date.now().toString(36)+'-'+(++v75Serial).toString(36)+'-'+Math.random().toString(36).slice(2,9);}
+function v75Scope(s){return v75Hash(JSON.stringify([s.actualDevice||'',s.micLane,s.mode==='dual'?s.refLane:null,s.context.sampleRate]));}
+function v75CalScope(s){return s.mode==='dual'&&s.actualDevice&&s.actualDevice!=='default'&&s.browserProcessingKnown?v75Scope(s):'';}
+function v75Persist(){v75Storage=sset(V75_KEY,JSON.stringify({schema:'zura-dlms-traces-v2',traces:v71Memory}))?'Local storage':'Session only · storage penuh/diblokir';}
+function v75Restore(){
+ try{const raw=sget(V75_KEY);if(raw)v71Memory=v75ReadTraces(JSON.parse(raw));}catch(e){v75Storage='Trace lokal tidak valid · import ulang';}
+ try{const c=JSON.parse(sget(V75_CAL)||'null');if(c&&typeof c.scope==='string'&&c.scope.length===8&&Array.isArray(c.rows)&&c.rows.length>=8&&c.rows.length<=256){v75Cal={scope:c.scope,rows:mCalibration(c.rows.map(x=>x.join(' ')).join('\n'))};}}catch(_){v75Cal=null;}
+}
+function v75Save(){
+ const s=v71Session,r=v71Result;if(!s?.active||s.dropPending||!r?.bands?.length||r.clip||v71Memory.length>=24)return;
+ try{
+  const id=v75Id(),name=v71Cfg.name.trim().slice(0,64)||'Trace '+(v71Memory.length+1),key=wsKey(snap()),meta={key,contextToken:v6ContextToken,source:s.sourceKind,level:s.testLevel,weights:JSON.stringify(s.weights),processing:s.browserProcessingKnown,device:s.actualDevice,fs:r.fs,cal:s.calKey,sourceId:s.source,linear:!s.nonlinear&&(s.mode!=='internal'||(!s.v8Wait&&s.v8Ack===v4Applied&&v8PacketMatches()))};
+  const t=v75Trace({id,name,position:v75Position.trim().slice(0,64)||'Posisi 1',time:new Date().toISOString(),mode:s.mode,channel:s.channel,tap:s.tap,scope:v75Scope(s),cal:v75Hash(s.calKey||''),config:v75Hash(key),fs:r.fs,n:r.n,div:r.div,lag:r.lag,frames:r.frames,seconds:r.seconds,effective:r.effective,delay:s.verifiedDelay&&performance.now()-s.verifiedDelay.at<30000?s.verifiedDelay.ms:null,bands:r.bands,ir:r.ir});
+  v71Memory.push(t);v75Trusted.set(id,meta);v75Persist();v71Cfg.compare=id;v75Form.a=id;v75Plan=null;v71MemoryRefresh();v71DrawKey='';v71SetStatus('Trace '+name+' tersimpan · '+v75Storage+'.');
+ }catch(e){v71SetStatus('Save trace gagal: '+e.message);}
+}
+function v75Delete(){const id=v71Cfg.compare;if(!id)return;v71Memory=v71Memory.filter(t=>t.id!==id);v75Trusted.delete(id);v71Cfg.compare='';v75Plan=null;v75Persist();v71MemoryRefresh();v71DrawKey='';}
+function v75Export(){if(v71Memory.length)pDownload('ZURA-DLMS-Traces-V75.json',{schema:'zura-dlms-traces-v2',traces:v71Memory,notes:'Historical numeric data only; no audio, device IDs or authorization for automatic tuning.'});}
+async function v75Import(f){try{if(!f)return;if(f.size>2000000)throw Error('JSON melebihi 2 MB.');const a=v75ReadTraces(JSON.parse(await f.text()));if(a.length+v71Memory.length>24)throw Error('Kapasitas 24 trace. Hapus trace lama dahulu.');for(const t of a)t.id=v75Id();v71Memory.push(...a);v75Persist();v71MemoryRefresh();v75SetMessage(a.length+' trace diimpor sebagai historis; ukur ulang untuk apply.');}catch(e){v75SetMessage('Import gagal: '+e.message);}}
+function v75SetMessage(t){v75Message=t;v71Text('v75Status',t);}
+function v75TrustedFor(t){
+ const m=v75Trusted.get(t?.id);return !!(m&&v75Good(t)&&t.mode==='internal'&&t.tap==='pre'&&m.contextToken===v6ContextToken&&m.fs===FS&&m.device&&m.device!=='default'&&m.processing&&m.linear&&m.key===wsKey(snap())&&m.cal===pCalKey()&&['pink','white'].includes(m.source));
+}
+function v75SameCapture(a,b){const x=v75Trusted.get(a.id),y=v75Trusted.get(b.id);return !!(x&&y&&x.contextToken===y.contextToken&&x.device===y.device&&x.cal===y.cal&&x.source===y.source&&x.level===y.level&&x.key===y.key&&x.weights===y.weights&&x.sourceId===y.sourceId);}
+function v75Fit(points,fs,slots,options){
+ if(v75Job){v75Job.cancel();v75Job=null;}
+ return new Promise((resolve,reject)=>{let w,u,t,done=false;const finish=(err,data)=>{if(done)return;done=true;clearTimeout(t);if(w)w.terminate();if(u)URL.revokeObjectURL(u);if(v75Job?.cancel===cancel)v75Job=null;err?reject(Error(err)):resolve(data);},cancel=()=>finish('Preview dibatalkan.');
+ try{u=URL.createObjectURL(new Blob([v75PlannerSource()],{type:'text/javascript'}));w=new Worker(u);v75Job={cancel};t=setTimeout(()=>finish('Preview timeout; kecilkan resolusi/rentang.'),45000);w.onmessage=e=>finish(e.data.error,e.data.result);w.onerror=()=>finish('Worker planning gagal.');w.postMessage({points,fs,slots,options});}catch(e){finish(e.message);}
+ });
+}
+let v75PreviewSerial=0;
+async function v75Preview(kind){
+ const serial=++v75PreviewSerial,initialKey=wsKey(snap()),form=JSON.stringify(v75Form);if(v75Job){v75Job.cancel();v75Job=null;}v75Plan=null;v75SetMessage('Menghitung preview…');v75Refresh(true);
+ try{
+ const a=v71Memory.find(t=>t.id===v75Form.a),b=v71Memory.find(t=>t.id===v75Form.b);if(!a)throw Error('Pilih Trace A.');
+ if(kind==='peq'){
+  const c=a.channel;if(a.mode!=='internal'||a.tap!=='pre'||!v75Good(a))throw Error('PEQ membutuhkan PRE TF, ≥8 average, ≥1 s kontinu, ≥8 band koheren.');
+  const ts=v75Form.multi?v71Memory.filter(t=>v75Compatible(a,t)&&v75Good(t)): [a];if(v75Form.multi&&ts.length<2)throw Error('Perlu minimal dua posisi kompatibel.');
+  const p=v75Aggregate(ts),v=cfg[c],slots=Array.from({length:15},(_,i)=>i).filter(i=>v[8+4*i]===0);
+  if(!v[PEQ_ON]&&slots.length!==15)throw Error('PEQ OFF memiliki band tersimpan; tidak akan diaktifkan otomatis.');
+  const result=await v75Fit(p,a.fs,slots,{...v75Form});if(serial!==v75PreviewSerial)return;if(initialKey!==wsKey(snap())||form!==JSON.stringify(v75Form)||ts.some(t=>!v71Memory.includes(t)))throw Error('Data / konfigurasi berubah. Preview ulang.');const trusted=ts.every(t=>v75TrustedFor(t)&&v75SameCapture(a,t));
+  v75Plan={kind,c,ids:ts.map(t=>t.id),key:wsKey(snap()),result,trusted,form:JSON.stringify(v75Form)};
+  v75SetMessage((trusted?'Preview siap; STOP sebelum apply.':'Historis / setup berbeda · hanya preview.')+' '+ts.length+' posisi · '+result.coverage+' band ukur · '+result.rows.length+' PEQ cut.');
+ }else{
+  if(!b||a.mode!=='internal'||a.tap!=='pre'||b.mode!=='internal'||b.tap!=='pre')throw Error('Pilih trace PRE OUT 1 (A) dan OUT 2 (B).');
+  const result=v75AlignmentPlan(a,b,cfg.slice(0,2).map(v=>v[72]?v[66]:0),v75Form.xlo,v75Form.xhi),trusted=v75TrustedFor(a)&&v75TrustedFor(b)&&v75SameCapture(a,b);
+  v75Plan={kind,c:0,ids:[a.id,b.id],key:wsKey(snap()),result,trusted,form:JSON.stringify(v75Form)};
+  v75SetMessage(trusted?'Preview delay siap; STOP untuk apply. Ukur ulang crossover.':'Historis / setup berbeda · hanya preview, ukur ulang.');
+ }
+ }catch(e){if(serial!==v75PreviewSerial)return;v75Plan=null;v75SetMessage(e.message);}v75Refresh(true);
+}
+function v75CanApply(){
+ const p=v75Plan;if(!p||!p.trusted||!flatResetAllowed()||v71Session||v3Locked||wsLinks[0]!=='off'||p.key!==wsKey(snap())||p.form!==JSON.stringify(v75Form))return false;
+ const ts=p.ids.map(id=>v71Memory.find(t=>t.id===id));return ts.every(t=>v75TrustedFor(t)&&v75SameCapture(ts[0],t))&&(p.kind==='peq'?p.result.rows.length>0:p.result.add.some(x=>x>=.01));
+}
+function v75Apply(){
+ if(!v75CanApply())return v75SetMessage('Apply diblokir: STOP, link OUT OFF, konfigurasi sama dan trace sesi terverifikasi.');
+ const p=v75Plan,edits=[],edit=(c,i,v)=>{edits.push([c,i,cfg[c][i]]);setF(c,i,v);};
+ if(p.kind==='peq'){
+  if(p.result.rows.some(r=>cfg[p.c][8+4*r.slot]!==0))return v75SetMessage('Slot tidak kosong; preview ulang.');
+  for(const r of p.result.rows){const i=6+4*r.slot;edit(p.c,i,0);edit(p.c,i+1,r.f);edit(p.c,i+2,r.g);edit(p.c,i+3,r.q);}if(!cfg[p.c][PEQ_ON])edit(p.c,PEQ_ON,1);
+ }else for(let c=0;c<2;c++)if(p.result.add[c]>=.01){edit(c,66,p.result.target[c]);edit(c,72,1);}
+ v75Undo={edits,after:wsKey(snap())};v75Plan=null;v75SetMessage('Tuning diterapkan. Ukur kembali dengan level rendah. Undo tersedia.');changed('v75-acoustic');render();v75Refresh(true);
+}
+function v75CanUndo(){return !!(v75Undo&&!v71Session&&flatResetAllowed()&&!v3Locked&&v75Undo.after===wsKey(snap()));}
+function v75UndoApply(){if(!v75CanUndo())return v75SetMessage('Undo diblokir: STOP atau konfigurasi telah berubah.');for(const [c,i,v] of v75Undo.edits)setF(c,i,v);v75Undo=null;v75Plan=null;v75SetMessage('Parameter sebelum tuning dipulihkan.');changed('v75-undo');render();v75Refresh(true);}
+function v75LoopCapture(){
+ const s=v71Session,r=v71Result;
+ try{if(!s?.active||s.mode!=='dual'||!v75CalScope(s)||v75CalOn||mCal.length||!r?.bands?.length||r.frames<8||r.seconds<1)throw Error('Perlu dual input stereo terkonfirmasi, koreksi OFF, mic cal kosong dan ≥1 s.');
+  const rows=r.bands.filter(b=>Number.isFinite(b.db)&&b.coh>=.95&&Math.abs(b.db)<=30).map(b=>[b.f,b.db]);if(rows.length<12||rows.at(-1)[0]/rows[0][0]<16||rows.some((x,i)=>i&&x[0]/rows[i-1][0]>2))throw Error('Perlu loopback broadband koheren ≥95% pada kedua lane.');
+  v75Cal={scope:v75CalScope(s),rows};const stored=sset(V75_CAL,JSON.stringify(v75Cal));v75SetMessage('Differential magnitude calibration tersimpan '+(stored?'lokal':'sesi')+'. STOP dan aktifkan koreksi untuk pengukuran berikutnya.');v75Refresh(true);
+ }catch(e){v75SetMessage(e.message);}
+}
+function v75LoopToggle(){if(v71Session||mSession)return;v75CalOn=!!v75Cal&&!v75CalOn;v75SetMessage(v75CalOn?'Koreksi akan aktif hanya jika device/lane/Fs cocok.':'Koreksi interface OFF.');v75Refresh(true);}
+let v75ReportNode=null,v75CurveKey='',v75CurvePlan=null;
+function v75DrawCurve(){
+ const cv=$('v75Curve'),p=v75Plan?.kind==='peq'?v75Plan.result:null;if(!cv)return;cv.hidden=!p;if(!p)return;
+ const w=cv.clientWidth,h=cv.clientHeight,d=v5Dpr();if(w<100||h<60)return;
+ const key=[w,h,d].join('|');if(v75CurveKey===key&&v75CurvePlan===p&&v75DrawCurve.node===cv)return;v75DrawCurve.node=cv;v75CurvePlan=p;v75CurveKey=key;
+ cv.width=Math.round(w*d);cv.height=Math.round(h*d);const g=cv.getContext('2d');if(!g)return;g.setTransform(d,0,0,d,0,0);g.fillStyle='#0a1722';g.fillRect(0,0,w,h);
+ const L=40,R=w-14,T=25,B=h-23,arr=p.curve,vs=arr.flatMap(b=>[b.db,b.pred,b.target]),lo=Math.floor(Math.min(...vs)/6)*6-3,hi=Math.ceil(Math.max(...vs)/6)*6+3,fx=f=>L+Math.log(f/p.lo)/Math.log(p.hi/p.lo)*(R-L),fy=v=>T+(hi-v)/(hi-lo)*(B-T);
+ g.font='10px system-ui';for(let i=0;i<=4;i++){const v=lo+i*(hi-lo)/4,y=fy(v);g.fillStyle='#27404f';g.fillRect(L,y,R-L,1);g.fillStyle='#a6bac6';g.fillText(v.toFixed(1),3,y+3);}
+ for(const f of [20,50,100,200,500,1000,2000,5000,10000,20000].filter(f=>f>=p.lo&&f<=p.hi)){const x=fx(f);g.fillStyle='#27404f';g.fillRect(x,T,1,B-T);g.fillStyle='#a6bac6';g.fillText(f>=1000?f/1000+'k':String(f),x-6,B+15);}
+ for(const [k,col,dash] of [['db','#5bd9f5',false],['pred','#86efac',false],['target','#f8cf66',true]]){g.beginPath();arr.forEach((b,i)=>i?g.lineTo(fx(b.f),fy(b[k])):g.moveTo(fx(b.f),fy(b[k])));g.strokeStyle=col;g.lineWidth=1.7;if(dash)g.setLineDash([4,4]);g.stroke();g.setLineDash([]);}
+ g.fillStyle='#5bd9f5';g.fillText('Measured',L,13);g.fillStyle='#86efac';g.fillText('Predicted',L+70,13);g.fillStyle='#f8cf66';g.fillText('Target',L+140,13);
+}
+function v75Refresh(full=false){
+ const report=$('v75Report');if(report!==v75ReportNode){v75ReportNode=report;full=true;}
+ const apply=$('v75Apply'),undo=$('v75Undo');if(!apply)return;apply.disabled=!v75CanApply();undo.disabled=!v75CanUndo();
+ const e=$('v75LoopToggle');if(e){e.disabled=!!v71Session||!!mSession||!v75Cal;e.textContent='INTERFACE CAL '+(v75CalOn?'ARMED':'OFF');}
+ if($('v75LoopSave'))$('v75LoopSave').disabled=!v71Session?.active||v71Session.mode!=='dual'||!v75CalScope(v71Session)||!!mCal.length||v75CalOn||!v71Result?.bands;
+ if(full){const p=v75Plan,r=p?.result,list=$('v75Report');if(list){const fmt=x=>Number.isFinite(x)?x.toFixed(2):'—';
+  if(!p)list.textContent='Belum ada preview.';
+  else if(p.kind==='peq'){list.replaceChildren(el('div',{textContent:'Prediksi weighted error '+fmt(r.before)+' → '+fmt(r.after)+' dB · batas gabungan −'+r.cap+' dB · cut only'}),el('table',{},el('tr',{},...['Band','Hz','dB','Q'].map(t=>el('th',{textContent:t}))),...r.rows.map(x=>el('tr',{},...[x.slot+1,x.f,x.g,x.q].map(n=>el('td',{textContent:String(n)}))))));}
+  else list.textContent='Tambah delay OUT 1 '+fmt(r.add[0])+' ms / OUT 2 '+fmt(r.add[1])+' ms. Target '+r.target.map(fmt).join(' / ')+' ms. Crossover '+r.bins+' band; sum relatif ideal '+fmt(r.before)+' → '+fmt(r.after)+' dB; jika polarity dibalik (simulasi): '+fmt(r.invert)+' dB. IR sign '+r.sign.map(x=>x??'—').join(' / ')+'. Polarity tidak diubah.';
+ }v75DrawCurve();v71DrawKey='';}
+}
+function v75Selections(){
+ for(const k of ['a','b']){const s=$('v75'+k);if(!s)continue;if(!v71Memory.some(t=>t.id===v75Form[k]))v75Form[k]='';s.replaceChildren(el('option',{value:'',textContent:'Pilih trace'}),...v71Memory.map(t=>el('option',{value:t.id,textContent:t.name+' · '+t.position+' · '+(t.mode==='internal'?'OUT '+(t.channel+1):t.mode)+(v75Trusted.has(t.id)?'':' · historis')})));s.value=v75Form[k];}v75Refresh(true);
+}
+function v75Panel(){
+ const b=(id,label,onclick,cls='')=>el('button',{id,textContent:label,onclick,className:cls,type:'button'});
+ const n=(k,label,min,max,step)=>field(label,el('input',{type:'number',value:v75Form[k],min,max,step,onchange:e=>{const x=+e.target.value;if(Number.isFinite(x)&&x>=min&&x<=max){v75Form[k]=x;v75Plan=null;v75Refresh(true);}e.target.value=v75Form[k];}}));
+ const sel=k=>el('select',{id:'v75'+k,onchange:e=>{v75Form[k]=e.target.value;v75Plan=null;v75Refresh(true);}},el('option',{value:'',textContent:'Pilih trace'}),...v71Memory.map(t=>el('option',{value:t.id,textContent:t.name+' · '+t.position+' · OUT '+(t.channel+1)})));
+ const a=sel('a'),bb=sel('b');a.value=v75Form.a;bb.value=v75Form.b;
+ const imp=el('input',{type:'file',accept:'.json,application/json',onchange:async e=>{await v75Import(e.target.files?.[0]);e.target.value='';}});
+ const cal=el('input',{type:'file',accept:'.txt,.csv',onchange:async e=>{try{const f=e.target.files?.[0];if(!f)return;if(v71Session||mSession||f.size>300000)throw Error('STOP measurement; file maks 300 KB.');mCal=mCalibration(await f.text());mCalName=f.name;v71Result=null;v71Offset=null;v75Plan=null;v75SetMessage('Mic magnitude correction dimuat; START ulang.');mRefresh();}catch(x){v75SetMessage(x.message);}e.target.value='';}});
+ return el('div',{className:'v71-sub v75-panel'},
+  el('strong',{textContent:'ADVANCED ACOUSTIC TUNING · V7.5'}),
+  el('div',{className:'row'},field('Posisi ukur',el('input',{value:v75Position,maxLength:64,oninput:e=>v75Position=e.target.value})),field('Import trace JSON',imp)),
+  el('div',{className:'v75-grid'},field('Trace A · PEQ / OUT 1',a),field('Trace B · OUT 2',bb),el('label',{className:'v71-check'},el('input',{type:'checkbox',checked:v75Form.multi,onchange:e=>{v75Form.multi=e.target.checked;v75Plan=null;v75Refresh(true);}}),'Median multi-position (semua kompatibel)')),
+  el('div',{className:'v75-grid'},n('lo','PEQ min Hz',20,18000,1),n('hi','PEQ max Hz',40,20000,1),n('cut','Max cut dB',.5,6,.5),n('slope','Target slope dB/oct',-12,12,.1)),
+  el('div',{className:'row'},b('v75Peq','PREVIEW AUTO PEQ',()=>v75Preview('peq')),n('xlo','Overlap min Hz',20,18000,1),n('xhi','Overlap max Hz',40,20000,1),b('v75Align','PREVIEW ALIGNMENT',()=>v75Preview('align'))),
+  el('div',{id:'v75Status',className:'v71-status',role:'status',textContent:v75Message}),el('div',{id:'v75Report',className:'v75-report',textContent:'Belum ada preview.'}),el('canvas',{id:'v75Curve',className:'v75-curve',width:760,height:200,hidden:true,ariaLabel:'Measured, predicted and target PEQ response'}),
+  el('div',{className:'row'},b('v75Apply','APPLY · STOP',v75Apply,'on'),b('v75Undo','UNDO TUNING',v75UndoApply)),
+  el('details',{},el('summary',{textContent:'Mic / differential interface calibration'}),el('div',{className:'row'},field('Mic deviasi Hz / dB',cal),b('v75MicReset','RESET MIC CAL',()=>{if(!v71Session&&!mSession){mCal=[];mCalName='';v71Result=null;v71Offset=null;v75Plan=null;mRefresh();v75SetMessage('Mic calibration OFF.');}}),b('v75LoopSave','SAVE LOOPBACK CORRECTION',()=>{if(confirm('Konfirmasi kedua lane menerima sinyal LINE LEVEL identik, gain tetap, tanpa mikrofon dan tanpa output amplifier speaker. Simpan deviasi relatif?'))v75LoopCapture();}),b('v75LoopToggle','INTERFACE CAL OFF',v75LoopToggle)),el('div',{className:'mut',textContent:'Dual input saja: split sinyal line-level identik ke dua lane, koreksi magnitude relatif; tidak mengukur fase atau latency interface. Tidak dipakai pada mic/internal. Koreksi harus diaktifkan ulang dan device/lane/Fs cocok.'})),
+  el('div',{className:'mut',textContent:'PEQ cut-only pada band kosong, maks 5 filter. Apply hanya STOP, OUT link OFF, trace PRE generator pink/white sesi & konfigurasi sama, input processing OFF terkonfirmasi. Trace historis untuk analisis/preview saja. Alignment menambah delay pada OUT lebih awal; tidak auto invert. Verifikasi fisik setelah tuning.'}));
+}
+
+/* V8 PROFESSIONAL AUDIO PLATFORM — integrated workspaces, project and checks */
+const v8Format=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—';
+const v8Text=(id,t)=>{const e=$(id);if(e)v5Text(e,String(t));};
+const v8Btn=(id,label,onclick,cls='')=>el('button',{id,textContent:label,onclick,type:'button',className:cls});
+const v8Num=(state,k,label,min,max,step,cb)=>field(label,el('input',{type:'number',min,max,step,value:state[k],ariaLabel:label,onchange:e=>{const x=Number(e.target.value);if(e.target.value!==''&&Number.isFinite(x)&&x>=min&&x<=max){state[k]=x;cb();}e.target.value=state[k];}}));
+function v8Navigate(p){
+ if(p==='mixer'){v41Navigate('console');}
+ else if(p==='dsp')$('t1').onclick();
+ else if(p==='measurement'){if(v3Mode==='basic'){v8Text('v8Hint','Pilih workspace Advanced untuk Measurement.');return;}$('t7').onclick();}
+ else if(p==='project')$('t5').onclick();
+ else if(p==='routing'){v41Navigate('mixer');const e=$('route');e?.scrollIntoView?.({block:'nearest',behavior:'auto'});}
+ v8Refresh();
+}
+function v8ConfigReady(){
+ // ACK is control-plane; never present round trip as audio latency.
+ return !!(node&&v4Seq>0&&v4Applied===v4Seq&&v4Rejected!==v4Seq&&sendTimer===null&&!recoveryReason);
+}
+function v8PacketMatches(){try{return v8ConfigReady()&&sentNode===node&&sentPacketKey===JSON.stringify(params());}catch(_){return false;}}
+function v8MeasurementChecks(){
+ const mode=v71Cfg.mode,c=v71Cfg.channel,internal=mode==='internal',dual=mode==='dual',active=v71Session?.active,hasAPI=typeof Worker==='function'&&typeof AudioWorkletNode==='function'&&!!navigator.mediaDevices?.getUserMedia;
+ const checks=[['Capture API',hasAPI?'READY':'UNAVAILABLE',hasAPI],['Measurement',v71Session?(active?'CAPTURE ACTIVE':'CONNECTING'):mSession?'SNAPSHOT ACTIVE':'STOP',!mSession]];
+ if(internal){const ready=running&&ctx?.state==='running'&&engineMode==='AudioWorklet'&&!recoveryReason,solo=!cfg[c][MUTE]&&!!cfg[1-c][MUTE],route=v71Cfg.tap==='post'||routing[c].some((x,i)=>x.on&&!cfg[i+2][MUTE]),linear=!cfg[c][C_ON]&&!advEnabled(advancedSettings[c])&&!compLink[0],wide=['pink','white','file','tab','line','mix'].includes($('kind').value);
+  checks.push(['AudioWorklet',ready?'RUNNING':'START MAIN DSP',ready],['DSP config',v8ConfigReady()?'ACK':'WAIT / STOP',v8ConfigReady()],['Isolasi OUT',solo?NM[c]+' ONLY':'MUTE OUT PASANGAN',solo],['Reference',route?'ROUTE ON':'NO ACTIVE ROUTE',route],['Dynamics OUT',linear?'LINEAR MODE':'COMP / GATE / DEQ',linear],['Sumber broadband',wide?'SELECTED':'PINK / WHITE / MUSIC',wide]);
+ }else if(dual)checks.push(['Reference lanes',v71Cfg.refLane!==v71Cfg.micLane?'DISTINCT L/R':'SAME LANE',v71Cfg.refLane!==v71Cfg.micLane]);
+ if(active){const raw=v71Session.browserProcessingKnown;checks.push(['Pemrosesan browser',raw?'AEC/AGC/NS OFF':'NOT CONFIRMED',raw]);if(internal)checks.push(['Capture config',v71Session.v8Ack===v4Applied&&!v71Session.v8Wait?'SYNC':'WAIT',v71Session.v8Ack===v4Applied&&!v71Session.v8Wait]);}
+ const result=v71Result,good=!!(result&&!result.gap&&!result.clip&&result.frames>=8&&result.seconds>=1&&result.bands?.filter(b=>Number.isFinite(b.db)&&b.coh>=.8).length>=8);
+ if(mode!=='mic')checks.push(['TF tuning quality',good?'READY · '+result.frames+' AVG':'WAIT / RE-MEASURE',good]);
+ return checks;
+}
+function v8PreflightView(){
+ return el('section',{className:'v8-measure-check'},el('div',{className:'row v8-head'},el('strong',{textContent:'MEASUREMENT CHECK'}),v8Btn('v8UseSelected','USE SELECTED OUT',()=>{if(v71Session||mSession||ch>=2)return;v71Cfg.channel=ch;v71Cfg.mode='internal';v71Result=null;v71Candidate=null;render();v8Text('v8Hint','Measurement memilih '+NM[ch]+'. Mute/routing tidak berubah.');})),el('div',{id:'v8CheckList',className:'v8-check-grid'}),el('div',{className:'mut',textContent:'Check digital, bukan sertifikasi perangkat atau level speaker. Mute, gain, source dan izin tidak berubah otomatis.'}));
+}
+let v8CheckKey='',v8CheckNode=null;
+function v8CheckRefresh(){
+ const list=$('v8CheckList');if(!list)return;const data=v8MeasurementChecks(),key=JSON.stringify(data);
+ if(list!==v8CheckNode||key!==v8CheckKey){v8CheckNode=list;v8CheckKey=key;list.replaceChildren(...data.map(([k,t,ok])=>el('div',{className:'v8-check '+(ok?'ready':'attention')},el('small',{textContent:k}),el('strong',{textContent:t}))));}
+ const b=$('v8UseSelected');if(b)b.disabled=!!v71Session||!!mSession||ch>=2;
+}
+function v8CaptureBlockAllowed(s){
+ if(s.mode!=='internal')return true;
+ const ready=v8ConfigReady();
+ if(!ready){if(!s.v8Wait){s.v8Wait=true;v71Reset('Menunggu ACK DSP · average direset');}return false;}
+ if(s.v8Wait||s.v8Ack!==v4Applied){s.v8Wait=false;s.v8Ack=v4Applied;v71Reset('Konfigurasi DSP terkonfirmasi · mulai average baru');return false;}
+ return true;
+}
+function v8CaptureProtection(m){
+ const s=v71Session;if(!s?.active||s.mode!=='internal')return;
+ const c=s.channel,clip=m.clipChannels?.[c],fault=m.faults;
+ const degraded=(Number.isSafeInteger(clip)&&Number.isSafeInteger(s.v8Clip)&&clip>s.v8Clip)||(Number.isSafeInteger(fault)&&Number.isSafeInteger(s.v8Fault)&&fault>s.v8Fault);
+ if(Number.isSafeInteger(clip))s.v8Clip=clip;if(Number.isSafeInteger(fault))s.v8Fault=fault;
+ if(degraded){s.verifiedDelay=null;v71Reset('DSP clip/fault pada capture · kecilkan level dan ukur ulang');}
+}
+const v8X={source:0,lo:20,hi:1000,probe:125,inv:false};let v8XCache=null,v8XCv=null,v8XDrawKey='';
+function v8CrossoverView(){
+ const src=el('select',{ariaLabel:'Sumber model crossover'},...[[0,'IN 1 → OUT 1 / OUT 2'],[1,'IN 2 → OUT 1 / OUT 2'],[2,'IN 1 + IN 2 · sinyal identik']].map(([value,textContent])=>el('option',{value,textContent})));src.value=v8X.source;src.onchange=()=>{v8X.source=+src.value;v8XRefresh(true);};
+ return el('section',{className:'v8-section'},el('div',{className:'row v8-head'},el('h3',{textContent:'CROSSOVER · COMPLEX SUM'}),v8Btn('v8ToMeasure','MEASURE',()=>v8Navigate('measurement'))),el('div',{className:'v8-controls'},field('Referensi',src),v8Num(v8X,'lo','Min Hz',20,19999,1,()=>v8XRefresh(true)),v8Num(v8X,'hi','Max Hz',21,20000,1,()=>v8XRefresh(true)),v8Num(v8X,'probe','Inspect Hz',20,20000,1,()=>v8XRefresh(true)),el('label',{className:'v8-toggle'},el('input',{type:'checkbox',checked:v8X.inv,onchange:e=>{v8X.inv=e.target.checked;v8XRefresh(true);}}),'Simulasi OUT 2 invert')),
+  el('canvas',{id:'v8XCanvas',className:'v8-chart',width:760,height:250,ariaLabel:'Crossover complex digital magnitude model'}),
+  el('div',{className:'v8-legend'},el('span',{style:'color:#54d4ea',textContent:'● OUT 1'}),el('span',{style:'color:#ed88cc',textContent:'● OUT 2'}),el('span',{style:'color:#86efac',textContent:'● Complex sum'}),el('span',{style:'color:#f4c86b',textContent:'– Invert simulasi'})),
+  el('div',{id:'v8XRead',className:'v8-read',textContent:'Model belum tersedia.'}),el('div',{className:'mut',textContent:'Model digital steady-state mengikuti filter, routing, mute, polarity, FIR, gain dan delay aktual. Bukan respons akustik; compression/gate/limiter dan driver tidak dimodelkan. Sinyal IN1+IN2 harus identik dan koheren; comb sangat rapat dapat terlewat grid. Tidak mengubah tuning.'}));
+}
+function v8Chart(cv,rows,lo,hi,ylo,yhi,series,probe=null){
+ if(!cv||!rows.length||!(hi>lo)||!(yhi>ylo))return;
+ const w=cv.clientWidth,h=cv.clientHeight,d=v5Dpr();if(w<100||h<80)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
+ const g=cv.getContext('2d');if(!g)return;g.setTransform(d,0,0,d,0,0);g.fillStyle='#0a1722';g.fillRect(0,0,w,h);
+ const L=42,R=w-15,T=14,B=h-22,fx=f=>L+Math.log(f/lo)/Math.log(hi/lo)*(R-L),fy=v=>B-(v-ylo)/(yhi-ylo)*(B-T);
+ g.font='10px system-ui';const step=[1,2,3,5,6,10,12,15,20,24,30,40,60,120,240].find(x=>x>=(yhi-ylo)/7)||Math.ceil((yhi-ylo)/6);for(let v=Math.ceil(ylo/step)*step;v<=yhi;v+=step){const y=fy(v);g.fillStyle=v===0?'#486579':'#294250';g.fillRect(L,y,R-L,1);g.fillStyle='#a6bac6';g.fillText(v.toFixed(0),4,y+3);}
+ for(const f of [20,31.5,50,63,100,125,200,315,500,1000,2000,3150,5000,10000,20000].filter(x=>x>=lo&&x<=hi)){const x=fx(f);g.fillStyle='#294250';g.fillRect(x,T,1,B-T);g.fillStyle='#a6bac6';g.fillText(f>=1000?f/1000+'k':String(f),x-7,B+14);}
+ g.save();g.beginPath();g.rect(L,T,R-L,B-T);g.clip();
+ for(const [k,col,dash] of series){g.beginPath();let started=false,lastF=null;for(const b of rows){const v=b[k];if(!Number.isFinite(v)){started=false;continue;}if(b.breakBefore||lastF&&b.f/lastF>1.32)started=false;const x=fx(b.f),y=fy(Math.max(ylo-5,Math.min(yhi+5,v)));if(started)g.lineTo(x,y);else g.moveTo(x,y);started=true;lastF=b.f;}g.strokeStyle=col;g.lineWidth=k==='sum'?2.5:1.6;g.setLineDash(dash?[5,4]:[]);g.stroke();g.setLineDash([]);}
+ if(Number.isFinite(probe)){g.fillStyle='#b7d5df';g.fillRect(fx(probe),T,1,B-T);}g.restore();
+}
+function v8XRefresh(force=false){
+ const cv=$('v8XCanvas');if(!cv)return;
+ const wh=cv.clientWidth+'x'+cv.clientHeight+'@'+v5Dpr();if(cv.clientWidth<100||cv.clientHeight<80)return;
+ const key=JSON.stringify([presetKey(snap()),FS,v8X]);try{
+ if(force||!v8XCache||key!==v8XCache.key){const hi=Math.min(v8X.hi,FS*.49),probe=clamp(v8X.probe,v8X.lo,hi);v8XCache={key,data:v8CrossoverData(params(),FS,v8X.source,v8X.lo,hi,probe)};v8XDrawKey='';}
+ if(cv===v8XCv&&v8XDrawKey===wh)return;v8XCv=cv;v8XDrawKey=wh;
+ const x=v8XCache.data,q=x.at,series=[['a','#54d4ea'],['b','#ed88cc'],['sum','#86efac']];if(v8X.inv)series.push(['inv','#f4c86b',true]);v8Chart(cv,x.rows,x.lo,x.hi,-90,30,series,q.f);
+ v8Text('v8XRead',v8Format(q.f,0)+' Hz · OUT 1 '+v8Format(q.a)+' dB / OUT 2 '+v8Format(q.b)+' dB · SUM '+v8Format(q.sum)+' dB · Δ phase '+v8Format(q.phase)+'° · loss vs ideal '+v8Format(q.loss)+' dB. Overlap '+x.overlap+' grid points; median loss '+v8Format(x.loss)+' dB'+(v8X.inv?' / invert '+v8Format(x.invLoss)+' dB':'')+'.');
+ }catch(e){v8XCache=null;v8XDrawKey='';v8Text('v8XRead',e.message);const g=cv.getContext('2d');g?.clearRect(0,0,cv.width,cv.height);}
+}
+const v8Verify={a:'',b:'',lo:40,hi:12500,match:false};let v8VerifyResult=null,v8VerifyDraw='',v8VerifyNode=null;
+function v8VerifyView(){
+ const select=k=>{const e=el('select',{id:'v8Verify'+k,ariaLabel:k==='a'?'Before trace':'After trace'},el('option',{value:'',textContent:'Pilih trace'}),...v71Memory.map(t=>el('option',{value:t.id,textContent:t.name+' · '+t.position+' · '+(t.mode==='internal'?NM[t.channel]:t.mode)})));e.value=v8Verify[k];e.onchange=()=>{v8Verify[k]=e.value;v8VerifyInvalidate();};return e;};
+ return el('section',{className:'v8-section'},el('h3',{textContent:'BEFORE / AFTER VERIFICATION'}),el('div',{className:'v8-controls'},field('Before',select('a')),field('After',select('b')),v8Num(v8Verify,'lo','Min Hz',20,19999,1,v8VerifyInvalidate),v8Num(v8Verify,'hi','Max Hz',21,20000,1,v8VerifyInvalidate),el('label',{className:'v8-toggle'},el('input',{type:'checkbox',checked:v8Verify.match,onchange:e=>{v8Verify.match=e.target.checked;v8VerifyInvalidate();}}),'Level match (median)')),
+ el('div',{className:'row'},v8Btn('v8VerifyGo','COMPARE',v8VerifyCompute,'on'),v8Btn('v8VerifyExport','EXPORT DELTA',()=>{if(v8VerifyResult)pDownload('ZURA-DLMS-Verification-V8.json',{schema:'zura-dlms-verification-v1',before:v8Verify.a,after:v8Verify.b,...v8VerifyResult});})),
+ el('canvas',{id:'v8VerifyCanvas',className:'v8-chart v8-short',width:760,height:180,hidden:!v8VerifyResult}),el('div',{id:'v8VerifyRead',className:'v8-read',role:'status',textContent:'Pilih dua trace yang sebanding.'}),
+ el('div',{className:'mut',textContent:'Cyan = Before / After Δ (After − Before), level match mengurangi median offset. Perbedaan bukan otomatis peningkatan; pastikan posisi, gain, sumber fisik sama. Tidak mengubah DSP.'}));
+}
+function v8VerifyInvalidate(){v8VerifyResult=null;v8VerifyDraw='';v8Text('v8VerifyRead','Data / opsi berubah. Klik COMPARE.');v8VerifyRefresh();}
+function v8VerifyCompute(){try{const a=v71Memory.find(t=>t.id===v8Verify.a),b=v71Memory.find(t=>t.id===v8Verify.b);v8VerifyResult=v8TraceCompare(a,b,v8Verify.lo,v8Verify.hi,v8Verify.match);v8VerifyDraw='';v8VerifyRefresh();}catch(e){v8VerifyInvalidate();v8Text('v8VerifyRead',e.message);}}
+let v8VerifyListKey='',v8VerifyListNode=null;
+function v8VerifySelections(){
+ const a=$('v8Verifya'),b=$('v8Verifyb');if(!a||!b)return;
+ const k=JSON.stringify(v71Memory.map(t=>[t.id,t.name,t.position,t.channel]));if(a===v8VerifyListNode&&k===v8VerifyListKey)return;v8VerifyListNode=a;v8VerifyListKey=k;
+ for(const [id,e] of [['a',a],['b',b]]){if(!v71Memory.some(t=>t.id===v8Verify[id]))v8Verify[id]='';e.replaceChildren(el('option',{value:'',textContent:'Pilih trace'}),...v71Memory.map(t=>el('option',{value:t.id,textContent:t.name+' · '+t.position+' · '+(t.mode==='internal'?NM[t.channel]:t.mode)})));e.value=v8Verify[id];}
+ if(!v8Verify.a||!v8Verify.b)v8VerifyInvalidate();
+}
+function v8VerifyRefresh(){
+ const cv=$('v8VerifyCanvas'),btn=$('v8VerifyExport');if(!cv)return;if(btn)btn.disabled=!v8VerifyResult;if(cv.hidden===!!v8VerifyResult)cv.hidden=!v8VerifyResult;
+ const r=v8VerifyResult;if(!r)return;
+ v8Text('v8VerifyRead',r.rows.length+'/'+r.eligible+' band koheren · median Δ '+v8Format(r.offset,2)+' dB · RMS '+(r.levelMatch?'shape':'delta')+' '+v8Format(r.rms,2)+' dB · median |Δ phase| '+v8Format(r.phaseMedian)+'° ('+r.phaseBins+' bin) · konfigurasi '+(r.configChanged?'BERBEDA':'SAMA')+'.');
+ const key=cv.clientWidth+'x'+cv.clientHeight+'@'+v5Dpr();if(cv===v8VerifyNode&&key===v8VerifyDraw)return;if(cv.clientWidth<100||cv.clientHeight<80)return;v8VerifyNode=cv;v8VerifyDraw=key;const range=Math.max(6,Math.ceil(Math.max(...r.rows.map(b=>Math.abs(b.delta)))/6)*6);v8Chart(cv,r.rows,r.lo,r.hi,-range,range,[['delta','#54d4ea']]);
+}
+/* Project JSON is explicit snapshot + names + numeric trace library; no devices, source media or authorization. */
+const V8_PROJECT='zura-dlms-project-v1';
+let v8ProjectPlan=null,v8ProjectEpoch=0,v8ProjectMessage='Ekspor konfigurasi dan trace dalam satu file. Import tidak langsung mengubah tuning.',v8ProjectMerge=true;
+function v8ProjectParse(o){
+ if(!o||o.schema!==V8_PROJECT||!o.dsp||!Array.isArray(o.names)||o.names.length!==4||o.names.some(x=>typeof x!=='string'||!x.trim()||x.length>12)||!Array.isArray(o.traces)||o.traces.length>24)throw Error('Format project V8 tidak valid.');
+ return {dsp:validatedPreset(o.dsp),names:o.names.map(x=>x.trim()),traces:v75ReadTraces({schema:'zura-dlms-traces-v2',traces:o.traces}),title:typeof o.title==='string'?o.title.slice(0,64):'Project'};
+}
+function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'8.0.1',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
+let v8ProjectTitle='';
+function v8ProjectSet(s){v8ProjectMessage=s;v8Text('v8ProjectStatus',s);}
+function v8ProjectExport(){try{pDownload('ZURA-DLMS-Project-V8.json',v8ProjectSnapshot());v8ProjectSet('Project JSON dikirim ke pengelola unduhan.');}catch(e){v8ProjectSet('Export gagal: '+e.message);}}
+async function v8ProjectImport(f){
+ const epoch=++v8ProjectEpoch;v8ProjectPlan=null;v8ProjectRefresh();if(!f)return;
+ try{if(f.size>3000000)throw Error('Project maks 3 MB.');const raw=await f.text();if(epoch!==v8ProjectEpoch)return;const p=v8ProjectParse(JSON.parse(raw));if(epoch!==v8ProjectEpoch)return;v8ProjectPlan=p;v8ProjectSet('Preview '+p.title+' · 4 channel · '+p.traces.length+' trace historis. DSP tidak berubah.');}catch(e){if(epoch===v8ProjectEpoch)v8ProjectSet('Import gagal: '+e.message);}v8ProjectRefresh();
+}
+function v8ProjectAllowed(){return !!(v8ProjectPlan&&wsCanRecall()&&!v71Session&&!mSession&&!v3Locked);}
+function v8ProjectApply(){
+ if(!v8ProjectAllowed())return v8ProjectSet('STOP sumber dan Measurement, buka kunci tuning sebelum restore.');
+ try{
+  const p=v8ProjectPlan,add=v8ProjectMerge?v8TraceMerge(v71Memory,p.traces):[],dest=validatedPreset(p.dsp);for(let c=0;c<4;c++)dest.cfg[c][MUTE]=cfg[c][MUTE];
+  // Validate every payload and capacity before mutating the DSP. Existing workspace recall preserves mutes and history.
+  if(!wsRecall(dest,'Project DSP restored.',true))throw Error('Restore DSP gagal.');
+  for(let c=0;c<4;c++)NM[c]=p.names[c];const namesOK=sset('names',JSON.stringify(NM));
+  for(const t of add)v71Memory.push({...t,id:v75Id()});
+  // No historic project or imported trace may authorize automatic tuning.
+  v75Trusted.clear();v75Plan=null;v75Undo=null;++v75PreviewSerial;if(v75Job){v75Job.cancel();v75Job=null;}
+  v71Result=null;v71Candidate=null;v71Offset=null;v71Spectro=[];v71LastSpecResult=null;v71DrawKey='';v8VerifyInvalidate();v75Persist();v8ProjectTitle=p.title;v8ProjectPlan=null;++v8ProjectEpoch;labels();render();v71MemoryRefresh();
+  v8ProjectSet('Restore selesai · STOP · '+add.length+' trace ditambahkan. Mute tetap; tidak ada audio otomatis. '+(namesOK?'': 'Nama hanya sesi. ')+v75Storage+'.');v8ProjectRefresh();
+ }catch(e){v8ProjectSet('Restore gagal: '+e.message);v8ProjectRefresh();}
+}
+let v8ProjectCache=null;
+function v8ProjectRefresh(){
+ const e=$('v8ProjectApply');if(!e)return;
+ let msg='Tidak ada project dipilih.',valid=true;if(v8ProjectPlan){try{if(!v8ProjectCache||v8ProjectCache.plan!==v8ProjectPlan||v8ProjectCache.mem!==v71Memory||v8ProjectCache.count!==v71Memory.length||v8ProjectCache.merge!==v8ProjectMerge)v8ProjectCache={plan:v8ProjectPlan,mem:v71Memory,count:v71Memory.length,merge:v8ProjectMerge,add:v8ProjectMerge?v8TraceMerge(v71Memory,v8ProjectPlan.traces):[]};const a=v8ProjectCache.add;msg='Konfigurasi: '+(wsKey(v8ProjectPlan.dsp)===wsKey(snap())?'sama':'berbeda')+' · trace baru: '+a.length+' / '+v8ProjectPlan.traces.length+' · memori setelah restore '+(v71Memory.length+a.length)+'/24.';}catch(x){valid=false;msg=x.message;}}
+ e.disabled=!v8ProjectAllowed()||!valid;v8Text('v8ProjectPreview',msg);
+}
+function v8ProjectView(){
+ const f=el('input',{type:'file',accept:'.json,application/json',ariaLabel:'Import project V8',onchange:async e=>{await v8ProjectImport(e.target.files?.[0]);e.target.value='';}});
+ return el('section',{className:'v8-section'},el('h3',{textContent:'PROJECT SESSION · V8'}),el('div',{className:'v8-controls'},field('Nama project',el('input',{type:'text',value:v8ProjectTitle,maxLength:64,placeholder:'Nama event / sistem',oninput:e=>v8ProjectTitle=e.target.value})),v8Btn('v8ProjectExport','EXPORT PROJECT',v8ProjectExport,'on'),field('Import project',f),el('label',{className:'v8-toggle'},el('input',{type:'checkbox',checked:v8ProjectMerge,onchange:e=>{v8ProjectMerge=e.target.checked;v8ProjectRefresh();}}),'Gabung trace (tanpa duplikat)')),
+ el('div',{id:'v8ProjectStatus',className:'v8-read',role:'status',textContent:v8ProjectMessage}),el('div',{id:'v8ProjectPreview',className:'mut'}),el('div',{className:'row'},v8Btn('v8ProjectApply','RESTORE PROJECT · STOP',v8ProjectApply),v8Btn('v8ProjectCancel','CLEAR PREVIEW',()=>{v8ProjectPlan=null;++v8ProjectEpoch;v8ProjectSet('Preview dibersihkan.');v8ProjectRefresh();})),
+ el('div',{className:'mut',textContent:'Snapshot DSP, nama channel dan trace numerik saja. Quick/named preset tetap dikelola terpisah. Restore mempertahankan mute saat ini, tidak menyalakan sumber, trace hanya historis.'}));
+}
+function v8SignalView(){
+ // Fixed compact strip; details expand only by explicit user action.
+ return el('section',{className:'v8-platform'},el('div',{className:'v8-nav'},v8Btn('v8NavMixer','MIXER',()=>v8Navigate('mixer')),v8Btn('v8NavDsp','DSP',()=>v8Navigate('dsp')),v8Btn('v8NavMeasure','MEASUREMENT',()=>v8Navigate('measurement')),v8Btn('v8NavProject','PROJECT',()=>v8Navigate('project')),el('span',{id:'v8State',className:'v8-state',textContent:'STOPPED'})),
+ el('div',{className:'v8-rail'},...['SOURCE','INPUT','MATRIX','OUTPUT','MEASURE'].map((s,i)=>el('div',{className:'v8-node'},el('small',{textContent:s}),el('strong',{id:'v8Flow'+i,textContent:'—'})))),
+ el('details',{className:'v8-flow-details'},el('summary',{textContent:'Signal flow / session status'}),el('div',{className:'v8-controls'},v8Btn('v8RouteJump','ROUTING MATRIX',()=>v8Navigate('routing')),v8Btn('v8FlowDiag','SYSTEM DIAGNOSTICS',()=>{v41Navigate('source');const e=$('systemPanel');if(e)e.open=true;$('diag').onclick();$('diagReport')?.scrollIntoView?.({block:'nearest'});}),el('span',{id:'v8RouteStatus',className:'mut'}),el('span',{id:'v8FpsRead',className:'mut',textContent:'Visual cadence: menunggu data'})),el('div',{id:'v8Hint',className:'v8-read',role:'status',textContent:'Mixer, DSP dan Measurement menggunakan konfigurasi yang sama.'})));
+}
+let v8LastRefresh=0;
+function v8Refresh(force=false){
+ if(!$('v8State'))return;
+ const active=v64View==='overview'||(v41Mobile()&&v41Page==='mixer')?'Mixer':tab===7?'Measure':tab===5?'Project':'Dsp';
+ for(const k of ['Mixer','Dsp','Measure','Project']){const e=$('v8Nav'+k);if(e)e.setAttribute('aria-pressed',String(active===k));}
+ v8Text('v8State',recoveryReason?'RECOVERY':running?(v8ConfigReady()?'RUNNING · ACK':'RUNNING · PENDING'):'STOPPED');
+ const source=$('kind');v8Text('v8Flow0',source?.selectedOptions?.[0]?.textContent||source?.value||'—');
+ v8Text('v8Flow1',NM[2]+' / '+NM[3]);const on=routing.flat().filter(x=>x.on).length;v8Text('v8Flow2',on+' / 4 routes');
+ v8Text('v8Flow3',NM.slice(0,2).map((n,i)=>n+' '+(cfg[i][MUTE]?'MUTE':'ON')).join(' / '));
+ v8Text('v8Flow4',v71Session?(v71Session.active?'LIVE':'CONNECTING'):mSession?'SNAPSHOT':v71Memory.length+' traces');
+ const sum=routing.map(row=>row.reduce((a,x)=>a+(x.on?lin(x.db):0),0));v8Text('v8RouteStatus','Coherent routing bus upper bound: '+sum.map(x=>x?(20*Math.log10(x)).toFixed(1):'−∞').join(' / ')+' dB · model, bukan clip aktual. Selected '+NM[ch]+'.');
+ v8Text('v8FpsRead',v8FrameRead?'rAF '+v8Format(v8FrameRead.fps)+' FPS · p95 '+v8Format(v8FrameRead.p95)+' ms · >33 ms '+v8FrameRead.long+'/'+v8FrameRead.count+' (cadence, bukan latency audio)':'Visual cadence: menunggu data');v8CheckRefresh();v8ProjectRefresh();v8VerifySelections();v8VerifyRefresh();
+ if($('v8XCanvas'))v8XRefresh(force);
+}
+function v8Tick(now=performance.now()){if(now-v8LastRefresh<200)return;v8LastRefresh=now;v8Refresh();}
+function v8Init(){const anchor=$('v8Platform');if(anchor)anchor.replaceChildren(v8SignalView());v8Refresh(true);}
+
+let v8Frames=[],v8FrameLast=null,v8FrameStart=null,v8FrameRead=null;
+function v8FrameSample(now){if(document.hidden||!Number.isFinite(now)){v8Frames=[];v8FrameLast=null;v8FrameStart=null;v8FrameRead=null;return;}if(v8FrameLast!==null&&now>v8FrameLast)v8Frames.push(now-v8FrameLast);if(v8FrameStart===null)v8FrameStart=now;v8FrameLast=now;if(now-v8FrameStart>=1000||v8Frames.length>=1000){v8FrameRead=v8FrameStats(v8Frames);v8Frames=[];v8FrameStart=now;}}
+
+function v71View(){
+ const sel=(id,key,items,cb=()=>{})=>{const e=el('select',{id,ariaLabel:id},...items.map(([value,label])=>el('option',{value:String(value),textContent:label})));e.value=String(v71Cfg[key]);e.onchange=()=>{v71Cfg[key]=typeof v71Cfg[key]==='number'?+e.value:e.value;cb();};return e;};
+ const num=(id,key,min,max,step,cb=()=>{})=>{const e=el('input',{id,type:'number',min,max,step,value:v71Cfg[key],ariaLabel:id});e.onchange=()=>{const x=+e.value;if(e.value!==''&&Number.isFinite(x)&&x>=min&&x<=max){v71Cfg[key]=x;cb(x);}e.value=String(v71Cfg[key]);};return e;};
+ const check=(id,key,label,cb=()=>{})=>{const e=el('input',{id,type:'checkbox',checked:v71Cfg[key]});e.onchange=()=>{v71Cfg[key]=e.checked;cb();};return el('label',{className:'v71-check'},e,label);};
+ const b=(id,label,onclick,cls='')=>el('button',{id,textContent:label,onclick,className:cls,type:'button'});
+ const f=(id,label,e)=>{const n=field(label,e);if(id)n.id=id;return n;};
+ const tabs=[['rta','RTA'],['tf','MAGNITUDE / COHERENCE'],['phase','PHASE / GD'],['ir','LIVE IR'],['spectro','SPECTROGRAM'],['spl','SPL']];
+ const choose=key=>{v71Cfg.tab=key;v71DrawKey='';for(const [k] of tabs){const e=$('v71Tab'+k);if(e){e.classList.toggle('on',k===key);e.setAttribute('aria-pressed',String(k===key));}}};
+ const p=el('section',{id:'v71Live',className:'v71-live'},
+  el('div',{className:'v71-heading'},el('h3',{textContent:'LIVE ACOUSTIC MEASUREMENT'}),el('span',{className:'mut',textContent:'Isolated capture · Worker analysis'})),
+  el('div',{className:'v71-controls'},
+   f('', 'Mode referensi',sel('v71Mode','mode',[['internal','Internal DSP + Mic'],['mic','Mic RTA / SPL saja'],['dual','Dual channel interface (L/R)']],()=>{v71Result=null;v71Offset=null;v71Candidate=null;v71DrawKey='';v71RefreshControls();})),
+   f('','Input measurement',sel('v71Device','device',[['','Default input sistem'],...v71DeviceList.map(d=>[d.id,d.label])],()=>{v71Offset=null;v71Result=null;v71DrawKey='';})),
+   b('v71RefreshInput','REFRESH INPUT',v71Devices),
+   f('v71OutField','OUT ukur',sel('v71Output','channel',[[0,'OUT 1 · '+NM[0]],[1,'OUT 2 · '+NM[1]]])),
+   f('v71TapField','Titik referensi',sel('v71Tap','tap',[['pre','Sebelum DSP OUT (termasuk DSP)'],['post','Sesudah DSP OUT (akustik)']])),
+   f('v71RefField','Channel referensi',sel('v71RefLane','refLane',[[0,'L / 1'],[1,'R / 2']])),
+   f('v71MicField','Channel mic',sel('v71MicLane','micLane',[[0,'L / 1'],[1,'R / 2']])),
+   f('','FFT',sel('v71FFT','n',[[8192,'8192'],[16384,'16384'],[32768,'32768']])),
+   f('','Resolusi RTA / TF',sel('v71Div','div',[[3,'1/3 octave'],[6,'1/6 octave'],[12,'1/12 octave'],[24,'1/24 octave']],v71Options)),
+   f('','Averaging',sel('v71Avg','avg',[[.25,'0.25 s'],[1,'1 s'],[3,'3 s'],[10,'10 s']],v71Options)),
+   f('','Coherence mask',sel('v71Mask','mask',[[.3,'30%'],[.5,'50%'],[.7,'70%'],[.85,'85%'],[.95,'95%']],v71Options)),check('v71Peak','peakHold','RTA peak hold',()=>v71DrawKey='')),
+  el('div',{className:'row v71-actions'},b('v71Start','▶ START MEASUREMENT',v71Start,'on'),b('v71Stop','■ STOP MEASUREMENT',()=>v71Stop('Measurement STOP')),b('v71Reset','RESET AVERAGE',()=>v71Reset())),
+  el('div',{id:'v71Status',className:'v71-status',role:'status',textContent:v71Status}),el('div',{id:'v71DeviceInfo',className:'mut',textContent:'Input belum aktif.'}),
+  el('div',{className:'v71-readouts'},...['REF dBFS','MIC dBFS','FFT / AVERAGES','COHERENT BANDS'].map((t,i)=>el('div',{},el('small',{textContent:t}),el('strong',{id:'v71Read'+i,textContent:'—'})))),
+  el('div',{className:'row v71-plot-tabs'},...tabs.map(([k,label])=>{const e=b('v71Tab'+k,label,()=>choose(k),v71Cfg.tab===k?'on':'');e.setAttribute('aria-pressed',String(v71Cfg.tab===k));return e;})),
+  el('canvas',{id:'v71Canvas',width:760,height:320,className:'v71-canvas',ariaLabel:'Live acoustic analysis graph'}),
+  el('div',{id:'v71PlotLegend',className:'mut',textContent:'Grafik hanya dari sampel aktual.'}),
+  el('div',{className:'v71-sub'},el('strong',{textContent:'REFERENCE DELAY / PHASE'}),
+   el('div',{className:'row'},f('','Delay referensi (ms)',num('v71Lag','lag',-250,250,.01,v71SetLag)),b('v71Find','FIND DELAY',v71FindDelay),b('v71UseDelay','USE REFERENCE DELAY',v71UseDelay),check('v71Auto','auto','Auto track (reference saja)'),f('','Phase',sel('v71Phase','phase',[['wrapped','Residual wrapped'],['total','Total wrapped'],['unwrap','Residual unwrapped'],['gd','Group delay (ms)']],()=>v71DrawKey=''))),
+   el('div',{id:'v71DelayRead',className:'mut',textContent:v71DelayStatus})),
+  el('div',{className:'v71-sub'},el('strong',{textContent:'SPL CALIBRATION'}),
+   el('div',{className:'row'},f('','SPL referensi diketahui (dB)',num('v71Known','known',40,130,.1)),b('v71Calibrate','CALIBRATE SPL',v71Calibrate),b('v71ClearSPL','RESET Leq',()=>v71Session?.worker?.postMessage({type:'spl'})),b('v71Uncal','HAPUS OFFSET',()=>{v71Offset=null;v71DrawKey='';})),
+   el('div',{id:'v71SplRead',className:'v71-spl',textContent:'dBFS digital; SPL belum terkalibrasi.'}),
+   el('div',{className:'mut',textContent:'Gunakan calibrator/reference SPL fisik (mis. 94 dB calibrator mic), bukan menaikkan volume speaker untuk kalibrasi. Gain mic harus tetap. A/C berbasis spektrum (estimasi), Fast/Slow/Leq Z digital setelah offset. Leq hanya sampel valid yang diterima. Bukan sound level meter tersertifikasi.'})),
+  el('div',{className:'v71-sub'},el('strong',{textContent:'TRACE MEMORY & TARGET'}),
+   el('div',{className:'row'},field('Nama trace',el('input',{id:'v71Name',value:v71Cfg.name,placeholder:'Posisi / Before / After',maxLength:64,oninput:e=>{v71Cfg.name=e.target.value;}})),b('v71Save','SAVE TRACE',v71Save),sel('v71Compare','compare',[['','Tanpa overlay'],...v71Memory.map(m=>[m.id,m.name])],()=>v71DrawKey=''),b('v71Delete','DELETE TRACE',v75Delete),b('v71Export','EXPORT LIVE',v71Export),b('v75Export','EXPORT TRACES',v75Export),el('span',{id:'v71MemoryCount',className:'mut',textContent:v71Memory.length+'/24 trace · '+v75Storage})),
+   el('div',{className:'row'},check('v71TargetOn','targetOn','Target curve',()=>v71DrawKey=''),f('','Target 1 kHz (dB)',num('v71Target','target',-60,40,.5,()=>v71DrawKey='')),f('','Slope dB/oct',num('v71Slope','slope',-12,12,.1,()=>v71DrawKey='')))),
+  v8PreflightView(),v75Panel(),v8VerifyView(),el('div',{className:'mut',textContent:'Mic tidak masuk jalur speaker. Internal TF: satu OUT aktif, compressor/gate/Dynamic EQ OFF. Line-In/Mix perlu perangkat mic terpisah. Dual channel: stereo terkonfirmasi browser, referensi dan mic berbeda lane. RTA/dual dapat berjalan tanpa START audio utama. Snapshot Measurement lama juga tersedia di bawah.'}));
+ // defer refresh until appended; render() calls mRefresh immediately afterward.
+ return p;
+}
+function v71Frame(){
+ v75DrawCurve();const cv=$('v71Canvas');if(!cv||document.hidden||!v668Visible('v71Canvas',cv)||v41Mobile()&&v41Page!=='process')return;
+ const stored=!v71Session?v71Memory.find(t=>t.id===v71Cfg.compare):null,r=stored||v71Result,s=v71Session,d=v5Dpr(),w=cv.clientWidth,h=cv.clientHeight;if(w<100||h<100)return;
+ const fmt=(v,n=1)=>Number.isFinite(v)?v.toFixed(n):'—';
+ v71Text('v71DeviceInfo',s?.active?'Capture '+s.context.sampleRate+' Hz · channels '+(s.actualChannels??'tidak dilaporkan')+' · '+(s.browserProcessingKnown?'AGC/NS/AEC terkonfirmasi OFF':'status pemrosesan input tidak lengkap')+' · dropped '+s.drops+(s.interfaceActive?' · Interface cal ON':''):stored?'STORED TRACE · '+stored.name:'Input tidak aktif.');
+ v71Text('v71Read0',fmt(r?.refRms));v71Text('v71Read1',fmt(r?.micRms));
+ v71Text('v71Read2',r?.n?r.n+' / '+r.frames+(r.effective?' (EW '+r.effective.toFixed(1)+')':''):'—');v71Text('v71Read3',r?.bands?(r.goodBands??r.bands.filter(b=>b.db!==null).length)+' / '+r.bands.length+(r.seconds?' · '+r.seconds.toFixed(1)+' s':''):'—');
+ const spl=r?.spl,offset=v71Offset?.db,unit=Number.isFinite(offset)?' dB SPL':' dBFS',read=v=>Number.isFinite(v)?(v+(offset??0)).toFixed(1)+unit:'—';
+ v71Text('v71SplRead',spl?'Z '+read(spl.z)+'  ·  A '+read(spl.a)+'  ·  C '+read(spl.c)+'  ·  Fast '+read(spl.fast)+'  ·  Slow '+read(spl.slow)+'  ·  Leq Z '+read(spl.leq)+'  ('+fmt(spl.seconds,0)+' s)'+(s&&!s.browserProcessingKnown?' • browser tidak mengonfirmasi semua DSP input OFF':''):'dBFS digital; SPL belum terkalibrasi.');
+ const tab=v71Cfg.tab,cmp=v71Memory.find(m=>m.id===v71Cfg.compare),same=cmp&&!stored&&r?.fs===cmp.fs&&r?.n===cmp.n&&r?.div===cmp.div&&s?.mode===cmp.mode&&v75Scope(s)===cmp.scope&&(tab!=='phase'||v71Cfg.phase==='total'||r.lag===cmp.lag)&&(cmp.mode!=='internal'||s.channel===cmp.channel&&s.tap===cmp.tap)&&cmp.cal===v75Hash(s.calKey||''),key=[w,h,d,tab,v71Cfg.phase,v71Cfg.peakHold,v71Cfg.targetOn,v71Cfg.target,v71Cfg.slope,v71Cfg.compare,offset].join('|');
+ if(!stored&&r?.bands?.length&&r!==v71LastSpecResult){const cfg=[r.fs,r.div,r.bands.length].join('|');if(cfg!==v71SpecConfig){v71SpecConfig=cfg;v71Spectro=[];}v71LastSpecResult=r;v71Spectro.push(r.bands.map(b=>b.rta));if(v71Spectro.length>90)v71Spectro.shift();}
+ if(v71PaintNode===cv&&v71DrawKey===key&&v71Frame.last===r)return;v71PaintNode=cv;v71DrawKey=key;v71Frame.last=r;
+ if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}const g=cv.getContext('2d');if(!g)return;g.setTransform(d,0,0,d,0,0);g.fillStyle='#0a1722';g.fillRect(0,0,w,h);
+ const L=46,R=14,T=20,B=h-26,pw=w-L-R,ph=B-T,fx=f=>L+Math.log(f/20)/Math.log(1000)*pw,ay=(v,lo,hi)=>T+(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo)*ph;
+ g.font='10px system-ui';g.lineWidth=1;g.textAlign='left';
+ const freqGrid=()=>{for(const f of [20,31.5,50,63,100,200,315,500,1000,2000,3150,5000,10000,20000]){const x=fx(f);g.fillStyle='#27404f';g.fillRect(x,T,1,ph);if(pw>560||[20,50,100,200,500,1000,2000,5000,10000,20000].includes(f)){g.fillStyle='#a6bac6';g.fillText(f>=1000?(f/1000)+'k':String(f),x-7,B+15);}}};
+ const yGrid=(lo,hi,step,format=v=>String(v))=>{for(let v=lo;v<=hi+.0001;v+=step){const y=ay(v,lo,hi);g.fillStyle='#27404f';g.fillRect(L,y,pw,1);g.fillStyle='#a6bac6';g.fillText(format(v),3,y+3);}};
+ const line=(bands,k,color,lo,hi,dashed=false)=>{if(!bands)return;g.beginPath();let open=false;for(const b of bands){const v=b[k];if(!Number.isFinite(v)){open=false;continue;}const x=fx(b.f),y=Math.max(T+2,Math.min(B-2,ay(v,lo,hi)));if(open)g.lineTo(x,y);else g.moveTo(x,y);open=true;}g.strokeStyle=color;g.lineWidth=1.8;if(dashed)g.setLineDash([5,4]);g.stroke();g.setLineDash([]);};
+ const note=t=>{v71Text('v71PlotLegend',t+(stored?' · STORED / historis':cmp&&same?' · overlay tersimpan':'')+(cmp&&!same&&!stored?' · overlay incompatible (mode, tap, Fs, calibration, resolution)':''));};
+ g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();
+ if(tab==='rta'){
+  const lo=-100,hi=0;for(const b of r?.bands||[]){if(!Number.isFinite(b.rta))continue;const x=fx(b.f),ww=Math.max(1,pw/(r.bands.length||1)-1),y=ay(b.rta,lo,hi);const grad=g.createLinearGradient(0,B,0,T);grad.addColorStop(0,'#23558a');grad.addColorStop(.65,'#34a6bb');grad.addColorStop(.9,'#e1c255');grad.addColorStop(1,'#ff6865');g.fillStyle=grad;g.fillRect(x-ww/2,y,ww,B-y);}if(v71Cfg.peakHold)line(r?.bands,'peak','#d8e3e9',lo,hi);line(r?.bands,'ref','#769fbc',lo,hi);if(same)line(cmp.bands,'rta',v71TraceColors[0],lo,hi,true);g.restore();freqGrid();yGrid(lo,hi,20);note('Mic RTA dBFS RMS per band · garis putih: peak hold · biru pucat: referensi · ungu: overlay');
+ }
+ else if(tab==='tf'){
+  const lo=-36,hi=36;line(r?.bands,'db','#5bd9f5',lo,hi);if(same)line(cmp.bands,'db',v71TraceColors[0],lo,hi,true);
+  if(v75Plan?.kind==='peq'&&v75Plan.ids.includes(cmp?.id||'')&&v75Plan.key===wsKey(snap())){line(v75Plan.result.curve,'pred','#86efac',lo,hi,true);line(v75Plan.result.curve,'target','#f8cf66',lo,hi,true);}if(v71Cfg.targetOn)line([{f:20,db:v71Cfg.target+v71Cfg.slope*Math.log2(.02)},{f:20000,db:v71Cfg.target+v71Cfg.slope*Math.log2(20)}],'db','#f8cf66',lo,hi,true);
+  if(r?.bands)line(r.bands,'coh','#79d79c',0,1);g.restore();freqGrid();yGrid(lo,hi,12);for(let i=0;i<=4;i++){g.fillStyle='#79d79c';g.fillText((i*25)+'%',w-31,ay(i/4,0,1)-3);}note('Cyan: H1 magnitude (dB kiri) · hijau: coherence (% kanan) · band di bawah mask disembunyikan · kuning: target · hijau putus: prediksi PEQ jika preview sesuai trace');
+ }
+ else if(tab==='phase'){
+  const k={wrapped:'phase',total:'totalPhase',unwrap:'unwrapped',gd:'gd'}[v71Cfg.phase],vs=(r?.bands||[]).map(b=>b[k]).filter(Number.isFinite),range=k==='gd'?Math.max(5,Math.min(250,Math.ceil(Math.max(0,...vs.map(Math.abs))/5)*5)):k==='unwrapped'?Math.max(180,Math.ceil(Math.max(0,...vs.map(Math.abs))/180)*180):180;
+  line(r?.bands,k,'#c084fc',-range,range);if(same)line(cmp.bands,k,'#60a5fa',-range,range,true);g.restore();freqGrid();yGrid(-range,range,range/2,v=>fmt(v,0));note(k==='gd'?'Group delay (ms), termasuk lag referensi · derivative lokal bin koheren':'Phase '+v71Cfg.phase+' (°) · fase mikrofon belum dikoreksi');
+ }
+ else if(tab==='ir'){
+  const ir=r?.ir;if(ir){const x=ms=>L+(ms+ir.spanMs)/(2*ir.spanMs)*pw;g.fillStyle='#547586';g.fillRect(x(0),T,1,ph);g.strokeStyle='#fbbf24';g.beginPath();for(const [ms,a,b] of ir.bins){g.moveTo(x(ms),ay(a,-1,1));g.lineTo(x(ms),ay(b,-1,1));}g.stroke();}
+  g.restore();yGrid(-1,1,.5);if(ir)for(let i=0;i<=4;i++){g.fillStyle='#a6bac6';g.fillText(fmt(-ir.spanMs+i*ir.spanMs/2,0)+' ms',L+i*pw/4-10,B+15);}note(ir?'Relative IR · peak residual '+fmt(ir.peakMs,2)+' ms · peak sign '+(ir.dominantSign<0?'−':'+')+' (bukan uji polarity pasti) · H1':'Live IR menunggu transfer koheren; gunakan pink noise broadband.');
+ }
+ else if(tab==='spectro'){
+  const n=stored?0:v71Spectro.length,len=r?.bands?.length||0,dw=pw/Math.max(len,1),dh=ph/90;
+  for(let j=0;j<n;j++)for(let i=0;i<len;i++){const v=v71Spectro[n-1-j][i];if(v===null||!Number.isFinite(v))continue;const a=Math.max(0,Math.min(1,(v+100)/100));g.fillStyle='hsl('+Math.round(220-220*a)+',85%,'+Math.round(7+48*a)+'%)';g.fillRect(L+i*dw,T+j*dh,dw+1,dh+1);}g.restore();freqGrid();note('Spectrogram · data terbaru di atas · 90 frame analisis, bukan sumbu waktu presisi (riwayat tidak disimpan)');
+ }
+ else{
+  g.restore();const spl=r?.spl;g.fillStyle='#8deab0';g.font='bold '+Math.min(48,Math.floor(w*.095))+'px system-ui';g.fillText(read(spl?.fast),L,T+70);g.font='15px system-ui';g.fillStyle='#a6bac6';g.fillText('Z Fast 125 ms · Slow '+read(spl?.slow),L,T+103);g.fillText('A '+read(spl?.a)+' · C '+read(spl?.c),L,T+129);g.fillText('Leq Z '+read(spl?.leq),L,T+155);note(Number.isFinite(offset)?'SPL estimasi dengan offset manual; gain mic harus tetap.':'Belum kalibrasi SPL: hanya level digital dBFS.');
+ }
+ if(!r?.bands?.length){g.fillStyle='#9cb0bf';g.font='12px system-ui';g.fillText(r?.clip?'CLIP — turunkan level measurement':'START MEASUREMENT untuk membaca sampel aktual',L,T+23);}
+}
+
 function mView(){
  const sel=el('select',{ariaLabel:'Measurement output'},...['OUT 1','OUT 2'].map((n,i)=>el('option',{value:i,textContent:n})));sel.value=mChannel;sel.onchange=()=>{mCancel('Kanal ukur diganti');mChannel=+sel.value;mPlan=null;mRefresh();};
  const f=el('input',{type:'file',accept:'.txt,.csv',ariaLabel:'File kalibrasi mikrofon'});f.onchange=async()=>{try{const file=f.files?.[0];if(!file)return;if(file.size>300000)throw Error('File kalibrasi terlalu besar');const a=mCalibration(await file.text());mCancel('Kalibrasi diganti');mCal=a;mCalName=file.name;mResult=null;mPlan=null;mMessage('Kurva deviasi mic dimuat. Ukur ulang.');mRefresh();}catch(e){mMessage(e.message);}};
  const num=(o,key,label,min,max,step,cb)=>{const e=el('input',{type:'number',min,max,step,value:o[key],ariaLabel:label});e.onchange=()=>{const n=+e.value;if(e.value!==''&&Number.isFinite(n))o[key]=clamp(n,min,max);e.value=o[key];cb();};return field(label,e);};
  const tune=()=>{mPlan=null;mRefresh();};
- return [el('h3',{textContent:'Measurement & Calibration'}),el('div',{className:'mut',textContent:'Referensi matrix sebelum DSP OUT → DSP OUT → speaker → mikrofon. Mikrofon tidak diteruskan ke speaker dan tidak direkam sebagai file audio. Izin diminta hanya saat ukur. Mulai dengan volume fisik rendah; gunakan satu speaker dan pink noise/file broadband. Mute OUT lain.'}),
+ return [v71View(),el('h3',{textContent:'Snapshot Measurement & Calibration'}),el('div',{className:'mut',textContent:'Referensi matrix sebelum DSP OUT → DSP OUT → speaker → mikrofon. Mikrofon tidak diteruskan ke speaker dan tidak direkam sebagai file audio. Izin diminta hanya saat ukur. Mulai dengan volume fisik rendah; gunakan satu speaker dan pink noise/file broadband. Mute OUT lain.'}),
  el('div',{className:'row'},field('Output diukur',sel),el('button',{id:'mStart',textContent:'UKUR 6 DETIK',onclick:mStart}),el('button',{id:'mCancel',textContent:'BATAL UKUR',onclick:()=>mCancel()}),el('button',{id:'mExport',textContent:'EXPORT DATA JSON',onclick:mExport})),
  el('div',{id:'mStatus',role:'status',style:'color:#38bdf8',textContent:mStatus}),el('div',{className:'row'},field('Kalibrasi deviasi mic (Hz dB)',f),el('button',{textContent:'Reset kalibrasi',onclick:()=>{mCancel();mCal=[];mCalName='';mResult=null;mPlan=null;mRefresh();}})),el('div',{id:'mCalLabel',className:'mut'}),el('div',{id:'mQuality',className:'v3-result'}),el('div',{id:'mRead',className:'mut',style:'white-space:pre-line;line-height:1.6'}),
  ...pWorkspaceView(),phaseCanvas('mGraph'),el('div',{id:'mPlanRead',className:'mut'}),el('details',{},el('summary',{textContent:'Data 31 band • magnitude, koherensi & phase'}),el('div',{className:'mut',textContent:'Phase total wrapped pada bin terdekat, termasuk lag sistem; bukan phase mic terkalibrasi. Band null tidak digunakan untuk Auto EQ.'}),el('table',{id:'mData',style:'width:100%'})),...v6MeasurementExtras(),el('h3',{textContent:'Auto EQ — koreksi cut-only'}),
@@ -3891,6 +4704,31 @@ function v64QuickLive(now=performance.now()){
  v64QuickGuard();v64DrawQuick(now);
 }
 
+// All channels use the same existing control()/slide()/toggleX() path.
+// Selection is explicit and independent of editing a different channel.
+let v801ModelOpen=false;
+function v801CrossoverView(){
+ const filter=(c,hp)=>{
+  const p=hp?1:3,kind=hp?'HPF':'LPF',on=!!cfg[c][hp?HPF_ON:LPF_ON];
+  const toggle=el('button',{type:'button',textContent:kind+' '+(on?'ON':'OFF'),className:'v801-x-toggle'+(on?' on':''),ariaLabel:(hp?'High-pass':'Low-pass')+' on/off '+NM[c],onclick:()=>toggleX(c,hp)});
+  toggle.setAttribute('aria-pressed',String(on));
+  return el('div',{className:'v801-x-filter'},el('div',{className:'v801-x-line'},toggle,control(p,c)),slide(p,c),
+   el('div',{className:'v801-x-options'},el('label',{},'Type',control(hp?70:71,c)),el('label',{},'Slope',control(hp?2:4,c))));
+ };
+ const card=c=>{
+  const select=el('button',{type:'button',className:'v801-x-select',ariaLabel:'Select '+NM[c]+' crossover',onclick:()=>pick(c)},el('span',{textContent:NM[c]}),el('small',{textContent:ch===c?'SELECTED':'SELECT'}));
+  select.setAttribute('aria-pressed',String(ch===c));
+  const panel=el('section',{className:'v801-x-card',style:'--xch:'+CH[c]},select,filter(c,true),filter(c,false));
+  panel.setAttribute('data-channel',String(c));return panel;
+ };
+ return [el('div',{className:'v801-x-head'},el('h3',{textContent:'CROSSOVER · 4 CHANNEL'})),
+  el('div',{className:'v801-x-pairs'},el('div',{className:'v801-x-row',ariaLabel:'Input channels'},card(2),card(3)),el('div',{className:'v801-x-row',ariaLabel:'Output channels'},card(0),card(1)))];
+}
+function v801CrossoverModel(){
+ const d=el('details',{className:'v801-x-model',open:v801ModelOpen},el('summary',{textContent:'Crossover · Complex Sum'}),v8CrossoverView());
+ d.ontoggle=()=>{v801ModelOpen=d.open;if(d.open)requestAnimationFrame(()=>v8XRefresh(true));};return d;
+}
+
 function render(){
  binds=[];gfaders=[];slides=[];delays=[];dynBinds=[];
  $('gt').textContent='PEQ / RTA · '+NM[ch];$('gt').style.color=CH[ch];
@@ -3915,14 +4753,12 @@ function render(){
  else if(tab===10)ed.replaceChildren(...v3RtaView());
  else if(tab===3)ed.replaceChildren(...geqView());
  else if(tab===4)ed.replaceChildren(...compView());
+ else if(tab===1)ed.replaceChildren(...v801CrossoverView());
  else{
   const box=(t,ids)=>el('div',{},el('h3',{textContent:t}),...ids.flatMap(i=>i===66||i===68||i===69||i===1||i===3?[field(PD[i].n,control(i)),slide(i)]:[field(PD[i].n,control(i))]));
-  const xbox=(t,hp,ids)=>{const on=!!cfg[ch][hp?HPF_ON:LPF_ON],b=box(t,ids);
-   b.children[0].after(el('button',{textContent:on?'ON':'OFF',className:on?'on':'',ariaLabel:t+' on/off',onclick:()=>toggleX(ch,hp)}));return b;};
-  ed.replaceChildren(chHead(tab===1?'Crossover':'Delay & limiter'),el('div',{className:'grid2'},...(tab===1?[xbox('High-pass',true,[1,70,2]),xbox('Low-pass',false,[3,71,4])]
-   :[delayView(),limiterView(),box('Gain channel (dB)',[73,67])])));
+  ed.replaceChildren(chHead('Delay & limiter'),el('div',{className:'grid2'},delayView(),limiterView(),box('Gain channel (dB)',[73,67])));
  }
- v64QuickRender();sync();refreshPresetState();wsRefresh();v3ModeSync();v3Refresh();if(tab===7){mRefresh();mVoltageRead();}if(tab===5)pProfileRefresh();
+ v64QuickRender();sync();refreshPresetState();wsRefresh();v3ModeSync();v3Refresh();if(tab===7){mRefresh();mVoltageRead();}if(tab===5)pProfileRefresh();if(tab===1)ed.append(v801CrossoverModel());else if(tab===6)ed.append(v8CrossoverView());v8Refresh(true);
 }
 const chHead=(title,on)=>el('div',{className:'row'},el('h3',{textContent:title+' '+NM[ch],style:'margin:0;color:'+CH[ch]}),
  ...ORD.map(n=>el('button',{textContent:NM[n],className:ch===n?'on':'',onclick:()=>pick(n)})),
@@ -4068,7 +4904,7 @@ function sync(){
   {const v=cfg[s.c];const on=s.c===ch;s.root.classList.toggle('sel',on);s.selectCh.setAttribute('aria-pressed',String(on));s.root.style.borderColor=on?CH[s.c]:'';s.root.style.borderTopColor=CH[s.c];s.root.style.boxShadow=on?'0 0 0 1px '+CH[s.c]+' inset':'';s.root.firstChild.style.color=on?CH[s.c]:'';s.mark.hidden=!v[74];s.mark.style.bottom=pos(v[68])+'%';s.lim.textContent=v[74]?'LIMIT':'LIM OFF';}
  }
 }
-let syncFrame=0;function changed(key=""){v5VisualRevision++;wsRecord(key);mCancel("Parameter DSP berubah; ukur ulang.");refreshPresetState();send();if(tab===7)mRefresh();if(tab===5)pProfileRefresh();if(!syncFrame)syncFrame=requestAnimationFrame(()=>{syncFrame=0;sync();draw();});}
+let syncFrame=0;function changed(key=""){v5VisualRevision++;wsRecord(key);mCancel("Parameter DSP berubah; ukur ulang.");refreshPresetState();send();if(tab===7)mRefresh();if(tab===5)pProfileRefresh();if(!syncFrame)syncFrame=requestAnimationFrame(()=>{syncFrame=0;sync();draw();v8XRefresh();});}
 function pick(c){if(c!==ch){wsPasteArm=null;ch=c;v666BandFocused=false;render();}draw();}
 [0,1,2,3].forEach(n=>$('s'+n).onclick=()=>pick(n));
 $('v64Overview').onclick=()=>{v666BandFocused=false;v64SetView('overview');tab=0;render();v41SetPage('console',false);};
@@ -4158,7 +4994,7 @@ function presetView(){
  return [el('h3',{textContent:'Preset Manager'}),el('div',{className:'row'},el('span',{id:'presetManagerState',className:'preset-state',role:'status'}),btn('RESET TO FLAT',presetOff,{id:'resetFlat',className:'reset-flat'})),el('div',{className:'flat-notice',textContent:'Reset hanya saat STOP. Full range dan limiter digital default bukan proteksi driver; verifikasi crossover, amplifier dan level sebelum mulai.'}),presetFeedbackView(),
   el('section',{className:'preset-section'},el('h3',{textContent:'Import / Export'}),el('div',{className:'preset-toolbar'},btn('Export JSON',()=>presetExport('ZURA-DLMS-preset.json',snap())),field('Tujuan import',mode),el('label',{className:'f'},'Import JSON',importer)),el('div',{className:'mut',textContent:'Export JSON = konfigurasi aktif. Import ke library menggunakan nama file, tidak langsung mengubah audio.'})),
   el('section',{className:'preset-section',id:'quickPresetSection'},el('h3',{textContent:'Quick Presets (P1–P5)'}),el('div',{className:'preset-slots'},...rows),el('div',{className:'mut',textContent:'ON = slot aktif. Klik ON untuk OFF / RESET TO FLAT (STOP). Load langsung menerapkan preset. Edit manual memutus status aktif tanpa menghapus tuning.'})),
-  v41DraftPanel(),...pProfileView()];
+  v8ProjectView(),v41DraftPanel(),...pProfileView()];
 }
 function normalizePreset(s){
  if(!s||!Array.isArray(s.cfg)||s.cfg.length!==4||s.cfg.some(v=>!Array.isArray(v)||v.length!==NP))throw Error('Format preset tidak valid: harus 4 × 118 parameter');
@@ -4365,7 +5201,7 @@ function start(s){
  loadNames();drawPre();render();send();draw();requestAnimationFrame(meters);requestAnimationFrame(spectrumFrame);setInterval(draw,500);
 }
 function v4Mute(c){if(!cfg[c][MUTE]){cfg[c][MUTE]=1;changed();sync();flushSend();notice(NM[c]+' mute. Unmute lewat mixer setelah tuning dibuka.','ok');}}
-$('v4Panic').onclick=()=>{v434CancelStart();running=false;setOutputGate(true);v669StopLine();v4Mute(0);v4Mute(1);v4SourceState('Emergency STOP');setRun(false).catch(e=>notice('STOP: '+e.message,'warn'));};
+$('v4Panic').onclick=()=>{if(v71Session)v71Stop('Emergency STOP',false);v434CancelStart();running=false;setOutputGate(true);v669StopLine();v4Mute(0);v4Mute(1);v4SourceState('Emergency STOP');setRun(false).catch(e=>notice('STOP: '+e.message,'warn'));};
 /* V4.1 presentation and lifecycle additions. DSP packet and preset schema unchanged. */
 const v41Pages={console:'v41NavConsole',source:'v41NavSource',mixer:'v41NavMixer',eq:'v41NavEq',process:'v41NavProcess',preset:'v41NavPreset'};
 let v41Page='mixer',v41LastEq=0,v41LastProcess=1;
@@ -4374,7 +5210,7 @@ function v41SetPage(page,scroll=true){
  if(!Object.hasOwn(v41Pages,page))return;
  v41Page=page;if(document.body)document.body.setAttribute('data-v41-page',page);
  for(const [p,id] of Object.entries(v41Pages))$(id).setAttribute('aria-current',p===page?'page':'false');
- if(scroll&&v41Mobile())window.scrollTo?.(0,0);
+ if(scroll&&v41Mobile())window.scrollTo?.(0,0);v8Refresh();
 }
 function v41ModuleChanged(n){
  if(n===5)v41SetPage('preset',false);
@@ -4560,7 +5396,7 @@ function v41RtaDraw(rows,now){
   read.textContent=Number.isFinite(max)?'Terkuat: '+Math.round(maxHz)+' Hz · '+max.toFixed(1)+' dB relatif. Oranye = bass ≤150 Hz.':'Tidak ada band FFT yang valid.';
  }catch(e){read.textContent='Grafik RTA gagal: '+e.message+'. Gunakan TAMPILKAN ANGKA.';}
 }
-function v41Tick(){v41WakeSync();v41DraftTick();}
+function v41Tick(){v41WakeSync();v41DraftTick();v8Tick();}
 function v41Init(){
  v41DraftAuto=sget(V41_DRAFT_PREF)==='on';const stored=v43DraftStored();v41DraftObserved=stored.raw;v41DraftConflict=!stored.ok&&v41DraftAuto;v41DraftLast=presetKey(snap());
  v41WakeWant=sget('v41Wake')==='on';
@@ -4581,6 +5417,6 @@ function v41Init(){
 }
 
 $('pUiMode').value=v4Mode=pUiMode='full60';
-start();wsInit();wsLatencyRefresh();updatePlaylistUI(true);v4Health();v41Init();
+v75Restore();start();wsInit();wsLatencyRefresh();updatePlaylistUI(true);v4Health();v41Init();v8Init();
 if(location.protocol!=='file:'&&'serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PWA SW:',e.message));
 </script></body></html>
