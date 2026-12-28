@@ -1,6 +1,6 @@
 // Scope-specific cache; use reload requests during install to avoid stale HTTP cache.
 const prefix='zura-dlms-'+self.registration.scope+'-';
-const CACHE=prefix+'v8.0.1-platform-v801';
+const CACHE=prefix+'v8.0.6-platform-v806';
 const FILES=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const NAV_TIMEOUT=4500,scope=new URL(self.registration.scope);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(new URL(f,scope).href,{cache:'reload'})))).then(()=>self.skipWaiting())));

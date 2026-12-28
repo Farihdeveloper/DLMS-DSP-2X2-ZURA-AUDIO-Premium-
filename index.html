@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DLMS Mini DSP 2x2 ZURA AUDIO — Build 8.0.1 • Professional Audio Platform</title>
+<html lang="id"><head><link rel="manifest" href="./manifest.webmanifest"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DLMS Mini DSP 2x2 ZURA AUDIO — Build 8.0.2 • Professional Audio Platform</title>
 <meta name="theme-color" content="#101216">
 <meta name="claude:search" content="Simulator DLMS 2x2 di browser. Fader gain dan LED meter dBFS input serta output, PEQ 15 band yang bisa digeser di spektrum, EQ 31 band, compressor, routing input, crossover, delay, limiter, FIR EQ, phase analyzer, measurement, Auto EQ, dan preset.">
 <style>
@@ -202,11 +202,11 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 #lineInput{min-width:0;flex:1 1 180px;max-width:100%;text-overflow:ellipsis}
 #lineInfo{min-height:2.7em;max-height:3.5em;overflow:auto;overflow-wrap:anywhere;line-height:1.35;margin:6px 0}
 @media(max-width:759px){#lineInput,#refreshLine{min-height:44px}.v669-line-controls label{flex-basis:100%}}
-</style><link rel="manifest" href="./manifest.webmanifest"></head><body data-v64-view="overview">
+</style></head><body data-v64-view="overview">
 <div id="presetToast" class="preset-toast" hidden><div><strong id="presetToastTitle"></strong><div id="presetToastText" role="status" aria-live="polite" aria-atomic="true"></div></div><button id="presetToastClose" aria-label="Tutup notifikasi preset">×</button></div>
 <div class="wrap">
 <header class="row">
- <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V8.0.1</small></div>
+ <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V8.0.6</small></div>
  <div class="row" id="pre"></div>
  <div class="v3-toolbar"><label>Workspace <select id="v3Mode" aria-label="Mode workspace"><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label><button id="tuneLock" aria-pressed="false" title="Kunci kontrol tuning; transport tetap tersedia">LOCK TUNING</button></div>
  <span id="presetState" class="preset-state" role="status">FLAT / DEFAULT</span>
@@ -350,9 +350,9 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
     <span id="v63RtaState" data-live="false">RTA SIAP</span>
     <div class="v63-graph-actions"><button id="v63RtaToggle" type="button" aria-pressed="true" title="Tampilkan atau sembunyikan RTA di grafik PEQ (audio tidak berubah)">RTA ON</button><button id="v63PeqToggle" type="button" aria-pressed="true" title="Aktif atau bypass PEQ channel terpilih">PEQ ON</button><button id="v66Polarity" type="button" aria-pressed="false" title="Balik polarity channel terpilih">Ø NORMAL</button></div>
    </div>
-   <canvas id="cv" aria-label="Kurva respons filter dan batang RTA channel terpilih. 15 titik PEQ dapat digeser."></canvas><div id="graphError" role="status" class="mut" hidden style="color:#fbbf24"></div>
+   <canvas id="cv" aria-label="Kurva respons filter dan batang RTA channel terpilih. 15 titik PEQ dapat digeser. Pilih band dan scroll pada grafik untuk mengatur Q; klik area kosong atau tekan Escape untuk kembali ke scroll halaman."></canvas><div id="graphError" role="status" class="mut" hidden style="color:#fbbf24"></div>
    <div class="v63-legend"><span><i class="v63-line"></i>Respons filter</span><span><i class="v63-pair"></i>Pasangan</span><span title="Warna batang mengikuti level FFT: biru rendah, kuning di -50 dB FFT (garis tengah EQ), merah mendekati 0 dB FFT. Bukan indikator CLIP audio."><i class="v63-rta"></i>RTA FFT</span><span><i class="v66-peak-key"></i>Peak trace</span><span><i class="v66-cut-key"></i>Crossover cut</span></div>
-   <div class="v63-bandhead"><strong id="v63BandRead">B01</strong><span class="mut">Pilih band · geser · Shift + scroll untuk Q</span></div>
+   <div class="v63-bandhead"><strong id="v63BandRead">B01</strong><span id="v806PeqHint" class="mut">Pilih band · geser · scroll grafik untuk Q</span></div>
    <div class="bands" id="bands"></div>
    <div class="row" id="bandctl"></div>
   </div>
@@ -416,7 +416,6 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 <table class="v3-stage"><thead><tr><th>Channel</th><th>Stage In<br>dBFS PK</th><th>Pre Comp<br>dBFS PK</th><th>Pre Lim<br>dBFS PK</th><th>Stage Out<br>dBFS PK</th><th>Gate / D-EQ<br>GR dB</th></tr></thead><tbody id="stageRows"></tbody></table><div class="mut">Stage In OUT = matrix; Stage Out = sebelum hard clip pada OUT. Snapshot DSP window terbaru, bukan pengukuran tegangan/SPL.</div>
 </details><details class="card workspace" id="wsPanel">
  <summary>Professional Workspace</summary>
- <div class="row" style="margin:6px 0"><button id="fwProfileExport">EXPORT PROFIL ESP32</button><a href="http://192.168.4.1/" target="_blank" rel="noopener noreferrer" style="color:#38bdf8">Buka kontrol ESP32</a><span id="fwProfileStatus" class="mut" role="status">Bridge arsip ESP32 V3.0 (opsional, bukan bagian pengembangan V4). Nilai mengikuti langkah perangkat 48 kHz / FIR maks. 257.</span></div>
  <div class="ws-grid">
   <section class="ws-group"><h3>Channel Link</h3>
    <label>IN 1 ↔ IN 2 <select id="wsLinkIn" aria-label="Link input channels"><option value="off">OFF</option><option value="eq">EQ only</option><option value="gain">EQ + Gain</option></select></label>
@@ -442,7 +441,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 </div>
 <nav id="v41Nav" aria-label="Navigasi mobile">
  <div class="v41-nav-row"><button id="v41Play" type="button">▶ MULAI SUARA</button><button id="v41StopNow" type="button">ALL MUTE / STOP</button></div>
- <div class="v41-nav-tabs"><button id="v41NavConsole" type="button">Console</button><button id="v41NavSource" type="button">Sumber</button><button id="v41NavMixer" type="button">Mixer</button><button id="v41NavEq" type="button">EQ</button><button id="v41NavProcess" type="button">Proses</button><button id="v41NavPreset" type="button">Preset</button></div>
+ <div class="v41-nav-tabs"><button id="v41NavConsole" type="button">Console</button><button id="v41NavSource" type="button">Sumber</button><button id="v41NavMixer" type="button">Mixer</button><button id="v41NavDsp" type="button">DSP</button><button id="v41NavPreset" type="button">Preset</button></div>
 </nav>
 <style id="v61-console-style">
 /* ZURA AUDIO Digital Console. Original graphite console, no external visual dependencies. */
@@ -1039,8 +1038,8 @@ button:hover:not(:disabled){border-color:#76a4bd}
 </style>
 
 <style id="v8-platform-style">
-.v8-platform{padding:8px 10px;border:1px solid #38505e;border-radius:7px;background:#111c25;display:grid;gap:7px}.v8-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.v8-nav button{border:1px solid #344b58;background:#182b38;letter-spacing:.04em;color:#aec4cf;font-weight:700}.v8-nav button[aria-pressed=true]{color:#7ee2e7;border-color:#52bbcb;background:#143944}#v8NavDsp[aria-pressed=true]{color:#9dc6ff;border-color:#629ee4;background:#1b3452}#v8NavMeasure[aria-pressed=true]{color:#a0e7bd;border-color:#6acb99;background:#193d37}#v8NavProject[aria-pressed=true]{color:#d6b6fa;border-color:#a284d3;background:#342b48}.v8-state{margin-left:auto;color:#95dceb;font-size:11px;font-weight:800;white-space:nowrap}.v8-rail{display:grid;grid-template-columns:1.35fr 1fr .8fr 1fr .9fr;gap:5px}.v8-node{padding:6px 9px;background:#0c1923;border:1px solid #2b414f;border-radius:4px;min-width:0}.v8-node small,.v8-node strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v8-node small{font-size:10px;color:#8ba6b4;letter-spacing:.05em}.v8-node strong{font-size:12px;color:#dceaf1;line-height:1.5}.v8-flow-details summary{color:#95b9ca;font-size:11px;cursor:pointer}.v8-flow-details .v8-controls{margin:7px 0}.v8-section,.v8-measure-check{margin:8px 0;padding:10px;border-radius:6px;border:1px solid #385b6d;background:#132532;display:grid;gap:8px;min-width:0}.v8-section h3{color:#70d3e2;margin:0;font-size:13px;letter-spacing:.045em}.v8-head{justify-content:space-between}.v8-controls{display:flex;flex-wrap:wrap;align-items:end;gap:7px;min-width:0}.v8-controls>.f{min-width:90px;max-width:100%;flex:1}.v8-controls input,.v8-controls select{max-width:100%;min-width:0;width:100%;box-sizing:border-box}.v8-controls input[type=checkbox]{width:auto}.v8-toggle{display:flex;align-items:center;gap:5px;color:#b1cbd4;font-size:12px;padding:6px 4px}.v8-chart{width:100%;height:250px;display:block;border-radius:5px;border:1px solid #345161;box-sizing:border-box}.v8-chart.v8-short{height:180px}.v8-chart[hidden]{display:none}.v8-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px}.v8-read{padding:8px;background:#0b1b28;border:1px solid #395869;border-radius:5px;color:#cbe1e9;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.v8-check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:5px}.v8-check{border:1px solid #3b5261;background:#0c1d29;padding:6px;border-radius:4px;min-width:0}.v8-check small,.v8-check strong{display:block;overflow-wrap:anywhere}.v8-check small{font-size:10px;color:#a1b8c6}.v8-check strong{font-size:11px;color:#e6c07c}.v8-check.ready strong{color:#91e0b6}
-@media(max-width:759px){.v8-platform{padding:6px;gap:5px}.v8-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.v8-nav button{font-size:10px;min-height:36px;padding:5px 2px;white-space:normal}.v8-state{grid-column:1/-1;margin:0;text-align:right}.v8-rail{grid-template-columns:repeat(5,minmax(102px,1fr));overflow-x:auto;scrollbar-width:thin}.v8-node{padding:4px 6px}.v8-node strong{font-size:11px}.v8-chart{height:215px}.v8-controls>.f{flex:1 1 100px}.v8-controls button{min-height:38px}.v8-check-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v8-section,.v8-measure-check{padding:7px}}
+.v8-platform{padding:8px 10px;border:1px solid #38505e;border-radius:7px;background:#111c25;display:grid;gap:7px}.v8-state{float:right;margin-left:8px;color:#95dceb;font-size:11px;font-weight:800;white-space:nowrap}.v8-rail{display:grid;grid-template-columns:1.35fr 1fr .8fr 1fr .9fr;gap:5px}.v8-node{padding:6px 9px;background:#0c1923;border:1px solid #2b414f;border-radius:4px;min-width:0}.v8-node small,.v8-node strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v8-node small{font-size:10px;color:#8ba6b4;letter-spacing:.05em}.v8-node strong{font-size:12px;color:#dceaf1;line-height:1.5}.v8-flow-details summary{color:#95b9ca;font-size:11px;cursor:pointer}.v8-flow-details .v8-controls{margin:7px 0}.v8-section,.v8-measure-check{margin:8px 0;padding:10px;border-radius:6px;border:1px solid #385b6d;background:#132532;display:grid;gap:8px;min-width:0}.v8-section h3{color:#70d3e2;margin:0;font-size:13px;letter-spacing:.045em}.v8-head{justify-content:space-between}.v8-controls{display:flex;flex-wrap:wrap;align-items:end;gap:7px;min-width:0}.v8-controls>.f{min-width:90px;max-width:100%;flex:1}.v8-controls input,.v8-controls select{max-width:100%;min-width:0;width:100%;box-sizing:border-box}.v8-controls input[type=checkbox]{width:auto}.v8-toggle{display:flex;align-items:center;gap:5px;color:#b1cbd4;font-size:12px;padding:6px 4px}.v8-chart{width:100%;height:250px;display:block;border-radius:5px;border:1px solid #345161;box-sizing:border-box}.v8-chart.v8-short{height:180px}.v8-chart[hidden]{display:none}.v8-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px}.v8-read{padding:8px;background:#0b1b28;border:1px solid #395869;border-radius:5px;color:#cbe1e9;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.v8-check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:5px}.v8-check{border:1px solid #3b5261;background:#0c1d29;padding:6px;border-radius:4px;min-width:0}.v8-check small,.v8-check strong{display:block;overflow-wrap:anywhere}.v8-check small{font-size:10px;color:#a1b8c6}.v8-check strong{font-size:11px;color:#e6c07c}.v8-check.ready strong{color:#91e0b6}
+@media(max-width:759px){.v8-platform{padding:6px;gap:5px}.v8-rail{grid-template-columns:repeat(5,minmax(102px,1fr));overflow-x:auto;scrollbar-width:thin}.v8-node{padding:4px 6px}.v8-node strong{font-size:11px}.v8-chart{height:215px}.v8-controls>.f{flex:1 1 100px}.v8-controls button{min-height:38px}.v8-check-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v8-section,.v8-measure-check{padding:7px}}
 </style>
 
 
@@ -1100,6 +1099,163 @@ button:hover:not(:disabled){border-color:#76a4bd}
  .v801-x-filter input[type=range]{height:24px}
 }
 @media(max-width:460px){.v801-x-row{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+
+<style id="v802-color-system">
+/* One stable channel palette; independent semantic state colors. */
+:root{--v802-ch:#22d3ee;--v802-on-bg:#18543b;--v802-on-edge:#60d69a;--v802-on-text:#b0f5ca;--v802-off-bg:#58282f;--v802-off-edge:#ef7b82;--v802-off-text:#ffc1c2}
+[data-v802-channel="0"]{--v802-ch:#22d3ee}
+[data-v802-channel="1"]{--v802-ch:#f472b6}
+[data-v802-channel="2"]{--v802-ch:#a3e635}
+[data-v802-channel="3"]{--v802-ch:#fbbf24}
+button[data-v802-select]{background:#263542!important;border-color:#40596a!important;color:#d4e4ee!important;box-shadow:none!important}
+button[data-v802-select][aria-pressed="true"]{background:var(--v802-ch)!important;border-color:var(--v802-ch)!important;color:#0c1922!important;font-weight:750;box-shadow:inset 0 0 0 1px #ffffff25!important}
+button[data-v802-select][aria-pressed="true"] small{color:#0c1922!important}
+.v801-x-card button[data-v802-select][aria-pressed="false"]{color:var(--v802-ch)!important}
+#eqCard{border-color:var(--v802-ch);box-shadow:0 0 0 1px color-mix(in srgb,var(--v802-ch) 17%,transparent) inset}
+#eqCard .v62-focus-id{background:color-mix(in srgb,var(--v802-ch) 13%,#172a37)}
+#ed .v802-channel-name,.v802-channel-name{color:var(--v802-ch)!important}
+.strip[data-v802-channel]{--v65-accent:var(--v802-ch)}
+.strip .nm{border-color:var(--v802-ch)!important;color:var(--v802-ch)!important;background:color-mix(in srgb,var(--v802-ch) 12%,#142430)!important}
+.strip .knob{background:linear-gradient(#f5f6f6 0,#b3c0ca 34%,#6d7d89 40%,var(--v802-ch) 45%,var(--v802-ch) 55%,#d0d8df 60%,#a2afb9 82%,#697a86 100%)!important}
+#ed input[type=range],#eqCard input[type=range],#v64Gate input[type=range],#v64Dyn input[type=range],#route input[type=range]{accent-color:var(--v802-ch)!important}
+#ed input[type=number]:focus,#ed select:focus,#eqCard input:focus,#eqCard select:focus,#v64Gate input:focus,#v64Dyn input:focus,#route input:focus{outline-color:var(--v802-ch)!important;border-color:var(--v802-ch)!important}
+.v801-x-card{border-color:var(--v802-ch)}
+#ed input[type=number],#ed select,#eqCard input[type=number],#eqCard select,#v64Gate input[type=number],#v64Dyn input[type=number]{border-color:color-mix(in srgb,var(--v802-ch) 27%,#405062)}
+/* Only explicitly tagged enable/bypass toggles receive the green/red pair.
+   Navigation, band selection, polarity, MUTE and live meters are distinct. */
+button[data-v802-state="on"]{background:var(--v802-on-bg)!important;border-color:var(--v802-on-edge)!important;color:var(--v802-on-text)!important;box-shadow:inset 0 1px 0 #ffffff0f!important}
+button[data-v802-state="off"]{background:var(--v802-off-bg)!important;border-color:var(--v802-off-edge)!important;color:var(--v802-off-text)!important;box-shadow:inset 0 1px 0 #ffffff0f!important}
+button[data-v802-state]:disabled{opacity:.6;cursor:not-allowed}
+button[data-v802-state]:focus-visible,button[data-v802-select]:focus-visible{outline:2px solid #dceafa;outline-offset:2px}
+.v802-param-switch{min-width:69px;min-height:34px;text-align:center;font-weight:750;white-space:nowrap}
+#ed .f>.v802-param-switch{width: min(112px, 50%);max-width:100%}
+@media(max-width:759px){.v802-param-switch{min-height:42px}}
+</style>
+
+<style id="v804-mobile-console">
+@media(max-width:759px){
+ body[data-v41-page="console"][data-v64-view="overview"] .v62-screen{
+  display:flex;flex-direction:column;gap:6px;align-items:stretch;
+ }
+ body[data-v41-page="console"][data-v64-view="overview"] #v64Gate{display:none!important}
+ body[data-v41-page="console"][data-v64-view="overview"] #eqCard{order:-3;width:100%;padding:7px;box-sizing:border-box}
+ body[data-v41-page="console"][data-v64-view="overview"] .v65-process-stack{order:-2;gap:6px}
+ body[data-v41-page="console"][data-v64-view="overview"] #spectrumDetails{order:-1;padding:6px 8px}
+ body[data-v41-page="console"][data-v64-view="overview"] #ed{display:block;order:0;width:100%;box-sizing:border-box;overflow:visible!important;max-height:none}
+ body[data-v41-page="console"][data-v64-view="overview"] #v64Dyn{order:1}
+ /* Keep the two analyzer plots and their controls adjacent in the scroll flow. */
+ body[data-v41-page="console"][data-v64-view="overview"] #eqCard:not(.expanded) #cv{height:clamp(160px,22dvh,220px)}
+ body[data-v41-page="console"][data-v64-view="overview"] #spectrumDetails #sum{height:clamp(90px,12dvh,125px)!important}
+ body[data-v41-page="console"][data-v64-view="overview"] .v62-focus{margin:3px 0 4px}
+ body[data-v41-page="console"][data-v64-view="overview"] .v62-focus>div{padding:3px 4px}
+ body[data-v41-page="console"][data-v64-view="overview"] #bands{grid-template-columns:repeat(8,minmax(0,1fr));margin:3px 0 4px}
+ body[data-v41-page="console"][data-v64-view="overview"] .v63-legend{gap:3px 7px;margin:3px 0}
+ body[data-v41-page="console"][data-v64-view="overview"] .v63-param{padding:4px}
+ body[data-v41-page="console"][data-v64-view="overview"] .v63-params{gap:4px}
+ .v804-x-channels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px}
+ .v804-x-channels button{min-height:42px;white-space:normal;padding:4px 2px;font-size:10px;overflow-wrap:anywhere}
+ .v804-x-compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .v804-x-compact .v801-x-filter{min-width:0}
+ .v804-x-compact .v801-x-filter+.v801-x-filter{border-top:0;border-left:1px solid #345063;padding-top:0;padding-left:6px}
+ .v804-x-compact .v801-x-toggle{white-space:normal;line-height:1.2}
+ .v804-x-compact .v801-x-line{grid-template-columns:minmax(0,1fr) minmax(52px,.8fr)}
+ .v804-x-compact .v801-x-options select{font-size:10px}
+ body[data-v41-page="console"][data-v64-view="overview"] .v801-x-model .v8-chart{height:clamp(165px,24dvh,220px)}
+}
+@media(max-width:340px){
+ .v804-x-compact{grid-template-columns:minmax(0,1fr)}
+ .v804-x-compact .v801-x-filter+.v801-x-filter{border-left:0;border-top:1px solid #345063;padding-left:0;padding-top:5px}
+}
+</style>
+
+<style id="v805-mobile-dsp">
+@media(max-width:759px){
+ #v41Nav .v41-nav-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ body[data-v41-page="process"] .v62-screen>.module-tabs>#v64Overview,
+ body[data-v41-page="process"] .v62-screen>.module-tabs>#t5{display:none!important}
+ body[data-v41-page="process"] #eqCard,
+ body[data-v41-page="process"] #spectrumDetails{display:none!important}
+ /* Give the PEQ numeric table the full module width, with touch-friendly rows. */
+ body[data-v41-page="process"] #ed[data-v66-module="0"] table{width:100%;table-layout:fixed}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(1){width:10%}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(2){width:27%}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(3){width:23%}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(4){width:21%}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(5){width:19%}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th,
+ body[data-v41-page="process"] #ed[data-v66-module="0"] td{padding:2px;overflow-wrap:anywhere;box-sizing:border-box}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] td>input,
+ body[data-v41-page="process"] #ed[data-v66-module="0"] td>select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:40px;padding:3px 2px;font-size:11px}
+}
+</style>
+
+<style id="v806-tablet-workspace">
+@media(min-width:760px) and (max-width:1099px){
+ .wrap{padding:8px;gap:8px;min-width:0}
+ body[data-v41-page]{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+ body[data-v41-page] #v41Nav{display:flex;align-items:center;position:fixed;inset:auto 0 0;z-index:60;gap:8px;background:#202d37;border-top:1px solid #506473;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))}
+ #v41Nav .v41-nav-row{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:0 0 clamp(235px,31vw,315px);min-width:0}
+ #v41Nav .v41-nav-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:1;min-width:0}
+ #v41Nav button{min-height:44px;padding:6px 4px;font-size:12px;white-space:normal;font-weight:750;min-width:0}
+ #v41Nav button[aria-current="page"]{background:#126a8b;border-color:#7dddec;color:#fff}
+ #v41Nav #v41StopNow{background:#631f29;border-color:#f87171;color:#fff}
+ #v41Nav #v41Play{background:#144c63;border-color:#38bdf8}
+ #v4Panic{display:none}
+ #presetToast{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+ body[data-v41-page]:not([data-v41-page="source"]) .v41-source{display:none!important}
+ body[data-v41-page="source"] .main,body[data-v41-page="source"] #wsPanel,body[data-v41-page="source"] #v3Flow{display:none!important}
+ body[data-v41-page="mixer"] .main>.v62-screen,body[data-v41-page="mixer"] #wsPanel,body[data-v41-page="mixer"] #v3Flow{display:none!important}
+ body[data-v41-page="mixer"] .main{grid-template-areas:"deck"}
+ body[data-v41-page="console"] #wsPanel,body[data-v41-page="console"] #v3Flow{display:none!important}
+ body[data-v41-page="process"] .main>.v62-deck,body[data-v41-page="preset"] .main>.v62-deck,
+ body[data-v41-page="process"] #eqCard,body[data-v41-page="process"] #spectrumDetails,
+ body[data-v41-page="preset"] #eqCard,body[data-v41-page="preset"] #spectrumDetails,
+ body[data-v41-page="preset"] .module-tabs,body[data-v41-page="preset"] #wsPanel,body[data-v41-page="preset"] #v3Flow{display:none!important}
+ body[data-v41-page="process"] .main,body[data-v41-page="preset"] .main{grid-template-areas:"display"}
+ body[data-v41-page="process"] .main>.v62-screen{grid-template-columns:minmax(0,1fr);grid-template-areas:"module" "processing";grid-template-rows:auto;align-items:start}
+ body[data-v41-page="preset"] .main>.v62-screen{grid-template-columns:minmax(0,1fr);grid-template-areas:"processing";grid-template-rows:auto}
+ body[data-v41-page="process"] .v62-screen>.module-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-self:start}
+ body[data-v41-page="process"] .v62-screen>.module-tabs>button{min-height:44px;padding:6px;line-height:1.2}
+ body[data-v41-page="process"] .v62-screen>.module-tabs>#v64Overview,
+ body[data-v41-page="process"] .v62-screen>.module-tabs>#t5{display:none!important}
+ body[data-v41-page="process"] #ed,body[data-v41-page="preset"] #ed{display:block;max-height:none;contain:none;width:100%;min-width:0;box-sizing:border-box}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] table{width:100%;table-layout:fixed}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] td>input,
+ body[data-v41-page="process"] #ed[data-v66-module="0"] td>select{width:100%;min-width:0;min-height:44px;box-sizing:border-box;font-size:12px}
+ /* Console: plots full-width, processing and dynamics side-by-side.
+    One shared analyzer and one shared set of channel controls. */
+ body[data-v41-page="console"][data-v64-view="overview"] .main>.v62-screen{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"graph graph" "spectrum spectrum" "processing dynamics";grid-template-rows:auto;gap:8px;align-items:start}
+ body[data-v41-page="console"][data-v64-view="overview"] .v62-screen>.module-tabs,
+ body[data-v41-page="console"][data-v64-view="overview"] #v64Gate{display:none!important}
+ body[data-v41-page="console"][data-v64-view="overview"] .v65-process-stack{display:contents}
+ body[data-v41-page="console"][data-v64-view="overview"] #eqCard{grid-area:graph;width:100%;box-sizing:border-box}
+ body[data-v41-page="console"][data-v64-view="overview"] #eqCard:not(.expanded) #cv{height:clamp(210px,30dvh,300px)}
+ body[data-v41-page="console"][data-v64-view="overview"] #spectrumDetails{grid-area:spectrum;margin:0;min-width:0}
+ body[data-v41-page="console"][data-v64-view="overview"] #spectrumDetails #sum{height:clamp(100px,16dvh,150px)!important}
+ body[data-v41-page="console"][data-v64-view="overview"] #ed{display:block;grid-area:processing;width:100%;min-width:0;max-height:none;overflow:visible!important;margin:0;box-sizing:border-box}
+ body[data-v41-page="console"][data-v64-view="overview"] #v64Dyn{display:block;grid-area:dynamics;width:100%;min-width:0;box-sizing:border-box}
+ body[data-v41-page="console"][data-v64-view="overview"] #bands{grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
+ body[data-v41-page="console"][data-v64-view="overview"] #bands .v63-band,
+ body[data-v41-page="console"][data-v64-view="overview"] .v63-graph-actions button,
+ body[data-v41-page="console"][data-v64-view="overview"] .v63-bandtools button{min-height:42px}
+ body[data-v41-page="console"][data-v64-view="overview"] .v63-params{gap:8px}
+ .v804-x-channels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px}
+ .v804-x-channels button{min-height:44px;white-space:normal;padding:4px 3px;font-size:11px;overflow-wrap:anywhere}
+ .v804-x-compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .v804-x-compact .v801-x-filter{min-width:0}
+ .v804-x-compact .v801-x-filter+.v801-x-filter{border-top:0;border-left:1px solid #345063;padding-top:0;padding-left:7px}
+ .v804-x-compact .v801-x-toggle{white-space:normal;line-height:1.2}
+ .v804-x-compact .v801-x-line{grid-template-columns:minmax(0,1fr) minmax(52px,.8fr)}
+ .v801-x-select,.v801-x-toggle,.v801-x-filter input[type=number],.v801-x-filter select{min-height:42px}
+ .v801-x-filter input[type=range]{height:26px}
+ .v64-quick .v64-toggle,.v64-param input[type=number],.v64-param input[type=range]{min-height:42px!important}
+ .v62-screen .v63-param input[type=number],.v62-screen .v63-param input[type=range]{min-height:42px}
+ .strip .v61-select,.strip .v61-switches button,.strip .v62-gain input{min-height:44px}
+ .strip .fader{width:44px}.strip .col{height:clamp(220px,34vh,300px)}
+ .v62-deck .matrix-cell button{min-height:44px}
+}
 </style>
 
 <script id="dsp-src">
@@ -2945,7 +3101,7 @@ const strips=['IN 1','IN 2','OUT 1','OUT 2'].map((name,i)=>{
  title.onchange=()=>setName(c,title.value);title.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')title.blur();};
  return {title,selectCh,inv,txt:0,cmp,cr:0,lim,mark,i,c,isIn,get,root,knob,fader,leds,num,lv,rmsRead,holdRead,headRead,peakdot,gr,clip,mute,shown:-100,hold:0,grv:0,grHold:0,clipUntil:0,holdPeak:0,rmsShown:0,preShown:0};
 });
-// V8.0.1: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
+// V8.0.6: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
 
 const v668Surfaces=new Map(),v668Visibility=new WeakMap();
 let v668Observer=null;
@@ -3011,9 +3167,9 @@ function spectrumFrame(now){
  requestAnimationFrame(spectrumFrame);
  if(document.hidden)return;
  try{v71Frame();}catch(e){v71Text('v71PlotLegend','Grafik measurement gagal: '+e.message);}
- // Detail RTA must run even when the mobile EQ page is not active.
+ // Dedicated RTA/measurement within DSP remain active; the shared Console plots do not.
  if(running&&tab===10&&v41Visible())v3UpdateRta();
- if(v41Mobile()&&v41Page!=='eq'&&v41Page!=='console'){v5IdleGraphKey=v5IdleSumKey='';v66PeakReset();return;}
+ if(v41Mobile()&&v41Page!=='console'){v5IdleGraphKey=v5IdleSumKey='';v66PeakReset();return;}
  const live=running&&ctx?.state==='running',sum=$('sum'),visibleSum=$('spectrumDetails')?.open!==false&&v668Visible('sum',sum);
  const visibleEq=v668Visible('cv',$('cv'));
  if(!visibleEq){v5IdleGraphKey='';v66PeakReset();}
@@ -3137,8 +3293,8 @@ function v63RtaBars(g,p,cols){
 function v63SyncControls(){
  v668Attr($('cv'),'data-peq-focused',v666BandFocused);
  const rta=$('v63RtaToggle'),peq=$('v63PeqToggle'),info=$('v63BandRead'),pol=$('v66Polarity');if(pol){const on=!!cfg[ch][5];pol.textContent=on?'Ø INVERT':'Ø NORMAL';pol.setAttribute('aria-pressed',String(on));}
- if(rta){rta.textContent=v63RtaEnabled?'RTA ON':'RTA OFF';rta.setAttribute('aria-pressed',String(v63RtaEnabled));}
- if(peq){const on=!!cfg[ch][PEQ_ON];peq.textContent=on?'PEQ ON':'PEQ OFF';peq.setAttribute('aria-pressed',String(on));}
+ if(rta)v802State(rta,v63RtaEnabled,'RTA');
+ if(peq)v802State(peq,!!cfg[ch][PEQ_ON],'PEQ');
  if(info){const v=cfg[ch],o=6+band*4;
   v5Text(info,(v666BandFocused?'':'Editor: ')+v63BandName(band)+'  ·  '+v63Freq(v[o+1])+'  ·  '+v63Signed(v[o+2])+'  ·  Q '+v[o+3].toFixed(2));info.style.color=v666BandFocused?v63BandColor(band):'#a9c0cf';}
  Array.from($('bands')?.children||[]).forEach((btn,b)=>{const on=v666BandFocused&&b===band;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));});
@@ -3314,10 +3470,36 @@ cv.onpointermove=e=>{const q=v63Gesture;if(!q||q.id!==e.pointerId||q.ch!==ch||q.
  const [px,py]=at(e),dx=px-q.start[0],dy=py-q.start[1];if(!dragging&&Math.hypot(dx,dy)<4)return;dragging=true;
  const o=6+band*4;wsEditF(ch,o+1,Math.abs(dx)<.5?q.f:fx(q.dot[0]+dx));wsEditF(ch,o+2,Math.abs(dy)<.5?q.gain:yd(q.dot[1]+dy));changed("peq-drag:"+ch+":"+band);};
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>{const moved=dragging;dragging=false;v63Gesture=null;if(moved)render();};
-cv.addEventListener('wheel',e=>{if(v3Locked||!e.shiftKey)return;const b=near(...at(e));if(b<0)return;e.preventDefault();band=b;v666BandFocused=true;const i=9+b*4;wsEditF(ch,i,cfg[ch][i]*(e.deltaY<0?1.15:1/1.15));changed("peq-q:"+ch+":"+band);render();},{passive:false});
+// Wheel is local to the graph and edits only the actively selected band.
+cv.addEventListener('wheel',e=>{
+ if(v3Locked||!v666BandFocused||dragging||e.ctrlKey||e.metaKey||!Number.isFinite(e.deltaY)||e.deltaY===0)return;
+ e.preventDefault();
+ const i=9+band*4,old=cfg[ch][i];
+ wsEditF(ch,i,old*(e.deltaY<0?1.15:1/1.15));
+ if(cfg[ch][i]!==old)changed("peq-q:"+ch+":"+band);
+ // changed() coalesces normal control sync and graph drawing; don't rebuild DOM.
+},{passive:false});
 
 /* ---------- editor angka ---------- */
 let binds=[],gfaders=[],slides=[],delays=[],dynBinds=[];
+let v802StatusBinds=[];
+function v802Tag(e,c){if(e&&Number.isInteger(c)&&c>=0&&c<4)v668Attr(e,'data-v802-channel',c);return e;}
+function v802Selected(e,c,on){v802Tag(e,c);v668Attr(e,'data-v802-select',true);v668Attr(e,'aria-pressed',!!on);e.classList.toggle('on',!!on);return e;}
+function v802State(e,on,label){
+ if(!e)return e;on=!!on;
+ v668Attr(e,'data-v802-state',on?'on':'off');v668Attr(e,'aria-pressed',on);e.classList.toggle('on',on);
+ if(label!==undefined)v5Text(e,(label?label+' ':'')+(on?'ON':'OFF'));return e;
+}
+function v802BindState(e,read,label){v802StatusBinds.push({e,read,label});return v802State(e,read(),label);}
+function v802SyncStates(){for(const {e,read,label} of v802StatusBinds)v802State(e,read(),label);}
+function v802CfgButton(p,c,ariaLabel,doRender=false){
+ const e=el('button',{type:'button',className:'v802-param-switch',ariaLabel,onclick:()=>{
+  if(v3Locked)return;wsEditF(c,p,cfg[c][p]?0:1);changed('param:'+c+':'+p);
+  if(doRender)render();else v802SyncStates();
+ }});
+ v802Tag(e,c);return v802BindState(e,()=>!!cfg[c][p],'');
+}
+
 const GEQ_RANGES=[6,12,18,24],GEQ_RANGE_KEY='dlms.ui.geqRange';
 const validGeqRange=v=>v!==''&&v!==null&&Number.isInteger(Number(v))&&Number(v)>=1&&Number(v)<=24;
 let geqRange=12;
@@ -3336,19 +3518,20 @@ const displayParam=(p,v)=>Number((Number(v)-thresholdOffset(p)).toFixed(4));
 const storedParam=(p,v)=>Number(v)+thresholdOffset(p);
 function control(p,c=ch){
  const d=PD[p];let e;
+ if(d.l===OO&&p!==MUTE)return v802CfgButton(p,c,NM[c]+' '+d.n);
  if(d.k===0){e=el('select',{},...d.l.map((t,n)=>el('option',{value:n,textContent:t})));}
  else e=el('input',{type:'number',min:displayParam(p,d.mn),max:displayParam(p,p===66&&c>=2?50:d.mx),step:d.k===1?1:d.st});
  e.setAttribute('aria-label',NM[c]+' '+d.n+(thresholdOffset(p)?' dBFS':''));
  e.onchange=()=>{if(e.value!==''&&Number.isFinite(+e.value))wsEditF(c,p,storedParam(p,+e.value));e.value=displayParam(p,cfg[c][p]);changed("param:"+c+":"+p);if(p===1||p===3)render();};
  if(d.k!==0)e.oninput=()=>{const v=+e.value;if(e.value!==''&&v>=+e.min&&v<=+e.max){wsEditF(c,p,storedParam(p,v));changed("param:"+c+":"+p);}};
- e.value=displayParam(p,cfg[c][p]);binds.push([e,p,c]);return e;
+ e.value=displayParam(p,cfg[c][p]);binds.push([e,p,c]);return v802Tag(e,c);
 }
 // geser untuk menyetel sambil mendengar; frekuensi memakai skala logaritmik
 function slide(p,c=ch){
  const d=PD[p],mx=p===66&&c>=2?50:d.mx,log=d.k===1,pos=v=>log?1000*Math.log(v/d.mn)/Math.log(mx/d.mn):displayParam(p,v);
  const e=el('input',{type:'range',min:log?0:displayParam(p,d.mn),max:log?1000:displayParam(p,mx),step:log?1:d.st,ariaLabel:NM[c]+' '+d.n+(thresholdOffset(p)?' dBFS':'')+' geser',style:'width:100%'});
  e.value=pos(cfg[c][p]);e.oninput=()=>{wsEditF(c,p,log?d.mn*Math.pow(mx/d.mn,e.value/1000):storedParam(p,+e.value));changed("param:"+c+":"+p);};
- slides.push([e,p,c,pos]);return e;
+ slides.push([e,p,c,pos]);return v802Tag(e,c);
 }
 // 3. delay dalam ms, meter, dan feet (cepat rambat suara 343 m/s)
 const UNIT=[['ms',1],['meter',.343],['ft',.343*3.28084]];
@@ -3359,7 +3542,7 @@ function delayView(){
   const show=()=>{e.value=+(cfg[c][p]*k).toFixed(n==='ms'?2:3);};
   e.oninput=()=>{const v=+e.value;if(e.value!==''&&v>=0&&v<=+e.max){setF(c,p,v/k);changed("delay:"+c);}};
   e.onchange=()=>{if(e.value!=='')setF(c,p,+e.value/k);show();changed("delay:"+c);};
-  e.onblur=show;show();delays.push([e,show]);return field('Delay ('+n+')',e);
+  e.onblur=show;show();delays.push([e,show]);return field('Delay ('+n+')',v802Tag(e,c));
  });
  return el('div',{},el('h3',{textContent:'Delay'}),field(PD[72].n,control(72)),...rows,slide(p),
   el('div',{className:'mut',textContent:'Jarak dihitung dengan cepat rambat suara 343 m/s (suhu sekitar 20 °C). Langkah 0,01 ms ≈ 3,4 mm. Interpolasi Lagrange, bukan akurasi pengukuran akustik.'}));
@@ -3370,7 +3553,7 @@ function dynCtl(key,c=ch){
  const e=options?el('select',{},...options.map((x,i)=>el('option',{value:i,textContent:x}))):el('input',{type:'number',min:key==='look'?1:-48,max:key==='look'?10:0,step:.1});
  e.setAttribute('aria-label',NM[c]+' '+({mode:'Limiter mode',look:'Look-ahead ms',rms:'RMS threshold dBFS',detector:'Compressor detector'}[key]));
  e.value=d[key];e.onchange=()=>{if(e.value==='')return;const v=Number(e.value);if(Number.isFinite(v)){dynamics[c][key]=options?clamp(Math.round(v),0,options.length-1):Math.round(clamp(v,+e.min,+e.max)*10)/10;changed();}render();};
- dynBinds.push([e,key,c]);return e;
+ dynBinds.push([e,key,c]);return v802Tag(e,c);
 }
 function limiterView(){
  const c=ch,d=dynamics[c];
@@ -3383,6 +3566,10 @@ function limiterView(){
 let phaseSource=-1,phaseFreq=100,phaseComp=false,alignForm={a:0,b:0,temp:20,mode:0};
 function phaseCtl(key,c=ch){
  const d=phaseSettings[c],bool=key==='on'||key==='apOn',opts=bool?['OFF','ON']:key==='taps'?FIR_TAPS:null;
+ if(bool){
+  const e=el('button',{type:'button',className:'v802-param-switch',ariaLabel:NM[c]+' '+key,onclick:()=>{if(v3Locked)return;phaseSettings[c][key]=!phaseSettings[c][key];changed('phase:'+c+':'+key);render();}});
+  return v802BindState(v802Tag(e,c),()=>!!phaseSettings[c][key],'');
+ }
  const ranges={low:[-12,12,.1],mid:[-12,12,.1],high:[-12,12,.1],loHz:[80,1200,1],hiHz:[1800,12000,1],apHz:[20,20000,1],apQ:[.3,10,.01]};
  let e;
  if(opts)e=el('select',{},...opts.map((v,i)=>el('option',{value:bool?i:v,textContent:bool?v:v+' taps'})));
@@ -3392,7 +3579,7 @@ function phaseCtl(key,c=ch){
   const v=+e.value;if(e.value===''||!Number.isFinite(v)){e.value=bool?+phaseSettings[c][key]:phaseSettings[c][key];return;}
   if(bool)phaseSettings[c][key]=!!v;else if(key==='taps'){if(FIR_TAPS.includes(v))phaseSettings[c][key]=v;}else{const [min,max,step]=ranges[key];phaseSettings[c][key]=clamp(+(Math.round(v/step)*step).toFixed(4),min,max);}
   changed();render();
- };return e;
+ };return v802Tag(e,c);
 }
 const plotText=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—';
 function phaseCanvas(id){return el('canvas',{id,width:720,height:210,style:'width:100%;height:210px;background:#070a0f;border:1px solid #263246;border-radius:5px;display:block'});}
@@ -3900,7 +4087,7 @@ function v75DrawCurve(){
 function v75Refresh(full=false){
  const report=$('v75Report');if(report!==v75ReportNode){v75ReportNode=report;full=true;}
  const apply=$('v75Apply'),undo=$('v75Undo');if(!apply)return;apply.disabled=!v75CanApply();undo.disabled=!v75CanUndo();
- const e=$('v75LoopToggle');if(e){e.disabled=!!v71Session||!!mSession||!v75Cal;e.textContent='INTERFACE CAL '+(v75CalOn?'ARMED':'OFF');}
+ const e=$('v75LoopToggle');if(e){e.disabled=!!v71Session||!!mSession||!v75Cal;e.textContent='INTERFACE CAL '+(v75CalOn?'ARMED':'OFF');v802State(e,v75CalOn);}
  if($('v75LoopSave'))$('v75LoopSave').disabled=!v71Session?.active||v71Session.mode!=='dual'||!v75CalScope(v71Session)||!!mCal.length||v75CalOn||!v71Result?.bands;
  if(full){const p=v75Plan,r=p?.result,list=$('v75Report');if(list){const fmt=x=>Number.isFinite(x)?x.toFixed(2):'—';
   if(!p)list.textContent='Belum ada preview.';
@@ -4003,6 +4190,7 @@ function v8Chart(cv,rows,lo,hi,ylo,yhi,series,probe=null){
 }
 function v8XRefresh(force=false){
  const cv=$('v8XCanvas');if(!cv)return;
+ if(v41Mobile()&&!v668Visible('v8XCanvas',cv))return;
  const wh=cv.clientWidth+'x'+cv.clientHeight+'@'+v5Dpr();if(cv.clientWidth<100||cv.clientHeight<80)return;
  const key=JSON.stringify([presetKey(snap()),FS,v8X]);try{
  if(force||!v8XCache||key!==v8XCache.key){const hi=Math.min(v8X.hi,FS*.49),probe=clamp(v8X.probe,v8X.lo,hi);v8XCache={key,data:v8CrossoverData(params(),FS,v8X.source,v8X.lo,hi,probe)};v8XDrawKey='';}
@@ -4041,7 +4229,7 @@ function v8ProjectParse(o){
  if(!o||o.schema!==V8_PROJECT||!o.dsp||!Array.isArray(o.names)||o.names.length!==4||o.names.some(x=>typeof x!=='string'||!x.trim()||x.length>12)||!Array.isArray(o.traces)||o.traces.length>24)throw Error('Format project V8 tidak valid.');
  return {dsp:validatedPreset(o.dsp),names:o.names.map(x=>x.trim()),traces:v75ReadTraces({schema:'zura-dlms-traces-v2',traces:o.traces}),title:typeof o.title==='string'?o.title.slice(0,64):'Project'};
 }
-function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'8.0.1',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
+function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'8.0.2',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
 let v8ProjectTitle='';
 function v8ProjectSet(s){v8ProjectMessage=s;v8Text('v8ProjectStatus',s);}
 function v8ProjectExport(){try{pDownload('ZURA-DLMS-Project-V8.json',v8ProjectSnapshot());v8ProjectSet('Project JSON dikirim ke pengelola unduhan.');}catch(e){v8ProjectSet('Export gagal: '+e.message);}}
@@ -4078,15 +4266,12 @@ function v8ProjectView(){
 }
 function v8SignalView(){
  // Fixed compact strip; details expand only by explicit user action.
- return el('section',{className:'v8-platform'},el('div',{className:'v8-nav'},v8Btn('v8NavMixer','MIXER',()=>v8Navigate('mixer')),v8Btn('v8NavDsp','DSP',()=>v8Navigate('dsp')),v8Btn('v8NavMeasure','MEASUREMENT',()=>v8Navigate('measurement')),v8Btn('v8NavProject','PROJECT',()=>v8Navigate('project')),el('span',{id:'v8State',className:'v8-state',textContent:'STOPPED'})),
- el('div',{className:'v8-rail'},...['SOURCE','INPUT','MATRIX','OUTPUT','MEASURE'].map((s,i)=>el('div',{className:'v8-node'},el('small',{textContent:s}),el('strong',{id:'v8Flow'+i,textContent:'—'})))),
- el('details',{className:'v8-flow-details'},el('summary',{textContent:'Signal flow / session status'}),el('div',{className:'v8-controls'},v8Btn('v8RouteJump','ROUTING MATRIX',()=>v8Navigate('routing')),v8Btn('v8FlowDiag','SYSTEM DIAGNOSTICS',()=>{v41Navigate('source');const e=$('systemPanel');if(e)e.open=true;$('diag').onclick();$('diagReport')?.scrollIntoView?.({block:'nearest'});}),el('span',{id:'v8RouteStatus',className:'mut'}),el('span',{id:'v8FpsRead',className:'mut',textContent:'Visual cadence: menunggu data'})),el('div',{id:'v8Hint',className:'v8-read',role:'status',textContent:'Mixer, DSP dan Measurement menggunakan konfigurasi yang sama.'})));
+ return el('section',{className:'v8-platform'},el('div',{className:'v8-rail'},...['SOURCE','INPUT','MATRIX','OUTPUT','MEASURE'].map((s,i)=>el('div',{className:'v8-node'},el('small',{textContent:s}),el('strong',{id:'v8Flow'+i,textContent:'—'})))),
+ el('details',{className:'v8-flow-details'},el('summary',{},el('span',{textContent:'Signal flow / session status'}),el('span',{id:'v8State',className:'v8-state',textContent:'STOPPED'})),el('div',{className:'v8-controls'},v8Btn('v8RouteJump','ROUTING MATRIX',()=>v8Navigate('routing')),v8Btn('v8FlowDiag','SYSTEM DIAGNOSTICS',()=>{v41Navigate('source');const e=$('systemPanel');if(e)e.open=true;$('diag').onclick();$('diagReport')?.scrollIntoView?.({block:'nearest'});}),el('span',{id:'v8RouteStatus',className:'mut'}),el('span',{id:'v8FpsRead',className:'mut',textContent:'Visual cadence: menunggu data'})),el('div',{id:'v8Hint',className:'v8-read',role:'status',textContent:'Mixer, DSP dan Measurement menggunakan konfigurasi yang sama.'})));
 }
 let v8LastRefresh=0;
 function v8Refresh(force=false){
  if(!$('v8State'))return;
- const active=v64View==='overview'||(v41Mobile()&&v41Page==='mixer')?'Mixer':tab===7?'Measure':tab===5?'Project':'Dsp';
- for(const k of ['Mixer','Dsp','Measure','Project']){const e=$('v8Nav'+k);if(e)e.setAttribute('aria-pressed',String(active===k));}
  v8Text('v8State',recoveryReason?'RECOVERY':running?(v8ConfigReady()?'RUNNING · ACK':'RUNNING · PENDING'):'STOPPED');
  const source=$('kind');v8Text('v8Flow0',source?.selectedOptions?.[0]?.textContent||source?.value||'—');
  v8Text('v8Flow1',NM[2]+' / '+NM[3]);const on=routing.flat().filter(x=>x.on).length;v8Text('v8Flow2',on+' / 4 routes');
@@ -4437,7 +4622,7 @@ function v3AdvancedView(){
   f.onchange=()=>{if(!flatResetAllowed()||v3Locked){f.value=a[k];return notice('STOP dahulu sebelum mengedit Advanced Dynamics.','warn');}const x=Number(f.value);if(f.value!==''&&Number.isFinite(x))a[k]=clamp(x,min,max);f.value=a[k];changed('advanced:'+ch+':'+k);v3Refresh();};
   return field(label,f);
  };
- const toggle=(k,label)=>el('button',{id:'adv_'+k,textContent:label+' '+(a[k]?'ON':'OFF'),className:a[k]?'on':'',onclick:()=>{if(!flatResetAllowed()||v3Locked)return notice('STOP dahulu.','warn');a[k]=!a[k];changed('advanced:'+ch+':'+k);render();}});
+ const toggle=(k,label)=>v802BindState(el('button',{id:'adv_'+k,type:'button',onclick:()=>{if(!flatResetAllowed()||v3Locked)return notice('STOP dahulu.','warn');a[k]=!a[k];changed('advanced:'+ch+':'+k);render();}}),()=>!!a[k],label);
  return [chHead('Advanced Dynamics — Virtual/PWA'),el('div',{className:'mut',textContent:'STOP untuk edit. Gate dan tiga dynamic band cut serial setelah gain/delay dan sebelum compressor/limiter. Kurva EQ linear tidak mencakup respons yang bergantung level. Tidak tersedia pada firmware 136-parameter; export hardware ditolak jika aktif.'}),
  el('div',{className:'grid2'},el('section',{className:'pro-section'},el('h3',{textContent:'Noise Gate'}),toggle('gateOn','GATE'),el('canvas',{id:'v66DetailGateCanvas',width:320,height:160,ariaLabel:'Model gate dan peak IN/OUT terukur'}),v64Reduction('v66DetailGateGR','GATE REDUCTION','gate'),el('div',{id:'v66DetailGateState',className:'v66-gate-state',textContent:'—'}),num('gateThreshold','Threshold dBFS peak'),num('gateRange','Max attenuation dB'),num('gateAttack','Open attack ms'),num('gateRelease','Close release ms'),num('gateHold','Hold ms')),
  el('section',{className:'pro-section'},el('h3',{textContent:'Dynamic EQ 1 — cut only'}),toggle('deqOn','DYNAMIC EQ'),num('deqHz','Frequency Hz'),num('deqQ','Q'),num('deqThreshold','Detector threshold dBFS peak'),num('deqRange','Max cut dB'),num('deqAttack','Attack ms'),num('deqRelease','Release ms'))),
@@ -4452,7 +4637,7 @@ function v4ExtraView(i){
   f.onchange=()=>{if(!allowed()){f.value=b[k];return notice('STOP dan buka tuning sebelum edit.','warn');}const v=+f.value;if(f.value!==''&&Number.isFinite(v))b[k]=clamp(v,min,max);f.value=b[k];changed('advanced:'+c+':'+i+':'+k);};
   return field(({deqHz:'Frequency Hz',deqQ:'Q',deqThreshold:'Threshold dBFS',deqRange:'Max cut dB',deqAttack:'Attack ms',deqRelease:'Release ms'})[k],f);
  });
- return el('section',{className:'pro-section'},el('h3',{textContent:'Dynamic EQ '+(i+2)+' — cut only'}),el('button',{id:id('deqOn'),className:b.deqOn?'on':'',textContent:'DYNAMIC EQ '+(b.deqOn?'ON':'OFF'),onclick:()=>{if(!allowed())return notice('STOP dan buka tuning dahulu.','warn');b.deqOn=!b.deqOn;changed('adv:'+c+':'+i);render();}}),...controls);
+ return el('section',{className:'pro-section'},el('h3',{textContent:'Dynamic EQ '+(i+2)+' — cut only'}),v802BindState(el('button',{id:id('deqOn'),type:'button',onclick:()=>{if(!allowed())return notice('STOP dan buka tuning dahulu.','warn');b.deqOn=!b.deqOn;changed('adv:'+c+':'+i);render();}}),()=>!!b.deqOn,'DYNAMIC EQ'),...controls);
 }
 // Calibration worksheet: manual external values, no automatic DSP change.
 let v3Align={out1:'',out2:''};
@@ -4468,7 +4653,7 @@ function v3Calibration(rec){
 }
 function v3CalView(){
  const stage=el('select',{id:'v3CalStage',ariaLabel:'Tahap kalibrasi',value:v3CalStage},...['adc','dac','amp'].map((x,i)=>el('option',{value:x,textContent:['ADC / input analog','DAC / output analog','Amplifier / keseluruhan chain'][i]})));stage.value=v3CalStage;stage.onchange=()=>{v3CalStage=stage.value;render();};
- const sel=el('select',{id:'v3CalChannel',ariaLabel:'Channel kalibrasi'},...ORD.map(c=>el('option',{value:String(c),textContent:NM[c]})));sel.value=String(v3CalChannel);sel.onchange=()=>{v3CalChannel=+sel.value;render();};
+ const sel=el('select',{id:'v3CalChannel',ariaLabel:'Channel kalibrasi'},...ORD.map(c=>el('option',{value:String(c),textContent:NM[c]})));sel.value=String(v3CalChannel);v802Tag(sel,v3CalChannel);sel.onchange=()=>{v3CalChannel=+sel.value;render();};
  const r=v3CalRecords[v3CalChannel][v3CalStage],num=(k,l,min,max)=>{const f=el('input',{id:'v3cal_'+k,type:'number',value:r[k]??'',min,max,step:'any',ariaLabel:l});f.oninput=()=>{r[k]=f.value;v3CalRead();};return field(l,f);};
  const arrival=(k,l)=>{const f=el('input',{type:'number',value:v3Align[k],ariaLabel:l,step:.01});f.oninput=()=>{v3Align[k]=f.value;v3CalRead();};return field(l,f);};
  const controls=[num('db','Referensi digital RMS dBFS',-100,0),num('ref','Tegangan referensi terukur RMS (V)',.0001,1000),num('target','Tegangan target RMS (V)',.0001,1000)];
@@ -4491,7 +4676,7 @@ function v3OctaveBands(db,fs,div,bass=false){
 }
 function v3RtaView(){
  const sel=el('select',{id:'v3RtaDiv',ariaLabel:'RTA octave resolution'},el('option',{value:'3',textContent:'1/3 octave'}),el('option',{value:'6',textContent:'1/6 octave'}));sel.value=String(v3RtaDiv);sel.onchange=()=>{v3RtaDiv=+sel.value;v3RtaLast=0;v3UpdateRta(true);};
- const bass=el('button',{id:'v3Bass',textContent:v3RtaBass?'BASS 30–150 Hz ON':'BASS 30–150 Hz OFF',className:v3RtaBass?'on':'',onclick:()=>{v3RtaBass=!v3RtaBass;render();v3UpdateRta(true);}});
+ const bass=v802BindState(el('button',{id:'v3Bass',type:'button',onclick:()=>{v3RtaBass=!v3RtaBass;render();v3UpdateRta(true);}}),()=>v3RtaBass,'BASS 30–150 Hz');
  v3RtaCache=null;return [chHead('RTA / Bass Analyzer'),el('div',{className:'row'},field('Resolusi',sel),bass,el('button',{id:'v3RtaExport',textContent:'EXPORT RTA JSON',onclick:()=>{v3UpdateRta(true);if(!v3RtaRows.length||!v3RtaMeta||v3RtaMeta.rev!==sourceRevision||v3RtaMeta.c!==ch||!running)return notice('Belum ada data RTA aktual.','warn');pDownload('ZURA-RTA.json',{schema:'zura-rta-v1',...v3RtaMeta,rows:v3RtaRows,note:'Browser analyser relative FFT band-power, not calibrated SPL'});}})),
  el('div',{className:'mut',textContent:'Integrasi power FFT per band octave, relatif terhadap FFT browser. Bukan nilai SPL/dBFS RMS terkalibrasi. Band sempit pada resolusi FFT rendah tidak independen.'}),el('div',{id:'v3RtaStatus',className:'mut'}), ...v41RtaControls(),el('div',{id:'v3RtaRows',className:'v3-rta',hidden:!v41RtaList}),el('section',{className:'pro-section'},el('h3',{textContent:'Spectrogram — FFT relatif'}),el('div',{className:'row'},el('button',{id:'v4SpecToggle',textContent:'SPECTROGRAM '+(v4SpecOn?'ON':'OFF'),onclick:()=>{v4SpecOn=!v4SpecOn;$('v4SpecToggle').textContent='SPECTROGRAM '+(v4SpecOn?'ON':'OFF');$('v4Spectro').hidden=!v4SpecOn;v4SpecKey='';}}),el('span',{className:'mut',textContent:'20 Hz–20 kHz log · terbaru di atas · warna gelap −100 dB, terang 0 dB'})),el('canvas',{id:'v4Spectro',width:96,height:90,hidden:!v4SpecOn}),el('div',{id:'v4SpecStatus',className:'mut'}))];
 }
@@ -4679,7 +4864,7 @@ function v64DrawQuick(now=performance.now()){
 }
 
 function v64QuickSync(){
- for(const {b,label,read} of v64Toggles){const on=read();b.textContent=label==='Ø INV'?(on?'Ø INV':'Ø NOR'):label+(on?' ON':' OFF');b.setAttribute('aria-pressed',String(on));}
+ for(const {b,label,read} of v64Toggles){const on=read();if(label==='Ø INV'){b.textContent=on?'Ø INV':'Ø NOR';b.setAttribute('aria-pressed',String(on));}else v802State(b,on,label);}
  for(const {c,k,num,range} of v64GateFields){const a=advancedSettings[c];if(document.activeElement!==num)num.value=a[k];if(document.activeElement!==range)range.value=a[k];}
  v64QuickGuard();v64DrawQuick();
 }
@@ -4706,33 +4891,42 @@ function v64QuickLive(now=performance.now()){
 
 // All channels use the same existing control()/slide()/toggleX() path.
 // Selection is explicit and independent of editing a different channel.
-let v801ModelOpen=false;
-function v801CrossoverView(){
+let v801ModelOpen=false,v804ConsoleModelOpen=true,v804RenderedMobileOverview=false;
+function v804MobileOverview(){return v41Mobile()&&v64View==='overview';}
+function v804SyncViewport(){v806SyncMode();if(v804MobileOverview()!==v804RenderedMobileOverview)render();}
+function v801CrossoverView(compact=false){
  const filter=(c,hp)=>{
   const p=hp?1:3,kind=hp?'HPF':'LPF',on=!!cfg[c][hp?HPF_ON:LPF_ON];
-  const toggle=el('button',{type:'button',textContent:kind+' '+(on?'ON':'OFF'),className:'v801-x-toggle'+(on?' on':''),ariaLabel:(hp?'High-pass':'Low-pass')+' on/off '+NM[c],onclick:()=>toggleX(c,hp)});
-  toggle.setAttribute('aria-pressed',String(on));
+  const toggle=v802BindState(el('button',{type:'button',className:'v801-x-toggle',ariaLabel:(hp?'High-pass':'Low-pass')+' on/off '+NM[c],onclick:()=>{if(!v3Locked)toggleX(c,hp);}}),()=>!!cfg[c][hp?HPF_ON:LPF_ON],kind);
   return el('div',{className:'v801-x-filter'},el('div',{className:'v801-x-line'},toggle,control(p,c)),slide(p,c),
    el('div',{className:'v801-x-options'},el('label',{},'Type',control(hp?70:71,c)),el('label',{},'Slope',control(hp?2:4,c))));
  };
  const card=c=>{
   const select=el('button',{type:'button',className:'v801-x-select',ariaLabel:'Select '+NM[c]+' crossover',onclick:()=>pick(c)},el('span',{textContent:NM[c]}),el('small',{textContent:ch===c?'SELECTED':'SELECT'}));
-  select.setAttribute('aria-pressed',String(ch===c));
+  v802Selected(select,c,ch===c);
   const panel=el('section',{className:'v801-x-card',style:'--xch:'+CH[c]},select,filter(c,true),filter(c,false));
-  panel.setAttribute('data-channel',String(c));return panel;
+  panel.setAttribute('data-channel',String(c));return v802Tag(panel,c);
  };
+ if(compact){
+  const head=el('div',{className:'v801-x-head'},el('h3',{textContent:'CROSSOVER'}));
+  const channels=el('div',{className:'v804-x-channels',ariaLabel:'Pilih channel crossover'},...[2,3,0,1].map(c=>v802Selected(el('button',{type:'button',textContent:NM[c],ariaLabel:'Select '+NM[c]+' crossover',onclick:()=>pick(c)}),c,c===ch)));
+  const panel=v802Tag(el('section',{className:'v801-x-card v804-x-compact',style:'--xch:'+CH[ch],ariaLabel:'HPF dan LPF '+NM[ch]},filter(ch,true),filter(ch,false)),ch);
+  panel.setAttribute('data-channel',String(ch));
+  return [head,channels,panel];
+ }
  return [el('div',{className:'v801-x-head'},el('h3',{textContent:'CROSSOVER · 4 CHANNEL'})),
   el('div',{className:'v801-x-pairs'},el('div',{className:'v801-x-row',ariaLabel:'Input channels'},card(2),card(3)),el('div',{className:'v801-x-row',ariaLabel:'Output channels'},card(0),card(1)))];
 }
-function v801CrossoverModel(){
- const d=el('details',{className:'v801-x-model',open:v801ModelOpen},el('summary',{textContent:'Crossover · Complex Sum'}),v8CrossoverView());
- d.ontoggle=()=>{v801ModelOpen=d.open;if(d.open)requestAnimationFrame(()=>v8XRefresh(true));};return d;
+function v801CrossoverModel(mobileConsole=false){
+ const d=el('details',{className:'v801-x-model',open:mobileConsole?v804ConsoleModelOpen:v801ModelOpen},el('summary',{textContent:'Crossover · Complex Sum'}),v8CrossoverView());
+ d.ontoggle=()=>{if(mobileConsole)v804ConsoleModelOpen=d.open;else v801ModelOpen=d.open;if(d.open)requestAnimationFrame(()=>v8XRefresh(true));};return d;
 }
 
 function render(){
- binds=[];gfaders=[];slides=[];delays=[];dynBinds=[];
+ v806SyncMode();binds=[];gfaders=[];slides=[];delays=[];dynBinds=[];v802StatusBinds=[];
+ v802Tag(document.body,ch);v802Tag($('eqCard'),ch);v802Tag($('ed'),ch);v802Tag($('v64Gate'),ch);v802Tag($('v64Dyn'),ch);
  $('gt').textContent='PEQ / RTA · '+NM[ch];$('gt').style.color=CH[ch];
- [0,1,2,3].forEach(n=>$('s'+n).className=n===ch?'on':'');
+ [0,1,2,3].forEach(n=>v802Selected($('s'+n),n,n===ch));
  Array.from({length:11},(_,n)=>n).forEach(n=>$('t'+n).className=(v64View!=='overview'||(v41Mobile()&&v41Page!=='console'))&&n===tab?'on':'');
  $('bands').replaceChildren(...[...Array(15).keys()].map(b=>{const btn=el('button',{textContent:v63BandName(b),className:v666BandFocused&&b===band?'on v63-band':'v63-band',style:'--band:'+v63BandColor(b),ariaLabel:'Pilih band '+(b+1),onclick:()=>{band=b;v666BandFocused=true;render();}});btn.setAttribute('aria-pressed',String(v666BandFocused&&b===band));return btn;}));
  const o=6+band*4,q=m=>()=>{wsEditF(ch,o+3,cfg[ch][o+3]*m);changed("peq-q:"+ch+":"+band);};
@@ -4741,8 +4935,11 @@ function render(){
   el('div',{className:'v63-bandtools'},field('Tipe filter',control(o)),
   el('button',{textContent:'Q −',onclick:q(1/1.25)}),el('button',{textContent:'Q +',onclick:q(1.25)}),
   el('button',{textContent:'Reset band',onclick:()=>{for(let i=o;i<o+4;i++)wsEditF(ch,i,PD[i].def,true);changed();}})));
- const ed=$('ed');ed.setAttribute('data-v66-module',String(tab));
- if(tab===0){
+ const ed=$('ed'),mobileOverview=v804MobileOverview();v804RenderedMobileOverview=mobileOverview;
+ const editorTab=mobileOverview?1:tab;
+ ed.setAttribute('data-v66-module',String(editorTab));
+ if(mobileOverview)ed.replaceChildren(...v801CrossoverView(true));
+ else if(tab===0){
   ed.replaceChildren(chHead('PEQ 15 band',PEQ_ON),el('table',{},el('tr',{},...['Band','Tipe','Freq (Hz)','Gain (dB)','Q'].map(t=>el('th',{textContent:t}))),
    ...[...Array(15).keys()].map(b=>el('tr',{},el('td',{textContent:b+1}),...[0,1,2,3].map(k=>el('td',{},control(6+b*4+k)))))));
  }else if(tab===5)ed.replaceChildren(...presetView());
@@ -4758,11 +4955,11 @@ function render(){
   const box=(t,ids)=>el('div',{},el('h3',{textContent:t}),...ids.flatMap(i=>i===66||i===68||i===69||i===1||i===3?[field(PD[i].n,control(i)),slide(i)]:[field(PD[i].n,control(i))]));
   ed.replaceChildren(chHead('Delay & limiter'),el('div',{className:'grid2'},delayView(),limiterView(),box('Gain channel (dB)',[73,67])));
  }
- v64QuickRender();sync();refreshPresetState();wsRefresh();v3ModeSync();v3Refresh();if(tab===7){mRefresh();mVoltageRead();}if(tab===5)pProfileRefresh();if(tab===1)ed.append(v801CrossoverModel());else if(tab===6)ed.append(v8CrossoverView());v8Refresh(true);
+ v64QuickRender();sync();refreshPresetState();wsRefresh();v3ModeSync();v3Refresh();if(tab===7){mRefresh();mVoltageRead();}if(tab===5)pProfileRefresh();if(editorTab===1)ed.append(v801CrossoverModel(mobileOverview));else if(tab===6)ed.append(v8CrossoverView());v8Refresh(true);
 }
-const chHead=(title,on)=>el('div',{className:'row'},el('h3',{textContent:title+' '+NM[ch],style:'margin:0;color:'+CH[ch]}),
- ...ORD.map(n=>el('button',{textContent:NM[n],className:ch===n?'on':'',onclick:()=>pick(n)})),
- on===undefined?'':el('button',{textContent:cfg[ch][on]?'ON':'OFF',className:cfg[ch][on]?'on':'',ariaLabel:title+' on/off',onclick:()=>{wsEditF(ch,on,cfg[ch][on]?0:1);changed();render();}}));
+const chHead=(title,on)=>el('div',{className:'row'},el('h3',{style:'margin:0'},title+' ',v802Tag(el('span',{className:'v802-channel-name',textContent:NM[ch]}),ch)),
+ ...ORD.map(n=>v802Selected(el('button',{type:'button',textContent:NM[n],onclick:()=>pick(n)}),n,n===ch)),
+ on===undefined?'':v802CfgButton(on,ch,title+' on/off',true));
 function geqView(){
  const c=ch,v=cfg[c],r=geqRange,head=chHead('EQ 31 band',G_ON);
  head.append(el('button',{textContent:'Flat',onclick:()=>{for(let i=0;i<31;i++)wsEditF(c,G0+i,0,true);changed();render();}}));
@@ -4807,7 +5004,7 @@ function compView(){
  const live=el('div',{},el('canvas',{id:'ch',width:760,height:180}),
   el('div',{className:'mut',textContent:'Garis putih = sinyal masuk, area berwarna = sinyal keluar, oranye dari atas = besar tekanan, garis putus-putus = threshold. Sekitar 5 detik terakhir.'}),
   bar('Sinyal masuk','cin','mi','#e8edf5'),bar('Terkompres','cout','mo',CH[c]),el('div',{className:'mut'},'Diturunkan: ',el('b',{id:'cred',style:'color:#f59e0b'}),' dB'));
- return [chHead('Compressor',C_ON),el('div',{className:'row'},el('button',{id:'v4CompLink',textContent:'STEREO COMP LINK '+(compLink[c<2?0:1]?'ON':'OFF'),className:compLink[c<2?0:1]?'on':'',onclick:()=>{if(!flatResetAllowed()||v3Locked)return notice('STOP dan buka tuning dahulu.','warn');const pair=c<2?0:1;compLink[pair]=!compLink[pair];changed('compLink:'+pair);render();}}),el('span',{id:'v4CompLinkStatus',className:'mut'})),el('div',{className:'mut',textContent:'Link menggunakan gain reduction compressor terbesar pada pasangan IN atau OUT jika kedua compressor aktif; makeup, gate, Dynamic EQ dan limiter tetap independen.'}),field('Detector',dynCtl('detector',c)),el('div',{className:'mut',textContent:'Peak: respons transien. RMS: deteksi energi 30 ms; attack/release mengikuti pengaturan compressor.'}),live,el('div',{className:'comp'},el('div',{},...rows),
+ return [chHead('Compressor',C_ON),el('div',{className:'row'},v802BindState(el('button',{id:'v4CompLink',type:'button',onclick:()=>{if(!flatResetAllowed()||v3Locked)return notice('STOP dan buka tuning dahulu.','warn');const pair=c<2?0:1;compLink[pair]=!compLink[pair];changed('compLink:'+pair);render();}}),()=>!!compLink[c<2?0:1],'STEREO COMP LINK'),el('span',{id:'v4CompLinkStatus',className:'mut'})),el('div',{className:'mut',textContent:'Link menggunakan gain reduction compressor terbesar pada pasangan IN atau OUT jika kedua compressor aktif; makeup, gate, Dynamic EQ dan limiter tetap independen.'}),field('Detector',dynCtl('detector',c)),el('div',{className:'mut',textContent:'Peak: respons transien. RMS: deteksi energi 30 ms; attack/release mengikuti pengaturan compressor.'}),live,el('div',{className:'comp'},el('div',{},...rows),
   el('div',{},el('canvas',{id:'cc',width:320,height:200}),v64Reduction('v66DetailCompGR','COMP REDUCTION','comp'),el('div',{className:'mut',textContent:'Titik peak IN/OUT aktual dari window DSP; kurva model statis.'})))];
 }
 const hist=[[],[],[],[]],hold=zz(0).map(()=>({i:-60,o:-60,t:0}));
@@ -4861,7 +5058,7 @@ function drawRoute(){
   $('route').replaceChildren(el('div',{className:'row',style:'margin-bottom:6px'},...[[ 'STEREO','stereo'],['MONO −6 dB','mono'],['SWAP L/R','swap'],['IN 1 → ALL','in1'],['IN 2 → ALL','in2'],['ALL OFF','none']].map(([name,mode])=>el('button',{textContent:name,onclick:()=>{routePreset(mode);changed();drawRoute();}})),... [0,1].map(c=>el('button',{textContent:'Normalize '+NM[c],title:'Kurangi gain jalur aktif bila jumlah koheren melebihi 0 dB; bukan limiter',onclick:()=>{if(v4NormalizeRoute(c)){changed();drawRoute();}else notice('Jumlah gain jalur sudah ≤ 0 dB.');}}))),grid);
  }
  for(const {c,i,toggle,slider,num,cell} of routeCells){
-  const x=routing[c][i];toggle.textContent=x.on?'ON':'OFF';toggle.classList.toggle('on',x.on);toggle.setAttribute('aria-pressed',String(x.on));
+  const x=routing[c][i];v802State(toggle,x.on,'');v802Tag(cell,c);
   cell.classList.toggle('off',!x.on);if(document.activeElement!==slider)slider.value=x.db;
   if(document.activeElement!==num)num.value=Number(x.db.toFixed(1));
  }
@@ -4880,7 +5077,7 @@ function v62Focus(){
  set('v62Dynamics',(v[C_ON]?'ON':'OFF')+' / '+(v[74]?'ON':'OFF'));
 }
 function sync(){
- v63SyncControls();v62Focus();v64QuickSync();
+ v63SyncControls();v62Focus();v64QuickSync();v802SyncStates();
  v5VisualRevision++;drawRoute();if(tab===6)refreshPhase();
  let geqOutside=0;
  for(const [k,p,c,t,col,r] of gfaders){
@@ -4901,7 +5098,7 @@ function sync(){
   const g=s.get();s.knob.style.bottom=pos(g)+'%';s.fader.setAttribute('aria-valuenow',g);
   if(document.activeElement!==s.num)s.num.value=g;
   s.mute.classList.toggle('on',!!cfg[s.c][MUTE]);const inv=!!cfg[s.c][5];s.inv.classList.toggle('on',inv);s.inv.textContent=inv?'Ø INV':'Ø NOR';s.inv.setAttribute('aria-pressed',String(inv));
-  {const v=cfg[s.c];const on=s.c===ch;s.root.classList.toggle('sel',on);s.selectCh.setAttribute('aria-pressed',String(on));s.root.style.borderColor=on?CH[s.c]:'';s.root.style.borderTopColor=CH[s.c];s.root.style.boxShadow=on?'0 0 0 1px '+CH[s.c]+' inset':'';s.root.firstChild.style.color=on?CH[s.c]:'';s.mark.hidden=!v[74];s.mark.style.bottom=pos(v[68])+'%';s.lim.textContent=v[74]?'LIMIT':'LIM OFF';}
+  {const v=cfg[s.c];const on=s.c===ch;s.root.classList.toggle('sel',on);v802Tag(s.root,s.c);v802Selected(s.selectCh,s.c,on);s.root.style.borderColor=on?CH[s.c]:'';s.root.style.borderTopColor=CH[s.c];s.root.style.boxShadow=on?'0 0 0 1px '+CH[s.c]+' inset':'';s.root.firstChild.style.color=on?CH[s.c]:'';s.mark.hidden=!v[74];s.mark.style.bottom=pos(v[68])+'%';s.lim.textContent=v[74]?'LIMIT':'LIM OFF';}
  }
 }
 let syncFrame=0;function changed(key=""){v5VisualRevision++;wsRecord(key);mCancel("Parameter DSP berubah; ukur ulang.");refreshPresetState();send();if(tab===7)mRefresh();if(tab===5)pProfileRefresh();if(!syncFrame)syncFrame=requestAnimationFrame(()=>{syncFrame=0;sync();draw();v8XRefresh();});}
@@ -4934,7 +5131,7 @@ function refreshPresetState(){
  const current=presetKey(snap());let changedActive=false;
  if((active>=0||activeNamed)&&current!==activeKey){const quick=active>=0;clearPresetIdentity();if(quick&&!sset('lastq',''))notice('Status preset hanya sesi ini; penyimpanan gagal.','warn');changedActive=true;}
  const state=presetStateModel();for(const id of ['presetState','presetManagerState']){const e=$(id);if(e){if(e.textContent!==state.label)e.textContent=state.label;e.setAttribute('data-mode',state.mode);}}
- for(let n=0;n<5;n++){const e=$('quickState'+n),row=$('quickRow'+n);if(e){e.textContent=active===n?'ON':used(n)?'OFF':'KOSONG';e.className=active===n?'on':'slot-state';e.disabled=!used(n);}if(row)row.setAttribute('data-active',String(active===n));}
+ for(let n=0;n<5;n++){const e=$('quickState'+n),row=$('quickRow'+n);if(e){e.textContent=active===n?'ON':used(n)?'OFF':'KOSONG';e.className=active===n?'on':'slot-state';e.disabled=!used(n);if(used(n))v802State(e,active===n);else{e.setAttribute('data-v802-state','empty');e.setAttribute('aria-pressed','false');}}if(row)row.setAttribute('data-active',String(active===n));}
  if(changedActive)drawPre();return state;
 }
 function flatResetAllowed(){return !running&&!mSession&&ctx?.state!=='running'&&!$('au').disabled;}
@@ -5169,7 +5366,6 @@ function fwExportProfile(s=snap()){
  });
  return {schema:'zura-dlms-esp32-136-v1',sampleRate:48000,rows};
 }
-$('fwProfileExport').onclick=()=>{try{const q=fwExportProfile();pDownload('ZURA-DLMS-ESP32-profile.json',q);$('fwProfileStatus').textContent='Profil diekspor. Import di Hardware Workspace ESP32 V3.0. Mute perangkat fisik; verifikasi konfigurasi pada 48 kHz.';}catch(e){$('fwProfileStatus').textContent='Export ditolak: '+e.message;}};
 function wsLatencyRefresh(){
  const e=$('wsMeasuredLatency');if(!e)return;
  const d=mResult?.delay;
@@ -5203,9 +5399,20 @@ function start(s){
 function v4Mute(c){if(!cfg[c][MUTE]){cfg[c][MUTE]=1;changed();sync();flushSend();notice(NM[c]+' mute. Unmute lewat mixer setelah tuning dibuka.','ok');}}
 $('v4Panic').onclick=()=>{if(v71Session)v71Stop('Emergency STOP',false);v434CancelStart();running=false;setOutputGate(true);v669StopLine();v4Mute(0);v4Mute(1);v4SourceState('Emergency STOP');setRun(false).catch(e=>notice('STOP: '+e.message,'warn'));};
 /* V4.1 presentation and lifecycle additions. DSP packet and preset schema unchanged. */
-const v41Pages={console:'v41NavConsole',source:'v41NavSource',mixer:'v41NavMixer',eq:'v41NavEq',process:'v41NavProcess',preset:'v41NavPreset'};
-let v41Page='mixer',v41LastEq=0,v41LastProcess=1;
-function v41Mobile(){return typeof matchMedia==='function'&&matchMedia('(max-width:759px)').matches;}
+const v41Pages={console:'v41NavConsole',source:'v41NavSource',mixer:'v41NavMixer',process:'v41NavDsp',preset:'v41NavPreset'};
+let v41Page='mixer';
+function v41Mobile(){return typeof matchMedia==='function'&&matchMedia('(max-width:1099px)').matches;}
+function v806LayoutMode(){
+ if(typeof matchMedia!=='function')return 'desktop';
+ if(matchMedia('(max-width:759px)').matches)return 'phone';
+ return matchMedia('(max-width:1099px)').matches?'tablet':'desktop';
+}
+function v806SyncMode(){
+ const mode=v806LayoutMode();
+ if(document.body)v668Attr(document.body,'data-v806-layout',mode);
+ const hint=$('v806PeqHint');if(hint)v5Text(hint,mode==='desktop'?'Pilih band · geser · scroll grafik untuk Q':'Pilih band · geser · Q via slider / Q ±');
+ return mode;
+}
 function v41SetPage(page,scroll=true){
  if(!Object.hasOwn(v41Pages,page))return;
  v41Page=page;if(document.body)document.body.setAttribute('data-v41-page',page);
@@ -5213,17 +5420,15 @@ function v41SetPage(page,scroll=true){
  if(scroll&&v41Mobile())window.scrollTo?.(0,0);v8Refresh();
 }
 function v41ModuleChanged(n){
- if(n===5)v41SetPage('preset',false);
- else if(n===0||n===3){v41LastEq=n;v41SetPage('eq',false);}
- else{v41LastProcess=n;v41SetPage('process',false);}
+ v41SetPage(n===5?'preset':'process',false);
 }
 function v41Navigate(page){
  v666SetBandFocus(false);
  if(page==='console'){$('v64Overview').onclick();if(v41Mobile())window.scrollTo?.(0,0);return;}
- if(page==='eq'||page==='process'||page==='preset'){if(v64View==='overview'){v64SetView('detail');render();}}
- if(page==='preset'&&tab!==5)$('t5').onclick();
- if(page==='eq'&&tab!==0&&tab!==3)$('t'+v41LastEq).onclick();
- if(page==='process'&&(tab===0||tab===3||tab===5||(v3Mode==='basic'&&tab>=6)))$('t'+(v3Mode==='basic'&&v41LastProcess>=6?1:v41LastProcess)).onclick();
+ // The sole mobile DSP destination always starts at the 15-band table.
+ // Selecting a module within that page keeps DSP active, without resetting tab.
+ if(page==='process'&&(tab!==0||v64View!=='detail'||v41Page!=='process'))$('t0').onclick();
+ if(page==='preset'&&(tab!==5||v64View!=='detail'))$('t5').onclick();
  v41SetPage(page);
 }
 function v41SyncTransport(){
@@ -5237,7 +5442,7 @@ const v41WakeNeed=()=>v41WakeWant&&running&&ctx?.state==='running'&&v41Visible()
 function v41WakePaint(){
  const b=$('v41Wake'),ok=!!navigator.wakeLock?.request;
  b.disabled=!ok;b.textContent=!ok?'WAKE LOCK N/A':!v41WakeWant?'WAKE LOCK OFF':v41WakeLock?'WAKE LOCK ACTIVE':'WAKE LOCK ON / STANDBY';
- b.setAttribute('aria-pressed',String(v41WakeWant));
+ v802State(b,!!v41WakeWant);if(!ok)b.setAttribute('data-v802-state','unavailable');
 }
 async function v41WakeSync(){
  if(!navigator.wakeLock?.request||v41WakeBusy)return;
@@ -5366,7 +5571,7 @@ function v41RtaReset(){v41RtaKey='';v41RtaLevel=[];v41RtaPeak=[];v41RtaAge=[];v4
 function v41RtaControls(){
  const sel=el('select',{id:'v41RtaSpeed',ariaLabel:'Kecepatan RTA'},... [['fast','Cepat'],['mid','Sedang'],['slow','Lambat']].map(([v,t])=>el('option',{value:v,textContent:t})));sel.value=v41RtaSpeed;
  sel.onchange=()=>{if(['fast','mid','slow'].includes(sel.value)){v41RtaSpeed=sel.value;sset('v41RtaSpeed',sel.value);}};
- const hold=el('button',{id:'v41RtaHold',className:v41RtaHold?'on':'',textContent:'PEAK HOLD '+(v41RtaHold?'ON':'OFF'),onclick:()=>{v41RtaHold=!v41RtaHold;hold.className=v41RtaHold?'on':'';hold.textContent='PEAK HOLD '+(v41RtaHold?'ON':'OFF');sset('v41RtaHold',v41RtaHold?'on':'off');}});
+ const hold=v802BindState(el('button',{id:'v41RtaHold',type:'button',onclick:()=>{v41RtaHold=!v41RtaHold;v802State(hold,v41RtaHold,'PEAK HOLD');sset('v41RtaHold',v41RtaHold?'on':'off');}}),()=>v41RtaHold,'PEAK HOLD');
  const list=el('button',{id:'v41RtaList',textContent:v41RtaList?'SEMBUNYIKAN ANGKA':'TAMPILKAN ANGKA',onclick:()=>{v41RtaList=!v41RtaList;list.textContent=v41RtaList?'SEMBUNYIKAN ANGKA':'TAMPILKAN ANGKA';const e=$('v3RtaRows');e.hidden=!v41RtaList;if(!v41RtaList)e.replaceChildren();v3UpdateRta(true);}});
  return [el('div',{className:'row v41-rta-controls'},field('Respons RTA',sel),hold,el('button',{id:'v41RtaReset',textContent:'RESET PEAK',onclick:()=>{v41RtaPeak=v41RtaLevel.slice();v41RtaAge=v41RtaLevel.map(()=>0);v3UpdateRta(true);}}),list),
   el('canvas',{id:'v41RtaCanvas',width:640,height:240,role:'img',ariaLabel:'Grafik batang RTA relatif dengan peak hold'}),el('div',{id:'v41RtaRead',className:'mut'})];
@@ -5406,10 +5611,11 @@ function v41Init(){
   if(!running&&v41Mobile()&&!v434SourceReady())v41Navigate('source');
   return $('au').onclick();};$('v41StopNow').onclick=()=>$('v4Panic').onclick();
  $('v41Wake').onclick=()=>{if(!navigator.wakeLock?.request)return;v41WakeWant=!v41WakeWant;v41WakeEpoch++;v41WakeRetry=0;sset('v41Wake',v41WakeWant?'on':'off');v41WakePaint();v41WakeSync();};
- v41WakePaint();v41SetPage('mixer',false);v41SyncTransport();v41DraftPaint();
+ v41WakePaint();v41SetPage(v806SyncMode()==='tablet'?'console':'mixer',false);v41SyncTransport();v41DraftPaint();
 
  if(typeof addEventListener==='function'){
   addEventListener('storage',v43DraftStorageEvent);
+  addEventListener('resize',v804SyncViewport);
   addEventListener('pagehide',()=>{v41DraftTick(true);v41WakeEpoch++;if(v41WakeLock){const lock=v41WakeLock;v41WakeLock=null;lock.release().catch(()=>{});}});
   document.addEventListener?.('visibilitychange',()=>{if(document.hidden){v41DraftTick(true);v41WakeEpoch++;}v41WakeSync();});
   if(typeof MutationObserver==='function')new MutationObserver(v41SyncTransport).observe($('au'),{childList:true,characterData:true,subtree:true,attributes:true});
