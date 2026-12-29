@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><link rel="manifest" href="./manifest.webmanifest"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.7.2 • Unified Metering</title>
+<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.8.0 • ESP32 Preparation</title>
 <meta name="theme-color" content="#101216">
 <meta name="claude:search" content="Simulator DLMS 2x2 di browser. Fader gain dan LED meter dBFS input serta output, PEQ 15 band yang bisa digeser di spektrum, EQ 31 band, compressor, routing input, crossover, delay, limiter, FIR EQ, phase analyzer, measurement, Auto EQ, dan preset.">
 <style>
@@ -239,7 +239,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 <div id="presetToast" class="preset-toast" hidden><div><strong id="presetToastTitle"></strong><div id="presetToastText" role="status" aria-live="polite" aria-atomic="true"></div></div><button id="presetToastClose" aria-label="Tutup notifikasi preset">×</button></div>
 <div class="wrap">
 <header class="row">
- <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.7.2</small></div>
+ <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.8.0</small></div>
  <div class="row" id="pre"></div>
  <div class="v3-toolbar"><label>Workspace <select id="v3Mode" aria-label="Mode workspace"><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label><button id="tuneLock" aria-pressed="false" title="Kunci kontrol tuning; transport tetap tersedia">LOCK TUNING</button></div>
  <span id="presetState" class="preset-state" role="status">FLAT / DEFAULT</span>
@@ -335,7 +335,12 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
  <div id="guardDetail" class="mut" role="status">DSP guard: siap • bukan proteksi daya speaker</div>
  <details style="margin-top:8px"><summary>Riwayat kesehatan DSP</summary><div class="row"><button id="healthExport">EXPORT LOG</button><button id="healthClear">CLEAR LOG</button><span class="mut">Maks. 64 peristiwa sesi; clear log tidak mereset counter DSP.</span></div><pre id="healthLog" style="white-space:pre-wrap;max-height:160px;overflow:auto;margin:5px 0">Belum ada peristiwa.</pre></details>
  <div id="signalOverview"><div class="signal-read"><strong>DSP heartbeat</strong><span id="beatDetail">—</span></div><div class="signal-read"><strong>Headroom pra-limiter</strong><span id="headroomDetail">—</span></div><div class="signal-read"><strong>Latensi proses tambahan</strong><span id="pathLatency">—</span></div><div class="signal-read"><strong>Engine recovery</strong><span id="recoveryDetail">Normal</span></div></div><div id="dynDetail" class="mut">Dynamics delay: 0 ms</div><div id="firDetail" class="mut">FIR alignment: 0 ms</div>
- <div id="proLoad" class="mut">Beban konfigurasi: belum dihitung</div><div id="proTiming" class="mut">Timing DSP: belum tersedia</div><div id="proBudget" class="mut" role="status">Budget DSP: belum tersedia</div><pre id="diagReport" hidden aria-live="polite"></pre>
+ <details id="v980Panel" style="margin-top:8px">
+ <summary>Persiapan ESP32 · 48 kHz</summary>
+ <div class="mut">Audit konfigurasi & ekspor kontrak porting. Offline, tidak mengontrol hardware dan tidak mengubah preset.</div>
+ <div class="row" style="margin-top:6px"><button type="button" id="v980Check">PERIKSA KONFIGURASI</button><button type="button" id="v980Export">EXPORT KONTRAK ESP32</button><span id="v980Status" class="mut" role="status">Belum diaudit</span></div>
+ <pre id="v980Report" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;margin:6px 0"></pre>
+ </details><div id="proLoad" class="mut">Beban konfigurasi: belum dihitung</div><div id="proTiming" class="mut">Timing DSP: belum tersedia</div><div id="proBudget" class="mut" role="status">Budget DSP: belum tersedia</div><pre id="diagReport" hidden aria-live="polite"></pre>
 </details>
 </div><!-- sourceControls -->
 <div class="card v41-source" id="vcard" hidden>
@@ -1383,7 +1388,7 @@ function buildFir(v,fs){
  const gl=10**(v.low/20),gm=10**(v.mid/20),gh=10**(v.high/20);
  return Array.from(lo,(a,k)=>(k?0:gh)+(gm-gh)*hi[k]+(gl-gm)*a);
 }
-const validFir=h=>h===undefined||Array.isArray(h)&&[1,33,65,129,257,513].includes(h.length)&&h.every(Number.isFinite)&&h.reduce((a,v,i)=>a+Math.abs(v)*(i?2:1),0)<=32;
+const validFir=h=>h===undefined||Array.isArray(h)&&[1,33,65,129,257,513].includes(h.length)&&Array.from(h).every(Number.isFinite)&&h.reduce((a,v,i)=>a+Math.abs(v)*(i?2:1),0)<=32;
 const kernelOf=d=>d.fir||[1];
 function firEffectiveRadius(h){let r=h.length-1;while(r>0&&Math.abs(h[r])<1e-15)r--;return r;}
 const firPairDelays=p=>[Math.max(kernelOf(p.ch[0]).length,kernelOf(p.ch[1]).length)-1,Math.max(kernelOf(p.ch[2]).length,kernelOf(p.ch[3]).length)-1];
@@ -1530,15 +1535,15 @@ class Dynamics{
 
 const weights=d=>d.mix||[d.src===0?1:d.src===1?0:.5,d.src===1?1:d.src===0?0:.5];
 function validDspPacket(p,fs){
- if(!p||!Array.isArray(p.ch)||p.ch.length!==4||(p.compLink!==undefined&&(!Array.isArray(p.compLink)||p.compLink.length!==2||p.compLink.some(x=>typeof x!=='boolean'))))return false;
- return p.ch.every((d,c)=>{
+ if(!p||!Array.isArray(p.ch)||p.ch.length!==4||(p.compLink!==undefined&&(!Array.isArray(p.compLink)||p.compLink.length!==2||Array.from(p.compLink).some(x=>typeof x!=='boolean'))))return false;
+ return Array.from(p.ch).every((d,c)=>{
   if(!d||!Number.isInteger(d.src)||d.src<0||d.src>2||!Number.isFinite(d.dly)||d.dly<0||d.dly>fs*(c<2?.15:.05)+1e-8||
    !Number.isFinite(d.gain)||Math.abs(d.gain)>4||!Number.isFinite(d.thr)||d.thr<=0||!Number.isFinite(d.rel)||d.rel<0||d.rel>1||
-   (d.mix!==undefined&&(!Array.isArray(d.mix)||d.mix.length!==2||!d.mix.every(x=>Number.isFinite(x)&&x>=0&&x<=1)))||
+   (d.mix!==undefined&&(!Array.isArray(d.mix)||d.mix.length!==2||!Array.from(d.mix).every(x=>Number.isFinite(x)&&x>=0&&x<=1)))||
    (d.dyn!==undefined&&!validDynamics(d.dyn))||(d.advanced!==undefined&&!validAdvanced(d.advanced))||!validFir(d.fir)||!Array.isArray(d.f)||d.f.length>MAX_BIQUADS)return false;
   const seen=new Set();
   for(const r of d.f){if(!Array.isArray(r)||r.length!==2)return false;const [slot,q]=r;
-   if(!Number.isInteger(slot)||slot<0||slot>=MAX_BIQUADS||seen.has(slot)||!Array.isArray(q)||q.length!==5||!q.every(Number.isFinite)||
+   if(!Number.isInteger(slot)||slot<0||slot>=MAX_BIQUADS||seen.has(slot)||!Array.isArray(q)||q.length!==5||!Array.from(q).every(Number.isFinite)||
     !(Math.abs(q[4])<1&&1+q[3]+q[4]>0&&1-q[3]+q[4]>0))return false;
    seen.add(slot);
   }
@@ -1570,7 +1575,7 @@ const EXTRA_KEYS=['deqOn','deqHz','deqQ','deqThreshold','deqRange','deqAttack','
 const defaultExtra=(i=0)=>Object.fromEntries(EXTRA_KEYS.map(k=>[k,k==='deqHz'?[250,5000][i]:ADV_DEFAULT[k]]));
 const defaultAdvanced=()=>({...ADV_DEFAULT,extra:[defaultExtra(0),defaultExtra(1)]});
 const validExtra=v=>!!v&&typeof v.deqOn==='boolean'&&EXTRA_KEYS.slice(1).every(k=>Number.isFinite(v[k])&&v[k]>=ADV_LIMIT[k][0]&&v[k]<=ADV_LIMIT[k][1]);
-function validAdvanced(v){return !!v&&typeof v.gateOn==='boolean'&&typeof v.deqOn==='boolean'&&Object.entries(ADV_LIMIT).every(([k,[lo,hi]])=>Number.isFinite(v[k])&&v[k]>=lo&&v[k]<=hi)&&(v.extra===undefined||Array.isArray(v.extra)&&v.extra.length===2&&v.extra.every(validExtra));}
+function validAdvanced(v){return !!v&&typeof v.gateOn==='boolean'&&typeof v.deqOn==='boolean'&&Object.entries(ADV_LIMIT).every(([k,[lo,hi]])=>Number.isFinite(v[k])&&v[k]>=lo&&v[k]<=hi)&&(v.extra===undefined||Array.isArray(v.extra)&&v.extra.length===2&&Array.from(v.extra).every(validExtra));}
 const canonicalAdvanced=v=>({...Object.fromEntries(Object.keys(ADV_DEFAULT).map(k=>[k,v[k]])),extra:(v.extra??[defaultExtra(0),defaultExtra(1)]).map(b=>Object.fromEntries(EXTRA_KEYS.map(k=>[k,b[k]])))});
 const advEnabled=v=>!!(v?.gateOn||v?.deqOn||v?.extra?.some(b=>b.deqOn));
 class AdvancedStage{
@@ -1866,10 +1871,10 @@ const fix=(p,v)=>{const d=PD[p];if(!Number.isFinite(v))v=d.def;v=clamp(v,d.mn,d.
 // Analog prototype SOS: Butterworth, Linkwitz-Riley (two matched Butterworth),
  // Bessel magnitude normalized (-3 dB). Bilinear mapping in the warped domain.
 const XO=[[[[0.7071067811865475,1.0]],[[0.541196100146197,1.0],[1.3065629648763764,1.0]],[[0.5097955791041592,1.0],[0.6013448869350453,1.0],[0.8999762231364156,1.0],[2.5629154477415055,1.0]]],[[[0.5,1]],[[0.7071067811865475,1.0],[0.7071067811865475,1.0]],[[0.541196100146197,1.0],[1.3065629648763764,1.0],[0.541196100146197,1.0],[1.3065629648763764,1.0]]],[[[0.5773502691896257,1.2720196495140679]],[[0.5219345816689802,1.4301715599939884],[0.8055382818416656,1.6033575162169704]],[[0.50599106939747,1.778465911774659],[0.559609164795791,1.832092601198593],[0.7108520744416981,1.9531957590220754],[1.2256694254081704,2.1887262305274513]]]];
-const effectiveFreq=f=>clamp(f,1,.49*FS);
-function sectionFreq(f,m,hp){
- const warped=Math.tan(Math.PI*effectiveFreq(f)/FS)*(hp?1/m:m);
- return Math.atan(warped)*FS/Math.PI;
+const effectiveFreq=(f,sr=FS)=>clamp(f,1,.49*sr);
+function sectionFreq(f,m,hp,sr=FS){
+ const warped=Math.tan(Math.PI*effectiveFreq(f,sr)/sr)*(hp?1/m:m);
+ return Math.atan(warped)*sr/Math.PI;
 }
 function design(type,f,g,Q,sr=FS){
  const A=Math.pow(10,g/40),sA=Math.sqrt(A),w=2*Math.PI*clamp(f,1e-6,.499999*sr)/sr,c=Math.cos(w),al=Math.sin(w)/(2*Q);
@@ -1895,22 +1900,24 @@ function wsEditF(c,p,v,force=false){
 function toggleX(c,hp){const v=cfg[c],on=hp?HPF_ON:LPF_ON,f=hp?1:3;
  v[on]=v[on]?0:1;changed();render();}
 const lin=db=>Math.pow(10,db/20);
-function filters(v,c=cfg.indexOf(v)){
+function filtersAt(v,sr,mask,phase){
  const f=[];
- const xo=(freq,sl,tp,kind,base)=>XO[tp][sl].forEach(([q,m],i)=>f.push([base+i,design(kind,sectionFreq(freq,m,kind==='hp'),0,q)]));
+ const xo=(freq,sl,tp,kind,base)=>XO[tp][sl].forEach(([q,m],i)=>f.push([base+i,design(kind,sectionFreq(freq,m,kind==='hp',sr),0,q,sr)]));
  if(hpAct(v))xo(v[1],v[2],v[70],'hp',0);
  if(lpAct(v))xo(v[3],v[4],v[71],'lp',4);
- for(let b=0;v[PEQ_ON]&&b<15;b++){const o=6+b*4;if(v960BandOn(c,b)&&Math.abs(v[o+2])>=.05)f.push([8+b,design(v[o],effectiveFreq(v[o+1]),v[o+2],v[o+3])]);}
- if(v[G_ON])GF.forEach((fq,i)=>{if(Math.abs(v[G0+i])>=.05)f.push([23+i,design(0,effectiveFreq(fq),v[G0+i],4.32)]);});
- if(c>=0&&phaseSettings[c].apOn)f.push([54,allpass(phaseSettings[c].apHz,phaseSettings[c].apQ,FS)]);
+ for(let b=0;v[PEQ_ON]&&b<15;b++){const o=6+b*4;if((!mask||mask[b])&&Math.abs(v[o+2])>=.05)f.push([8+b,design(v[o],effectiveFreq(v[o+1],sr),v[o+2],v[o+3],sr)]);}
+ if(v[G_ON])GF.forEach((fq,i)=>{if(Math.abs(v[G0+i])>=.05)f.push([23+i,design(0,effectiveFreq(fq,sr),v[G0+i],4.32,sr)]);});
+ if(phase?.apOn)f.push([54,allpass(phase.apHz,phase.apQ,sr)]);
  return f;
 }
-function params(){
- return {compLink:compLink.slice(),ch:cfg.map((v,c)=>{
+function filters(v,c=cfg.indexOf(v)){return filtersAt(v,FS,c>=0?peqBands[c]:null,c>=0?phaseSettings[c]:null);}
+function buildDspPacket(rows,route,dyn,phase,advanced,links,masks,rate,fir){
+ return {compLink:links.slice(),ch:rows.map((v,c)=>{
   let g=v[67]<=-60?0:lin(v[67]);if(!v[73])g=1;if(v[MUTE])g=0;
-  return {advanced:canonicalAdvanced(advancedSettings[c]),fir:cachedFir(c),dyn:{...dynamics[c],rmsLin:lin(dynamics[c].rms)},src:v[0],...(c<2?{mix:routing[c].map(x=>x.on?lin(x.db):0)}:{}),f:filters(v),dly:v[72]?clamp(v[66]*FS/1000,0,(c<2?150:50)*FS/1000):0,
-   gain:v[5]?-g:g,comp:v[C_ON]?{t:v[C_ON+1]-12,slope:1/v[C_ON+2]-1,k:v[C_ON+5],att:Math.exp(-1/(FS*v[C_ON+3]/1000)),rel:Math.exp(-1/(FS*v[C_ON+4]/1000)),mk:v[C_ON+6]}:null,thr:v[74]?lin(v[68]-12):1e9,rel:Math.exp(-1/(FS*v[69]/1000))};})};
+  return {advanced:canonicalAdvanced(advanced[c]),fir:fir(c),dyn:{...dyn[c],rmsLin:lin(dyn[c].rms)},src:v[0],...(c<2?{mix:route[c].map(x=>x.on?lin(x.db):0)}:{}),f:filtersAt(v,rate,masks[c],phase[c]),dly:v[72]?clamp(v[66]*rate/1000,0,(c<2?150:50)*rate/1000):0,
+   gain:v[5]?-g:g,comp:v[C_ON]?{t:v[C_ON+1]-12,slope:1/v[C_ON+2]-1,k:v[C_ON+5],att:Math.exp(-1/(rate*v[C_ON+3]/1000)),rel:Math.exp(-1/(rate*v[C_ON+4]/1000)),mk:v[C_ON+6]}:null,thr:v[74]?lin(v[68]-12):1e9,rel:Math.exp(-1/(rate*v[69]/1000))};})};
 }
+function params(){return buildDspPacket(cfg,routing,dynamics,phaseSettings,advancedSettings,compLink,peqBands,FS,cachedFir);}
 
 /* ---------- digital phase model (linear steady-state; dynamics amplitude excluded) ---------- */
 const mulC=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
@@ -2614,7 +2621,7 @@ function failEngine(reason){
  v434CancelStart();healthEvent('ENGINE_STOP',reason);recoveryReason=reason;running=false;setOutputGate(true);mCancel('Engine fault: '+reason);stopFile();stopTab();v669StopLine();clearMeters();flushSend();
  v434QueueSuspend();notice('Engine dihentikan: '+reason+'. RESET ENGINE lalu mulai manual.','warn');
 }
-// V9.7.2: the one digital sample-level display reference. This is NOT FFT,
+// V9.8.0: the one digital sample-level display reference. This is NOT FFT,
 // dBTP, gain, gain reduction, calibrated SPL or an analog clipping detector.
 function v972Db(amplitude){
  if(typeof amplitude!=='number'||!Number.isFinite(amplitude)||amplitude<0)return null;
@@ -3207,7 +3214,7 @@ window.addEventListener('pagehide',()=>{v434CancelStart();mCancel('Halaman ditut
 function dspDiagnostics(){
  pUpdateTelemetry();
  const issues=[],notes=[];
- if(FS!==48000)notes.push('Sample rate simulator '+FS+' Hz; firmware berjalan pada 48000 Hz. Respons filter/delay tidak identik.');
+ if(FS!==48000)notes.push('Sample rate simulator '+FS+' Hz; target port ESP32 48000 Hz. Audit target menghitung koefisien ulang.');
  let total=0,maxPole=0;
  for(let c=0;c<4;c++){
   const v=cfg[c],f=filters(v);total=Math.max(total,f.length);
@@ -3230,7 +3237,7 @@ function dspDiagnostics(){
  if(recoveryReason)issues.push('Engine recovery: '+recoveryReason+'. Reset manual diperlukan.');
  if(stats.rejected)issues.push('DSP menolak '+stats.rejected+' paket parameter tidak valid.');
  if(!validDspPacket(params(),FS))issues.push('Paket parameter DSP tidak valid.');
- notes.push('Kontrak DSP browser: '+NP+' parameter dasar + matrix 2×2. Firmware V3.0 (legacy, tidak dikembangkan): 136 parameter; 48000 Hz.');
+ notes.push('Kontrak DSP browser: '+NP+' parameter dasar + matrix 2×2. Firmware V3.0 arsip: 136 parameter. Kontrak V9.8 port-only; firmware V10 belum dibuat.');
  notes.push('Output hard clip: '+stats.clips+' sampel (OUT 1: '+(stats.clipChannels?.[0]??0)+', OUT 2: '+(stats.clipChannels?.[1]??0)+'). Blok DSP '+(stats.block||'n/a')+' sampel; FFT '+fftFrames+'.');
  if(advancedSettings.some(advEnabled))notes.push('Gate/Dynamic EQ aktif; respons kurva linear tidak mencakup efek tergantung level. Virtual/PWA only.');
  notes.push('DSP guard: 256 frame fault berturut-turut memicu mute digital; bukan batas daya/SPL. Generator maksimum 120 detik frame aktif.');
@@ -3310,7 +3317,7 @@ const strips=['IN 1','IN 2','OUT 1','OUT 2'].map((name,i)=>{
  title.onchange=()=>setName(c,title.value);title.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')title.blur();};
  return {title,selectCh,inv,txt:0,cmp,cr:0,lim,mark,i,c,isIn,get,root,knob,fader,leds,num,lv,rmsRead,holdRead,headRead,gr,clip,mute,shown:-Infinity,hold:0,grv:0,grHold:0,clipUntil:0,holdPeak:0,rmsShown:0,preShown:0,v971Peak:-Infinity,v971PeakUntil:0};
 });
-// V9.7.2: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
+// V9.8.0: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
 
 const v668Surfaces=new Map(),v668Visibility=new WeakMap();
 let v668Observer=null;
@@ -4589,7 +4596,7 @@ function v8ProjectParse(o){
  if(!o||o.schema!==V8_PROJECT||!o.dsp||!Array.isArray(o.names)||o.names.length!==4||o.names.some(x=>typeof x!=='string'||!x.trim()||x.length>12)||!Array.isArray(o.traces)||o.traces.length>24)throw Error('Format project V8 tidak valid.');
  return {dsp:validatedPreset(o.dsp),names:o.names.map(x=>x.trim()),traces:v75ReadTraces({schema:'zura-dlms-traces-v2',traces:o.traces}),title:typeof o.title==='string'?o.title.slice(0,64):'Project'};
 }
-function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.7.2',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
+function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.8.0',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
 let v8ProjectTitle='';
 function v8ProjectSet(s){v8ProjectMessage=s;v8Text('v8ProjectStatus',s);}
 function v8ProjectExport(){try{pDownload('ZURA-DLMS-Project-V8.json',v8ProjectSnapshot());v8ProjectSet('Project JSON dikirim ke pengelola unduhan.');}catch(e){v8ProjectSet('Export gagal: '+e.message);}}
@@ -5989,7 +5996,7 @@ function v41Init(){
  }
 }
 
-// V9.7.2 — unified non-DSP settings, versioned and independently portable.
+// V9.8.0 — unified non-DSP settings, versioned and independently portable.
 // Never mix with snap(), cfg, presets, source permissions, or project imports.
 const V970_SYS_KEY='dlms.ui.systemSettingsV1',V970_VIS_KEY='dlms.ui.visualSettingsV1';
 const V970_SYS_SCHEMA='zura-dlms-system-settings-v1',V970_VIS_SCHEMA='zura-dlms-visual-settings-v1';
@@ -6072,4 +6079,77 @@ function v970Init(){
 $('pUiMode').value=v4Mode=pUiMode='full60';
 v970Init();v75Restore();start();wsInit();wsLatencyRefresh();updatePlaylistUI(true);v4Health();v41Init();v8Init();
 if(location.protocol!=='file:'&&'serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PWA SW:',e.message));
+
+// V9.8.0: offline engineering handoff. No hardware connection, no preset mutation.
+const V980_TARGET_RATE=48000,V980_SCHEMA='zura-dlms-esp32-port-contract-v1';
+const v980Names=['OUT 1','OUT 2','IN 1','IN 2'];
+function v980Compile(s=snap()){
+ const state=validatedPreset(s);
+ const p=buildDspPacket(state.cfg,state.routing,state.dynamics,state.phase,state.advanced,state.compLink,state.peqBands,V980_TARGET_RATE,c=>buildFir(state.phase[c],V980_TARGET_RATE));
+ if(!validDspPacket(p,V980_TARGET_RATE))throw Error('Paket DSP target 48 kHz tidak valid.');
+ return {state,packet:p};
+}
+function v980Preflight(s=snap(),sourceRate=FS){
+ const {state,packet}=v980Compile(s),notes=[],issues=[];
+ const channels=packet.ch.map((d,c)=>{
+  const phase=state.phase[c],adv=state.advanced[c],dynamic=state.dynamics[c],v=state.cfg[c],f32Risk=[];
+  let worst=0,poleMax=0;
+  for(const [slot,q] of d.f){
+   const a=q.map(Math.fround),disc=a[3]*a[3]-4*a[4];
+   const pole=disc<0?Math.sqrt(a[4]):(Math.abs(a[3])+Math.sqrt(disc))/2;
+   poleMax=Math.max(poleMax,pole);
+   if(!(Math.abs(a[4])<1&&1+a[3]+a[4]>0&&1-a[3]+a[4]>0)){f32Risk.push(slot);continue;}
+   // Log-spaced numerical response error for each section, excluding deep nulls.
+   for(let i=0;i<=120;i++){
+    const hz=20*Math.pow(1000,i/120),t=sosTerms(2*Math.PI*hz/V980_TARGET_RATE),x=sosMagnitude(q,t),y=sosMagnitude(a,t);
+    if(x>=.001&&y>0)worst=Math.max(worst,Math.abs(20*Math.log10(y/x)));
+    else if(x>=.001)worst=Infinity;
+   }
+  }
+  if(f32Risk.length)issues.push(v980Names[c]+': pole float32 tidak stabil pada slot '+f32Risk.join(', '));
+  if(worst>.25)notes.push(v980Names[c]+': deviasi kuantisasi per SOS > 0.25 dB pada grid uji; perlu desain numerik firmware.');
+  if(advEnabled(adv))notes.push(v980Names[c]+': gate / Dynamic EQ aktif; perlu port dan profil biaya DSP.');
+  if(phase.on&&phase.taps>257)notes.push(v980Names[c]+': FIR '+phase.taps+' tap melebihi batas legacy 257; perlu evaluasi atau reduksi manual.');
+  if(dynMode(d)!==0)notes.push(v980Names[c]+': limiter mode '+dynamic.mode+' membutuhkan uji buffer dan CPU.');
+  if(v[C_ON]&&dynamic.detector===1)notes.push(v980Names[c]+': compressor RMS detector perlu tes firmware.');
+  const firRadius=firEffectiveRadius(d.fir);
+  return {id:v980Names[c],biquads:d.f.length,firTaps:d.fir.length*2-1,firActiveRadius:firRadius,delaySamples:d.dly,delayMs:d.dly*1000/V980_TARGET_RATE,gate:adv.gateOn,dynamicEqBands:[adv,...adv.extra].filter(b=>b.deqOn).length,compressor:!!d.comp,limiterMode:dynMode(d),limiterEnabled:!!v[74],peqEnabledBands:state.peqBands[c].filter(Boolean).length,float32PoleMax:poleMax,float32UnstableSlots:f32Risk,sectionErrorDb:Number.isFinite(worst)?worst:null};
+ });
+ if(sourceRate!==V980_TARGET_RATE)notes.push('Browser '+sourceRate+' Hz; kontrak dihitung ulang secara offline untuk 48000 Hz. Tidak mengubah sample rate browser.');
+ if(state.compLink.some(Boolean))notes.push('Stereo compressor link aktif; perlu port eksplisit.');
+ if(state.peqBands.some(row=>row.some(x=>!x)))notes.push('PEQ band OFF disimpan sebagai mask; tidak diubah menjadi gain 0.');
+ for(let c=0;c<2;c++){
+  const mix=packet.ch[c].mix;
+  if(mix[0]+mix[1]>1+1e-8)notes.push(v980Names[c]+': jumlah gain routing > 1 (potensi overrange); tidak dinormalisasi otomatis.');
+  if(!state.cfg[c][74])notes.push(v980Names[c]+': limiter OFF. Verifikasi proteksi sebelum menyalakan amplifier.');
+ }
+ const total=channels.reduce((n,d)=>n+d.biquads,0);
+ const firProducts=channels.reduce((n,d)=>n+1+d.firActiveRadius,0);
+ const firDelay=firPairDelays(packet),dynDelay=pairDelays(packet,V980_TARGET_RATE);
+ return {schema:V980_SCHEMA,sourceVersion:'9.8.0',profile:'ESP32-classic-2x2-prototype',target:{controller:'ESP32 DevKit V1',adc:'PCM1808',dac:'PCM5102 or PCM5102A (confirm module)',sampleRate:V980_TARGET_RATE,channels:2,channelOrder:v980Names.slice()},portOnly:true,flashable:false,hardwareValidated:false,
+  startupRequirement:{outputsMutedUntilExplicitArm:true,acceptOnlyValidatedConfig:true,lossOfLinkDoesNotChangeAudio:true},configuration:state,packet,analysis:{status:issues.length?'COEFFICIENT_REVIEW':'DIGITAL_CHECK_ONLY',issues,notes,channels,totalBiquads:total,biquadUpdatesPerSecond:total*V980_TARGET_RATE,firProductsPerSecond:firProducts*V980_TARGET_RATE,manualDelayBufferBytesFloat32:4*(2*(7200+4)+2*(2400+4)),pairFirDelayFrames:firDelay,pairDynamicsDelayFrames:dynDelay,disclaimer:'Static estimates, not CPU/heap benchmark, not firmware ready. No digital clipping or analog safety guarantee.'}};
+}
+function v980FormatReport(h){
+ const a=h.analysis;
+ return ['TARGET 48000 Hz · PORT ONLY / NOT FLASHABLE',
+  ...a.channels.map(c=>c.id+' · SOS '+c.biquads+' / 55 · FIR '+c.firTaps+' tap · delay '+c.delayMs.toFixed(2)+' ms · float32 '+(c.float32UnstableSlots.length?'REVIEW':'pole OK')),
+  'Total '+a.totalBiquads+' SOS · '+a.biquadUpdatesPerSecond.toLocaleString('en-US')+' SOS/s · '+a.firProductsPerSecond.toLocaleString('en-US')+' FIR products/s',
+  'Buffer delay manual minimum model: '+(a.manualDelayBufferBytesFloat32/1024).toFixed(1)+' KiB (float32; belum termasuk I2S/FIR/dynamics/Wi-Fi).',
+  ...(a.issues.length?['PERLU REVIEW:',...a.issues]:['Koefisien target lolos pemeriksaan pole float32.']),
+  ...a.notes,
+  'Lulus digital ≠ cukup CPU/memori ESP32. Belum ada koneksi, flash, atau uji hardware.'].join('\n');
+}
+function v980RunCheck(doExport=false){
+ const show=$('v980Report'),status=$('v980Status');
+ try{
+  const h=v980Preflight();show.hidden=false;show.textContent=v980FormatReport(h);
+  status.textContent=h.analysis.issues.length?'REVIEW KOEFISIEN':'AUDIT DIGITAL · hardware belum diuji';
+  status.style.color=h.analysis.issues.length?'#f59e0b':'#76cde0';
+  if(doExport){pDownload('ZURA-DLMS-ESP32-PORT-CONTRACT-V9.8.0.json',h);status.textContent='Ekspor kontrak diminta · bukan firmware';}
+  return h;
+ }catch(e){show.hidden=false;show.textContent='Audit gagal: '+e.message;status.textContent='GAGAL';status.style.color='#f59e0b';return null;}
+}
+$('v980Check').onclick=()=>v980RunCheck(false);
+$('v980Export').onclick=()=>v980RunCheck(true);
+
 </script></body></html>
