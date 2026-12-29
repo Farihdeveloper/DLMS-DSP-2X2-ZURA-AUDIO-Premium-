@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><link rel="manifest" href="./manifest.webmanifest"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.6.4 • RTA Color Threshold</title>
+<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.7.0 • Unified Settings Management</title>
 <meta name="theme-color" content="#101216">
 <meta name="claude:search" content="Simulator DLMS 2x2 di browser. Fader gain dan LED meter dBFS input serta output, PEQ 15 band yang bisa digeser di spektrum, EQ 31 band, compressor, routing input, crossover, delay, limiter, FIR EQ, phase analyzer, measurement, Auto EQ, dan preset.">
 <style>
@@ -187,6 +187,17 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 @media(min-width:960px){#sourceWorkspace[data-preview="on"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:759px){#v4Panic{display:none}#sourceWorkspace{gap:7px}#vcard video{max-height:unset}}
 @media(max-width:520px){#sourceControls{gap:7px}#sourceControls .engine-panel{gap:7px}}
+</style><style id="v970-settings-style">
+#systemPanel .v970-settings{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));margin:8px 0}
+#systemPanel .v970-group{min-width:0;border:1px solid #426173;border-radius:6px;padding:8px;background:rgba(8,20,30,.35)}
+#systemPanel .v970-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:4px;color:#9ed2e7}
+#systemPanel .v970-group .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:0!important}
+#systemPanel .v970-group label{min-width:0;max-width:100%}
+#systemPanel .v970-group select{max-width:100%}
+#systemPanel .v970-group button{white-space:normal}
+#systemPanel .v970-status[data-tone="warn"]{color:#f7c56f}
+#systemPanel .v970-status[data-tone="ok"]{color:#7bd6ab}
+@media(max-width:1099px){#systemPanel .v970-settings{grid-template-columns:minmax(0,1fr)}}
 </style><style id="v668-smooth">
 /* Keep native momentum and allow scroll handoff at the end of nested panels. */
 #ed,.v3-rta{overscroll-behavior-y:auto;scrollbar-gutter:stable}
@@ -228,7 +239,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 <div id="presetToast" class="preset-toast" hidden><div><strong id="presetToastTitle"></strong><div id="presetToastText" role="status" aria-live="polite" aria-atomic="true"></div></div><button id="presetToastClose" aria-label="Tutup notifikasi preset">×</button></div>
 <div class="wrap">
 <header class="row">
- <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.6.4</small></div>
+ <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.7.0</small></div>
  <div class="row" id="pre"></div>
  <div class="v3-toolbar"><label>Workspace <select id="v3Mode" aria-label="Mode workspace"><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label><button id="tuneLock" aria-pressed="false" title="Kunci kontrol tuning; transport tetap tersedia">LOCK TUNING</button></div>
  <span id="presetState" class="preset-state" role="status">FLAT / DEFAULT</span>
@@ -292,13 +303,26 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
   <span id="health">Frames 0 • Fault 0 • Reject 0</span>
   <button id="diag">DIAGNOSTIK DSP</button><button id="restart">RESET ENGINE</button>
  </div>
+ <div class="v970-settings">
+  <section class="v970-group" aria-label="System Settings">
+   <div class="v970-heading"><strong>SYSTEM SETTINGS</strong><span id="v970SystemStatus" class="mut v970-status" role="status">Otomatis · browser ini</span></div>
  <div class="row" style="margin-top:8px">
   <label>Sample rate <select id="rateRequest" aria-label="Sample rate DSP"><option value="48000" selected>48 kHz (default)</option><option value="44100">44,1 kHz</option><option value="96000">96 kHz (eksperimental)</option><option value="192000">192 kHz (eksperimental)</option><option value="0">Default perangkat</option></select></label>
   <label>Audio engine <select id="v7Performance"><option value="balanced">Balanced</option><option value="low">Low latency</option><option value="stable">High stability</option><option value="custom">Custom fallback</option></select></label>
   <label>Fallback buffer <select id="fallbackSize" aria-label="Buffer fallback"><option value="2048" selected>2048 • balanced</option><option value="1024">1024 • low latency</option><option value="512">512 • eksperimen</option><option value="4096">4096 • safe</option></select></label>
+  <button id="v970SystemExport" type="button">EXPORT</button><button id="v970SystemImport" type="button">IMPORT</button><button id="v970SystemReset" type="button">RESET DEFAULT</button><input id="v970SystemFile" type="file" accept=".json,application/json" hidden>
+   </div>
+  </section>
+  <section class="v970-group" aria-label="Visual Settings">
+   <div class="v970-heading"><strong>VISUAL SETTINGS</strong><span id="v970VisualStatus" class="mut v970-status" role="status">Otomatis · browser ini</span></div>
+   <div class="row">
   <label>UI <select id="pUiMode" aria-label="Visual refresh"><option value="full60">Full refresh · target 60 FPS+</option></select></label>
   <label>FFT <select id="fftSize" aria-label="Resolusi FFT"><option value="4096">4096 • ringan</option><option value="8192" selected>8192</option><option value="16384">16384</option><option value="32768">32768</option></select></label>
+  <button id="v970VisualExport" type="button">EXPORT</button><button id="v970VisualImport" type="button">IMPORT</button><button id="v970VisualReset" type="button">RESET DEFAULT</button><input id="v970VisualFile" type="file" accept=".json,application/json" hidden>
+   </div>
+  </section>
  </div>
+ <div class="mut">Otomatis tersimpan di browser ini, terpisah dari preset DSP. Export/Import JSON untuk pindah perangkat. Reset hanya kategori yang dipilih.</div>
  <div class="mut">Sample rate/buffer diterapkan setelah RESET ENGINE. FFT hanya memengaruhi analisis, bukan suara. Fallback 512 eksperimental; pakai AudioWorklet atau 2048 jika tersendat. 96/192 kHz eksperimental, tergantung browser/perangkat dan beban. Measurement tetap 32–96 kHz.</div>
  <div id="v7PerfInfo" class="mut">Profil Balanced • AudioWorklet prioritas</div>
  <div class="row"><button id="v7SelfTest">SELF-TEST DIGITAL (STOP)</button><span id="v7TestResult" class="mut">Belum dijalankan</span></div>
@@ -2583,6 +2607,7 @@ function pUpdateTelemetry(){
   $('proBudget').style.color=warning?'#fbbf24':'';}
 }
 function updateAudioInfo(){
+ if(typeof v970StatusReady!=='undefined'&&v970StatusReady)v970PaintSystem();
  const st=ctx?.state||'off',lag=ctx?.baseLatency,outLag=ctx?.outputLatency;
  const sessionText=ctx?'Frame DSP diproses: '+(stats.frames/FS/60).toFixed(2)+' menit • '+(running?'aktif':'STOP')+' • waktu frame, bukan jam dinding.':'Sesi DSP: belum aktif';
  if($('v6SessionDetail').textContent!==sessionText)$('v6SessionDetail').textContent=sessionText;
@@ -2643,7 +2668,7 @@ async function init(){
   const profile=v7Profiles[v7Profile],opts={...(requestedRate?{sampleRate:requestedRate}:{}),latencyHint:profile.hint};
   let fallbackOptions=false;
   try{ctx=new C(opts);}catch(e){ctx=new C({latencyHint:profile.hint});fallbackOptions=true;}
-  v7ActiveProfile={profile:v7Profile,hint:profile.hint,buffer:fallbackFrames,fallbackOptions};
+  v7ActiveProfile={profile:v7Profile,hint:profile.hint,buffer:fallbackFrames,rate:requestedRate,fallbackOptions};
   own=ctx;v6ContextToken++;FS=own.sampleRate;curveCache.clear();if(requestedRate&&requestedRate!==FS)notice('Sample rate yang diminta tidak tersedia; memakai '+FS+' Hz.','warn');
   // Resume while activation is still available, and keep the output gate closed until the engine starts.
   await v434Operation(own.resume(),'AudioContext resume');check();
@@ -3086,17 +3111,17 @@ async function v850DeviceChange(){
  }catch(e){if(valid())notice('Periksa perangkat audio: '+e.message,'warn');}
 }
 if(navigator.mediaDevices?.addEventListener)navigator.mediaDevices.addEventListener('devicechange',v850DeviceChange);
-$('rateRequest').onchange=()=>{const v=+$('rateRequest').value;if([0,44100,48000,96000,192000].includes(v))requestedRate=v;notice(ctx?'Sample rate diterapkan setelah RESET ENGINE.':'Sample rate diterapkan saat MULAI SUARA.');};
-$('fallbackSize').onchange=()=>{const v=+$('fallbackSize').value;if([512,1024,2048,4096].includes(v)){fallbackFrames=v;v7Profile='custom';if($('v7Performance'))$('v7Performance').value=v7Profile;}notice(ctx?'Buffer fallback diterapkan setelah RESET ENGINE.':'Buffer fallback telah dipilih.');};
+$('rateRequest').onchange=()=>{const v=+$('rateRequest').value;if([0,44100,48000,96000,192000].includes(v)){requestedRate=v;v970SaveSystem();}notice(ctx?'Sample rate diterapkan setelah RESET ENGINE.':'Sample rate diterapkan saat MULAI SUARA.');};
+$('fallbackSize').onchange=()=>{const v=+$('fallbackSize').value;if([512,1024,2048,4096].includes(v)){fallbackFrames=v;v7Profile='custom';if($('v7Performance'))$('v7Performance').value=v7Profile;v970SaveSystem();}notice(ctx?'Buffer fallback diterapkan setelah RESET ENGINE.':'Buffer fallback telah dipilih.');};
 if($('v7Performance'))$('v7Performance').onchange=()=>{
  const k=$('v7Performance').value;v7Profile=Object.hasOwn(v7Profiles,k)?k:'balanced';
- const b=v7Profiles[v7Profile].buffer;if(b){fallbackFrames=b;$('fallbackSize').value=b;}
+ const b=v7Profiles[v7Profile].buffer;if(b){fallbackFrames=b;$('fallbackSize').value=b;}v970SaveSystem();
  notice(ctx?'Profil Audio Engine diterapkan setelah RESET ENGINE.':'Profil Audio Engine siap. Latency aktual tergantung browser/driver.');
  updateAudioInfo();
 };
-$('fftSize').onchange=()=>{const v=+$('fftSize').value;if([4096,8192,16384,32768].includes(v)){fftFrames=v;resizeAnalysis();updateAudioInfo();}};
+$('fftSize').onchange=()=>{const v=+$('fftSize').value;if([4096,8192,16384,32768].includes(v)){fftFrames=v;resizeAnalysis();v970SaveVisual();updateAudioInfo();}};
 // Full refresh policy: legacy preferences and DSP load never reduce visual cadence.
-$('pUiMode').onchange=()=>{v4Mode=pUiMode='full60';$('pUiMode').value='full60';sset('v4UiMode','full60');v4Health();};
+$('pUiMode').onchange=()=>{v4Mode=pUiMode='full60';$('pUiMode').value='full60';v970SaveVisual();v4Health();};
 function v4Adaptive(t){/* budget remains diagnostic; never throttle visuals */}
 function v4Health(){
  v5Text($('v4Source'),v4Source);
@@ -3180,7 +3205,7 @@ if($('v7SelfTest'))$('v7SelfTest').onclick=()=>{try{const r=v7DigitalSelfTest();
 /* ---------- strip input/output ---------- */
 const pos=db=>clamp((db+60)/72,0,1)*100;
 $('resetPeak').onclick=()=>{lvl.out=zz(0);for(const s of strips){s.holdPeak=0;s.clipUntil=0;}};
-$('expandGraph').onclick=()=>{const e=$('eqCard'),b=$('expandGraph'),on=b.textContent!=='NORMAL';e.classList.toggle('expanded',on);b.textContent=on?'NORMAL':'PERBESAR';b.setAttribute('aria-pressed',String(on));};
+$('expandGraph').onclick=()=>{const e=$('eqCard'),b=$('expandGraph'),on=b.textContent!=='NORMAL';e.classList.toggle('expanded',on);b.textContent=on?'NORMAL':'PERBESAR';b.setAttribute('aria-pressed',String(on));v970Expanded=on;v970SaveVisual();};
 const strips=['IN 1','IN 2','OUT 1','OUT 2'].map((name,i)=>{
  const title=el('input',{className:'nm',value:name,maxLength:12,title:'Klik untuk mengubah nama',ariaLabel:'Nama '+name});
  const c=ORD[i],isIn=i<2;
@@ -3218,7 +3243,7 @@ const strips=['IN 1','IN 2','OUT 1','OUT 2'].map((name,i)=>{
  title.onchange=()=>setName(c,title.value);title.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')title.blur();};
  return {title,selectCh,inv,txt:0,cmp,cr:0,lim,mark,i,c,isIn,get,root,knob,fader,leds,num,lv,rmsRead,holdRead,headRead,peakdot,gr,clip,mute,shown:-100,hold:0,grv:0,grHold:0,clipUntil:0,holdPeak:0,rmsShown:0,preShown:0};
 });
-// V9.6.4: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
+// V9.7.0: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
 
 const v668Surfaces=new Map(),v668Visibility=new WeakMap();
 let v668Observer=null;
@@ -3511,8 +3536,8 @@ function v963SetConfig(candidate,reset=false){
  const valid=v963Validate(candidate);
  if(!valid){v963Status('Batas harus urut −14…+14 (jarak ≥ 1), toleransi 0…1; gunakan langkah 0,1.','warn');return false;}
  v963ColorConfig=valid;v963ColorReset();v5VisualRevision++;v963SyncFields();v963SyncLegend();
- try{localStorage.setItem(V963_RTA_KEY,JSON.stringify(valid));v963Status(reset?'Default diterapkan.':'Diterapkan dan disimpan.');}
- catch(_){v963Status('Diterapkan untuk sesi ini; penyimpanan browser tidak tersedia.','warn');}
+ if(v970SaveVisual())v963Status(reset?'Default diterapkan.':'Diterapkan dan disimpan.');
+ else v963Status('Diterapkan untuk sesi ini; penyimpanan browser tidak tersedia.','warn');
  return true;
 }
 $('v963ColorToggle').onclick=()=>v963Panel($('v963ColorPanel').hidden);
@@ -3524,7 +3549,7 @@ $('v963ColorApply').onclick=()=>{
  v963SetConfig({thresholds:raw.map(Number),hysteresis:Number(h)});
 };
 v963SyncLegend();
-$('v63RtaToggle').onclick=()=>{v666SetBandFocus(false);v63RtaEnabled=!v63RtaEnabled;v66PeakReset();v5VisualRevision++;v63SyncControls();};
+$('v63RtaToggle').onclick=()=>{v666SetBandFocus(false);v63RtaEnabled=!v63RtaEnabled;v66PeakReset();v5VisualRevision++;v63SyncControls();v970SaveVisual();};
 $('v960AllOn').onclick=()=>v960ChangeBands(ch,Array.from({length:15},(_,i)=>i),true);
 $('v960AllOff').onclick=()=>v960ChangeBands(ch,Array.from({length:15},(_,i)=>i),false);
 $('v63PeqToggle').onclick=()=>{v666SetBandFocus(false);if(v3Locked)return;wsEditF(ch,PEQ_ON,cfg[ch][PEQ_ON]?0:1);changed('peq-enable:'+ch);render();};
@@ -3679,7 +3704,7 @@ function graph(){
 }
 const dot=(b,p=v63PlotBox(W(),H()))=>[v63X(effectiveFreq(cfg[ch][7+b*4]),p),v63Y(cfg[ch][8+b*4],p)];
 let dragging=false,v63Gesture=null;
-$('v962Range').onclick=()=>{if(dragging||v962NeedsWide())return;v962Wide=!v962Wide;v5VisualRevision++;graph();};
+$('v962Range').onclick=()=>{if(dragging||v962NeedsWide())return;v962Wide=!v962Wide;v970EqWide=v962Wide;v970SaveVisual();v5VisualRevision++;graph();};
 const at=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
 function near(px,py){
  let best=-1,dist=18;const p=v63PlotBox(W(),H());
@@ -3729,7 +3754,7 @@ try{const v=localStorage.getItem(GEQ_RANGE_KEY);if(validGeqRange(v))geqRange=Num
 function setGeqRange(v){
  if(!validGeqRange(v))return false;
  geqRange=Number(v);
- try{localStorage.setItem(GEQ_RANGE_KEY,String(geqRange));}catch(e){}
+ v970SaveVisual();
  // Display preference only: do not call changed(), send(), or mutate cfg/presets.
  if(tab===3)render();
  return true;
@@ -4461,7 +4486,7 @@ function v8ProjectParse(o){
  if(!o||o.schema!==V8_PROJECT||!o.dsp||!Array.isArray(o.names)||o.names.length!==4||o.names.some(x=>typeof x!=='string'||!x.trim()||x.length>12)||!Array.isArray(o.traces)||o.traces.length>24)throw Error('Format project V8 tidak valid.');
  return {dsp:validatedPreset(o.dsp),names:o.names.map(x=>x.trim()),traces:v75ReadTraces({schema:'zura-dlms-traces-v2',traces:o.traces}),title:typeof o.title==='string'?o.title.slice(0,64):'Project'};
 }
-function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.6.4',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
+function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.7.0',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
 let v8ProjectTitle='';
 function v8ProjectSet(s){v8ProjectMessage=s;v8Text('v8ProjectStatus',s);}
 function v8ProjectExport(){try{pDownload('ZURA-DLMS-Project-V8.json',v8ProjectSnapshot());v8ProjectSet('Project JSON dikirim ke pengelola unduhan.');}catch(e){v8ProjectSet('Export gagal: '+e.message);}}
@@ -4912,10 +4937,10 @@ function v3OctaveBands(db,fs,div,bass=false){
  }return rows;
 }
 function v3RtaView(){
- const sel=el('select',{id:'v3RtaDiv',ariaLabel:'RTA octave resolution'},el('option',{value:'3',textContent:'1/3 octave'}),el('option',{value:'6',textContent:'1/6 octave'}));sel.value=String(v3RtaDiv);sel.onchange=()=>{v3RtaDiv=+sel.value;v3RtaLast=0;v3UpdateRta(true);};
- const bass=v802BindState(el('button',{id:'v3Bass',type:'button',onclick:()=>{v3RtaBass=!v3RtaBass;render();v3UpdateRta(true);}}),()=>v3RtaBass,'BASS 30–150 Hz');
+ const sel=el('select',{id:'v3RtaDiv',ariaLabel:'RTA octave resolution'},el('option',{value:'3',textContent:'1/3 octave'}),el('option',{value:'6',textContent:'1/6 octave'}));sel.value=String(v3RtaDiv);sel.onchange=()=>{if([3,6].includes(+sel.value)){v3RtaDiv=+sel.value;v970SaveVisual();v3RtaLast=0;v3UpdateRta(true);}};
+ const bass=v802BindState(el('button',{id:'v3Bass',type:'button',onclick:()=>{v3RtaBass=!v3RtaBass;v970SaveVisual();render();v3UpdateRta(true);}}),()=>v3RtaBass,'BASS 30–150 Hz');
  v3RtaCache=null;return [chHead('RTA / Bass Analyzer'),el('div',{className:'row'},field('Resolusi',sel),bass,el('button',{id:'v3RtaExport',textContent:'EXPORT RTA JSON',onclick:()=>{v3UpdateRta(true);if(!v3RtaRows.length||!v3RtaMeta||v3RtaMeta.rev!==sourceRevision||v3RtaMeta.c!==ch||!running)return notice('Belum ada data RTA aktual.','warn');pDownload('ZURA-RTA.json',{schema:'zura-rta-v1',...v3RtaMeta,rows:v3RtaRows,note:'Browser analyser relative FFT band-power, not calibrated SPL'});}})),
- el('div',{className:'mut',textContent:'Integrasi power FFT per band octave, relatif terhadap FFT browser. Bukan nilai SPL/dBFS RMS terkalibrasi. Band sempit pada resolusi FFT rendah tidak independen.'}),el('div',{id:'v3RtaStatus',className:'mut'}), ...v41RtaControls(),el('div',{id:'v3RtaRows',className:'v3-rta',hidden:!v41RtaList}),el('section',{className:'pro-section'},el('h3',{textContent:'Spectrogram — FFT relatif'}),el('div',{className:'row'},el('button',{id:'v4SpecToggle',textContent:'SPECTROGRAM '+(v4SpecOn?'ON':'OFF'),onclick:()=>{v4SpecOn=!v4SpecOn;$('v4SpecToggle').textContent='SPECTROGRAM '+(v4SpecOn?'ON':'OFF');$('v4Spectro').hidden=!v4SpecOn;v4SpecKey='';}}),el('span',{className:'mut',textContent:'20 Hz–20 kHz log · terbaru di atas · warna gelap −100 dB, terang 0 dB'})),el('canvas',{id:'v4Spectro',width:96,height:90,hidden:!v4SpecOn}),el('div',{id:'v4SpecStatus',className:'mut'}))];
+ el('div',{className:'mut',textContent:'Integrasi power FFT per band octave, relatif terhadap FFT browser. Bukan nilai SPL/dBFS RMS terkalibrasi. Band sempit pada resolusi FFT rendah tidak independen.'}),el('div',{id:'v3RtaStatus',className:'mut'}), ...v41RtaControls(),el('div',{id:'v3RtaRows',className:'v3-rta',hidden:!v41RtaList}),el('section',{className:'pro-section'},el('h3',{textContent:'Spectrogram — FFT relatif'}),el('div',{className:'row'},el('button',{id:'v4SpecToggle',textContent:'SPECTROGRAM '+(v4SpecOn?'ON':'OFF'),onclick:()=>{v4SpecOn=!v4SpecOn;v970SaveVisual();$('v4SpecToggle').textContent='SPECTROGRAM '+(v4SpecOn?'ON':'OFF');$('v4Spectro').hidden=!v4SpecOn;v4SpecKey='';}}),el('span',{className:'mut',textContent:'20 Hz–20 kHz log · terbaru di atas · warna gelap −100 dB, terang 0 dB'})),el('canvas',{id:'v4Spectro',width:96,height:90,hidden:!v4SpecOn}),el('div',{id:'v4SpecStatus',className:'mut'}))];
 }
 let v4SpecOn=false,v4SpecKey='';
 function v4Spectrogram(db,fs,rev,c){
@@ -5810,9 +5835,9 @@ let v41RtaSpeed='fast',v41RtaHold=true,v41RtaList=false,v41RtaBuffer=null,v41Rta
 function v41RtaReset(){v41RtaKey='';v41RtaLevel=[];v41RtaPeak=[];v41RtaAge=[];v41RtaAt=0;}
 function v41RtaControls(){
  const sel=el('select',{id:'v41RtaSpeed',ariaLabel:'Kecepatan RTA'},... [['fast','Cepat'],['mid','Sedang'],['slow','Lambat']].map(([v,t])=>el('option',{value:v,textContent:t})));sel.value=v41RtaSpeed;
- sel.onchange=()=>{if(['fast','mid','slow'].includes(sel.value)){v41RtaSpeed=sel.value;sset('v41RtaSpeed',sel.value);}};
- const hold=v802BindState(el('button',{id:'v41RtaHold',type:'button',onclick:()=>{v41RtaHold=!v41RtaHold;v802State(hold,v41RtaHold,'PEAK HOLD');sset('v41RtaHold',v41RtaHold?'on':'off');}}),()=>v41RtaHold,'PEAK HOLD');
- const list=el('button',{id:'v41RtaList',textContent:v41RtaList?'SEMBUNYIKAN ANGKA':'TAMPILKAN ANGKA',onclick:()=>{v41RtaList=!v41RtaList;list.textContent=v41RtaList?'SEMBUNYIKAN ANGKA':'TAMPILKAN ANGKA';const e=$('v3RtaRows');e.hidden=!v41RtaList;if(!v41RtaList)e.replaceChildren();v3UpdateRta(true);}});
+ sel.onchange=()=>{if(['fast','mid','slow'].includes(sel.value)){v41RtaSpeed=sel.value;v970SaveVisual();}};
+ const hold=v802BindState(el('button',{id:'v41RtaHold',type:'button',onclick:()=>{v41RtaHold=!v41RtaHold;v802State(hold,v41RtaHold,'PEAK HOLD');v970SaveVisual();}}),()=>v41RtaHold,'PEAK HOLD');
+ const list=el('button',{id:'v41RtaList',textContent:v41RtaList?'SEMBUNYIKAN ANGKA':'TAMPILKAN ANGKA',onclick:()=>{v41RtaList=!v41RtaList;v970SaveVisual();list.textContent=v41RtaList?'SEMBUNYIKAN ANGKA':'TAMPILKAN ANGKA';const e=$('v3RtaRows');e.hidden=!v41RtaList;if(!v41RtaList)e.replaceChildren();v3UpdateRta(true);}});
  return [el('div',{className:'row v41-rta-controls'},field('Respons RTA',sel),hold,el('button',{id:'v41RtaReset',textContent:'RESET PEAK',onclick:()=>{v41RtaPeak=v41RtaLevel.slice();v41RtaAge=v41RtaLevel.map(()=>0);v3UpdateRta(true);}}),list),
   el('canvas',{id:'v41RtaCanvas',width:640,height:240,role:'img',ariaLabel:'Grafik batang RTA relatif dengan peak hold'}),el('div',{id:'v41RtaRead',className:'mut'})];
 }
@@ -5845,7 +5870,6 @@ function v41Tick(){v41WakeSync();v41DraftTick();v8Tick();}
 function v41Init(){
  v41DraftAuto=sget(V41_DRAFT_PREF)==='on';const stored=v43DraftStored();v41DraftObserved=stored.raw;v41DraftConflict=!stored.ok&&v41DraftAuto;v41DraftLast=presetKey(snap());
  v41WakeWant=sget('v41Wake')==='on';
- const speed=sget('v41RtaSpeed');if(['fast','mid','slow'].includes(speed))v41RtaSpeed=speed;v41RtaHold=sget('v41RtaHold')!=='off';
  for(const [p,id] of Object.entries(v41Pages))$(id).onclick=()=>v41Navigate(p);
  $('v41Play').onclick=()=>{if($('au').disabled)return;
   if(!running&&v41Mobile()&&!v434SourceReady())v41Navigate('source');
@@ -5862,7 +5886,87 @@ function v41Init(){
  }
 }
 
+// V9.7.0 — unified non-DSP settings, versioned and independently portable.
+// Never mix with snap(), cfg, presets, source permissions, or project imports.
+const V970_SYS_KEY='dlms.ui.systemSettingsV1',V970_VIS_KEY='dlms.ui.visualSettingsV1';
+const V970_SYS_SCHEMA='zura-dlms-system-settings-v1',V970_VIS_SCHEMA='zura-dlms-visual-settings-v1';
+let v970EqWide=false,v970Expanded=false,v970StatusReady=false,v970SystemMessage='Otomatis · browser ini',v970SystemTone='ok';
+function v970SystemDefault(){return {schema:V970_SYS_SCHEMA,sampleRate:48000,profile:'balanced',fallback:2048};}
+function v970VisualDefault(){return {schema:V970_VIS_SCHEMA,fft:8192,ui:'full60',eqWide:false,rtaEnabled:true,geqRange:12,expanded:false,rtaSpeed:'fast',rtaHold:true,rtaDiv:3,rtaBass:false,rtaList:false,spectrogram:false,rtaColor:v963Default()};}
+function v970SystemSnapshot(){return {schema:V970_SYS_SCHEMA,sampleRate:requestedRate,profile:v7Profile,fallback:fallbackFrames};}
+function v970VisualSnapshot(){return {schema:V970_VIS_SCHEMA,fft:fftFrames,ui:'full60',eqWide:v970EqWide,rtaEnabled:v63RtaEnabled,geqRange,expanded:v970Expanded,rtaSpeed:v41RtaSpeed,rtaHold:v41RtaHold,rtaDiv:v3RtaDiv,rtaBass:v3RtaBass,rtaList:v41RtaList,spectrogram:v4SpecOn,rtaColor:v963Validate(v963ColorConfig)};}
+function v970Exact(x,keys){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));}
+function v970ValidateSystem(x){
+ if(!v970Exact(x,Object.keys(v970SystemDefault()))||x.schema!==V970_SYS_SCHEMA||![0,44100,48000,96000,192000].includes(x.sampleRate)||!['balanced','low','stable','custom'].includes(x.profile)||![512,1024,2048,4096].includes(x.fallback)||(x.profile!=='custom'&&x.fallback!==v7Profiles[x.profile].buffer))return null;
+ return {schema:V970_SYS_SCHEMA,sampleRate:x.sampleRate,profile:x.profile,fallback:x.fallback};
+}
+function v970ValidateVisual(x){
+ if(!v970Exact(x,Object.keys(v970VisualDefault()))||x.schema!==V970_VIS_SCHEMA||![4096,8192,16384,32768].includes(x.fft)||x.ui!=='full60'||!Number.isInteger(x.geqRange)||x.geqRange<1||x.geqRange>24||!['fast','mid','slow'].includes(x.rtaSpeed)||![3,6].includes(x.rtaDiv)||['eqWide','rtaEnabled','expanded','rtaHold','rtaBass','rtaList','spectrogram'].some(k=>typeof x[k]!=='boolean')||!v970Exact(x.rtaColor,['thresholds','hysteresis']))return null;
+ const color=v963Validate(x.rtaColor);if(!color)return null;
+ return {schema:V970_VIS_SCHEMA,fft:x.fft,ui:'full60',eqWide:x.eqWide,rtaEnabled:x.rtaEnabled,geqRange:x.geqRange,expanded:x.expanded,rtaSpeed:x.rtaSpeed,rtaHold:x.rtaHold,rtaDiv:x.rtaDiv,rtaBass:x.rtaBass,rtaList:x.rtaList,spectrogram:x.spectrogram,rtaColor:color};
+}
+function v970Pending(){return !!ctx&&(!v7ActiveProfile||v7ActiveProfile.rate!==requestedRate||v7ActiveProfile.profile!==v7Profile||v7ActiveProfile.buffer!==fallbackFrames);}
+function v970PaintSystem(){
+ const e=$('v970SystemStatus');if(!e)return;
+ const msg=v970SystemMessage+(v970Pending()?' · RESET ENGINE diperlukan':'');
+ v5Text(e,msg);v668Attr(e,'data-tone',v970Pending()?'warn':v970SystemTone);
+}
+function v970Status(kind,msg,tone='ok'){
+ if(kind==='System'){v970SystemMessage=msg;v970SystemTone=tone;v970PaintSystem();return;}
+ const e=$('v970VisualStatus');v5Text(e,msg);v668Attr(e,'data-tone',tone);
+}
+function v970Save(kind){
+ const sys=kind==='System',data=sys?v970SystemSnapshot():v970VisualSnapshot();
+ try{localStorage.setItem(sys?V970_SYS_KEY:V970_VIS_KEY,JSON.stringify(data));v970Status(kind,'Tersimpan otomatis · browser ini');return true;}
+ catch(_){v970Status(kind,'Hanya sesi ini · penyimpanan gagal','warn');return false;}
+}
+function v970SaveSystem(){return v970Save('System');}
+function v970SaveVisual(){return v970Save('Visual');}
+function v970ApplySystem(x){
+ requestedRate=x.sampleRate;v7Profile=x.profile;fallbackFrames=x.fallback;
+ $('rateRequest').value=String(requestedRate);$('v7Performance').value=v7Profile;$('fallbackSize').value=String(fallbackFrames);
+}
+function v970ApplyVisual(x,boot=false){
+ fftFrames=x.fft;resizeAnalysis();v4Mode=pUiMode='full60';$('pUiMode').value='full60';$('fftSize').value=String(fftFrames);
+ v970EqWide=x.eqWide;v962Wide=x.eqWide;v63RtaEnabled=x.rtaEnabled;geqRange=x.geqRange;
+ v970Expanded=x.expanded;$('eqCard').classList.toggle('expanded',x.expanded);$('expandGraph').textContent=x.expanded?'NORMAL':'PERBESAR';$('expandGraph').setAttribute('aria-pressed',String(x.expanded));
+ v41RtaSpeed=x.rtaSpeed;v41RtaHold=x.rtaHold;v3RtaDiv=x.rtaDiv;v3RtaBass=x.rtaBass;v41RtaList=x.rtaList;v4SpecOn=x.spectrogram;v4SpecKey='';v3RtaCache=null;v41RtaReset();
+ v963ColorConfig=x.rtaColor;v963ColorReset();v66PeakReset();v963SyncFields();v963SyncLegend();v5VisualRevision++;
+ if(!boot){v63SyncControls();if(tab===3||tab===10)render();else graph();updateAudioInfo();}
+}
+function v970Read(kind){
+ const sys=kind==='System',key=sys?V970_SYS_KEY:V970_VIS_KEY,validate=sys?v970ValidateSystem:v970ValidateVisual;
+ try{const raw=localStorage.getItem(key);if(raw===null)return {state:'empty'};const x=validate(JSON.parse(raw));return x?{state:'ok',x}:{state:'invalid'};}
+ catch(_){return {state:'unavailable'};}
+}
+function v970ImportObject(kind,x){
+ const sys=kind==='System',valid=(sys?v970ValidateSystem:v970ValidateVisual)(x);
+ if(!valid){v970Status(kind,'Import ditolak · kategori atau nilai tidak valid','warn');return false;}
+ if(sys)v970ApplySystem(valid);else v970ApplyVisual(valid);
+ v970Save(kind);return true;
+}
+async function v970ImportFile(kind,input){
+ const file=input.files?.[0];if(!file)return;
+ try{if(file.size>65536)throw Error('file terlalu besar');v970ImportObject(kind,JSON.parse(await file.text()));}
+ catch(_){v970Status(kind,'Import gagal · gunakan JSON settings yang valid (maks. 64 KB)','warn');}
+ finally{input.value='';}
+}
+function v970Init(){
+ // Upgrade legacy RTA color, GEQ range and RTA/Bass speed/hold on first run.
+ const speed=sget('v41RtaSpeed');if(['fast','mid','slow'].includes(speed))v41RtaSpeed=speed;v41RtaHold=sget('v41RtaHold')!=='off';
+ for(const kind of ['System','Visual']){
+  const sys=kind==='System',r=v970Read(kind);
+  if(r.state==='ok'){if(sys)v970ApplySystem(r.x);else v970ApplyVisual(r.x,true);v970Status(kind,'Tersimpan otomatis · browser ini');}
+  else if(r.state==='empty'){if(sys)v970ApplySystem(v970SystemDefault());else v970ApplyVisual(v970VisualSnapshot(),true);v970Save(kind);}
+  else{if(sys)v970ApplySystem(v970SystemDefault());else v970ApplyVisual(v970VisualDefault(),true);v970Status(kind,'Default · penyimpanan tidak terbaca','warn');}
+  $('v970'+kind+'Export').onclick=()=>{try{pDownload('ZURA-DLMS-'+kind+'-Settings.json',sys?v970SystemSnapshot():v970VisualSnapshot());}catch(_){v970Status(kind,'Export gagal','warn');}};
+  const input=$('v970'+kind+'File');$('v970'+kind+'Import').onclick=()=>input.click();input.onchange=()=>v970ImportFile(kind,input);
+  $('v970'+kind+'Reset').onclick=()=>{if(sys)v970ApplySystem(v970SystemDefault());else v970ApplyVisual(v970VisualDefault());v970Save(kind);};
+ }
+ v970StatusReady=true;v970PaintSystem();
+}
+
 $('pUiMode').value=v4Mode=pUiMode='full60';
-v75Restore();start();wsInit();wsLatencyRefresh();updatePlaylistUI(true);v4Health();v41Init();v8Init();
+v970Init();v75Restore();start();wsInit();wsLatencyRefresh();updatePlaylistUI(true);v4Health();v41Init();v8Init();
 if(location.protocol!=='file:'&&'serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PWA SW:',e.message));
 </script></body></html>
