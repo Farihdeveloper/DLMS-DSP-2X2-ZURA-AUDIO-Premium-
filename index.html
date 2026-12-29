@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><link rel="manifest" href="./manifest.webmanifest"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.5.0 • Intelligent Audio Processing & Measurement</title>
+<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.6.3 • RTA Color Threshold</title>
 <meta name="theme-color" content="#101216">
 <meta name="claude:search" content="Simulator DLMS 2x2 di browser. Fader gain dan LED meter dBFS input serta output, PEQ 15 band yang bisa digeser di spektrum, EQ 31 band, compressor, routing input, crossover, delay, limiter, FIR EQ, phase analyzer, measurement, Auto EQ, dan preset.">
 <style>
@@ -202,11 +202,33 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 #lineInput{min-width:0;flex:1 1 180px;max-width:100%;text-overflow:ellipsis}
 #lineInfo{min-height:2.7em;max-height:3.5em;overflow:auto;overflow-wrap:anywhere;line-height:1.35;margin:6px 0}
 @media(max-width:759px){#lineInput,#refreshLine{min-height:44px}.v669-line-controls label{flex-basis:100%}}
-</style></head><body data-v64-view="overview">
+</style><style>
+.v960-peq-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-left:auto}
+.v960-peq-actions strong{font:700 10px ui-monospace,monospace;color:#99c7d4;white-space:nowrap}
+.v960-peq-actions button{min-height:28px;font-size:10px;padding:3px 6px}
+#bands .v63-band[data-v960-state="off"]{background:#26313a;color:#8e9aa5;border-color:#45515b}
+#bands .v63-band[data-v960-state="off"][aria-pressed="true"]{color:#f7b0b0;background:#442c32;border-color:#e87b7c}
+#bands .v63-band:after{content:attr(data-v960-state);display:block;font-size:8px;text-transform:uppercase;line-height:1.1;letter-spacing:.04em;color:#7bdba5}
+#bands .v63-band[data-v960-state="off"]:after{color:#ea8386}
+#bands .v63-band[aria-pressed="true"][data-v960-state="on"]:after{color:#123c30}
+#ed .v960-row-band{font-weight:750;font-size:10px;min-height:30px;min-width:0;max-width:100%;padding:3px 4px;white-space:normal;line-height:1.1}
+#ed .v960-row-band[data-v802-state="off"]{color:#ffb2b5}
+#ed .v960-table-count{font-size:11px;color:#99c7d4;font-weight:700}
+@media(max-width:759px){
+ .v960-peq-actions button{min-height:38px}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(1){width:15%}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(2){width:25%}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(3){width:23%}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(4){width:19%}
+ body[data-v41-page="process"] #ed[data-v66-module="0"] th:nth-child(5){width:18%}
+ #ed .v960-row-band{min-height:40px;width:100%}
+}
+</style>
+</head><body data-v64-view="overview">
 <div id="presetToast" class="preset-toast" hidden><div><strong id="presetToastTitle"></strong><div id="presetToastText" role="status" aria-live="polite" aria-atomic="true"></div></div><button id="presetToastClose" aria-label="Tutup notifikasi preset">×</button></div>
 <div class="wrap">
 <header class="row">
- <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.5.0</small></div>
+ <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.6.3</small></div>
  <div class="row" id="pre"></div>
  <div class="v3-toolbar"><label>Workspace <select id="v3Mode" aria-label="Mode workspace"><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label><button id="tuneLock" aria-pressed="false" title="Kunci kontrol tuning; transport tetap tersedia">LOCK TUNING</button></div>
  <span id="presetState" class="preset-state" role="status">FLAT / DEFAULT</span>
@@ -348,11 +370,23 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
    </div>
    <div class="v63-graphbar">
     <span id="v63RtaState" data-live="false">RTA SIAP</span>
-    <div class="v63-graph-actions"><button id="v63RtaToggle" type="button" aria-pressed="true" title="Tampilkan atau sembunyikan RTA di grafik PEQ (audio tidak berubah)">RTA ON</button><button id="v63PeqToggle" type="button" aria-pressed="true" title="Aktif atau bypass PEQ channel terpilih">PEQ ON</button><button id="v66Polarity" type="button" aria-pressed="false" title="Balik polarity channel terpilih">Ø NORMAL</button></div>
+    <div class="v63-graph-actions"><button id="v962Range" type="button" aria-pressed="false" title="Skala tampilan EQ ±15 / ±24 dB; tidak mengubah audio">±15 dB</button><button id="v963ColorToggle" type="button" aria-expanded="false" aria-controls="v963ColorPanel" title="Atur batas warna visual RTA">WARNA RTA</button><button id="v63RtaToggle" type="button" aria-pressed="true" title="Tampilkan atau sembunyikan RTA di grafik PEQ (audio tidak berubah)">RTA ON</button><button id="v63PeqToggle" type="button" aria-pressed="true" title="Aktif atau bypass PEQ channel terpilih">PEQ ON</button><button id="v66Polarity" type="button" aria-pressed="false" title="Balik polarity channel terpilih">Ø NORMAL</button></div>
    </div>
-   <canvas id="cv" aria-label="Kurva respons filter dan batang RTA channel terpilih. 15 titik PEQ dapat digeser. Pilih band dan scroll pada grafik untuk mengatur Q; klik area kosong atau tekan Escape untuk kembali ke scroll halaman."></canvas><div id="graphError" role="status" class="mut" hidden style="color:#fbbf24"></div>
-   <div class="v63-legend"><span><i class="v63-line"></i>Respons filter</span><span><i class="v63-pair"></i>Pasangan</span><span title="Warna batang mengikuti level FFT: biru rendah, kuning di -50 dB FFT (garis tengah EQ), merah mendekati 0 dB FFT. Bukan indikator CLIP audio."><i class="v63-rta"></i>RTA FFT</span><span><i class="v66-peak-key"></i>Peak hold</span><span><i class="v66-cut-key"></i>Crossover cut</span></div>
-   <div class="v63-bandhead"><strong id="v63BandRead">B01</strong><span id="v806PeqHint" class="mut">Pilih band · geser · scroll grafik untuk Q</span></div>
+   <section id="v963ColorPanel" hidden aria-label="Pengaturan batas warna RTA">
+    <div class="v963-head"><strong>RTA COLOR THRESHOLD</strong><button id="v963ColorClose" type="button">TUTUP</button></div>
+    <div class="v963-settings">
+     <label for="v963T0" style="--zone:#16c8f9">Mulai cyan<input id="v963T0" type="number" min="-14" max="14" step="0.1" inputmode="decimal" value="-10"></label>
+     <label for="v963T1" style="--zone:#27dd73">Mulai hijau<input id="v963T1" type="number" min="-14" max="14" step="0.1" inputmode="decimal" value="-5"></label>
+     <label for="v963T2" style="--zone:#f1d53d">Mulai kuning<input id="v963T2" type="number" min="-14" max="14" step="0.1" inputmode="decimal" value="5"></label>
+     <label for="v963T3" style="--zone:#fa424a">Merah di atas<input id="v963T3" type="number" min="-14" max="14" step="0.1" inputmode="decimal" value="10"></label>
+     <label for="v963H" style="--zone:#94a9bb">Toleransi turun<input id="v963H" type="number" min="0" max="1" step="0.1" inputmode="decimal" value="0.4"></label>
+    </div>
+    <div class="v963-foot"><button id="v963ColorApply" type="button">TERAPKAN</button><button id="v963ColorReset" type="button">RESET DEFAULT</button><span id="v963ColorStatus" role="status" aria-live="polite"></span></div>
+    <div class="v963-note">Level visual RTA −15…+15, jarak batas minimal 1. Warna naik langsung, turun setelah toleransi. Bukan dBFS/CLIP; tidak mengubah DSP.</div>
+   </section>
+   <canvas id="cv" aria-label="Kurva respons filter dan batang RTA channel terpilih. Titik PEQ yang ON dapat digeser; band OFF tersembunyi. Pilih band dan scroll pada grafik untuk mengatur Q; klik area kosong atau tekan Escape untuk kembali ke scroll halaman."></canvas><div id="graphError" role="status" class="mut" hidden style="color:#fbbf24"></div>
+   <div class="v63-legend"><span><i class="v63-line"></i>Respons filter</span><span><i class="v63-pair"></i>Pasangan</span><span id="v963Legend" title="Warna seluruh batang menurut batas visual RTA; bukan CLIP."><i id="v963Swatch" class="v63-rta"></i>RTA rel. ±15</span><span><i class="v66-peak-key"></i>Peak hold</span><span><i class="v66-cut-key"></i>Crossover cut</span></div>
+   <div class="v63-bandhead"><strong id="v63BandRead">B01</strong><span id="v806PeqHint" class="mut">Pilih band · geser · scroll grafik untuk Q</span><div class="v960-peq-actions"><strong id="v960BandCount" role="status">15/15 BAND ON</strong><button type="button" id="v960AllOn" title="Aktifkan seluruh band channel ini; gain tersimpan digunakan">ALL ON</button><button type="button" id="v960AllOff" title="Bypass seluruh band tanpa menghapus pengaturan">ALL OFF</button></div></div>
    <div class="bands" id="bands"></div>
    <div class="row" id="bandctl"></div>
   </div>
@@ -739,15 +773,29 @@ button:hover:not(:disabled){border-color:#76a4bd}
 #v63RtaState:before{content:"";width:7px;height:7px;border-radius:50%;background:#597387}
 #v63RtaState[data-live="true"]{color:#7cddb3}
 #v63RtaState[data-live="true"]:before{background:#64e2a1;box-shadow:0 0 7px #64e2a15c}
-.v63-graph-actions{display:flex;gap:5px;margin-left:auto}
+.v63-graph-actions{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
 .v63-graph-actions button{font-size:10px;min-height:29px;background:#233443;color:#a9bdc9;border-color:#435b6d;padding:4px 9px}
 .v63-graph-actions button[aria-pressed="true"]{color:#8eeacb;background:#183f3c;border-color:#418e77}
-#cv{background:#08151f;border:1px solid #37586c;border-radius:5px;height:280px}
+#cv{background:#090b10;border:1px solid #37586c;border-radius:5px;height:280px}
 .v63-legend{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:5px 0 7px;font-size:10px;color:#9cb6c8}
 .v63-legend span{display:inline-flex;align-items:center;gap:4px}
 .v63-legend i{display:inline-block;width:15px;height:3px;border-radius:2px;background:#e4faff}
+#v963ColorPanel{background:#101f2c;border:1px solid #426174;border-radius:5px;padding:8px;margin:5px 0 7px;min-width:0}
+#v963ColorPanel[hidden]{display:none!important}
+#v963ColorPanel .v963-head,#v963ColorPanel .v963-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#v963ColorPanel .v963-head{justify-content:space-between;color:#b9dbe8;font-size:11px;margin-bottom:7px}
+#v963ColorPanel .v963-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:6px}
+#v963ColorPanel .v963-settings label{font-size:10px;color:var(--zone);display:flex;flex-direction:column;gap:3px;min-width:0;border-left:2px solid var(--zone);padding-left:5px}
+#v963ColorPanel .v963-settings input{width:100%;min-width:0;box-sizing:border-box;font-size:12px;text-align:right}
+#v963ColorPanel .v963-foot{margin-top:7px}
+#v963ColorPanel button{font-size:10px;min-height:29px;padding:5px 8px}
+#v963ColorApply{background:#174339;border-color:#419c70;color:#98f1bc}
+#v963ColorStatus{font-size:10px;color:#9fe2b5}
+#v963ColorStatus[data-tone="warn"]{color:#ffc578}
+#v963ColorPanel .v963-note{font-size:10px;color:#8eacbd;line-height:1.45;margin-top:5px}
+@media(max-width:650px){#v963ColorPanel .v963-settings{grid-template-columns:repeat(2,minmax(0,1fr))}#v963ColorPanel button{min-height:38px}}
 .v63-legend .v63-pair{height:0;border-top:2px dashed #8094b4;background:transparent}
-.v63-legend .v63-rta{height:7px;width:27px;background:linear-gradient(to right,#337089,#debb4d,#de554b)}
+.v63-legend .v63-rta{height:7px;width:27px;background:linear-gradient(to right,#2374ed 0 20%,#16c8f9 20% 40%,#27dd73 40% 60%,#f1d53d 60% 80%,#fa424a 80% 100%)}
 .v63-bandhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:6px 0 4px;border-top:1px solid #2b4153}
 #v63BandRead{font:700 12px/1.35 monospace;letter-spacing:0;overflow-wrap:anywhere}
 .v63-bandhead .mut{font-size:10px}
@@ -1727,6 +1775,19 @@ const C_ON=PD.length;en('Cmp On',OO,0);li('Cmp Thr',-48,12,.1,0,'dB');li('Cmp Ra
 const HPF_ON=PD.length;en('HPF On',OO,0);const LPF_ON=PD.length;en('LPF On',OO,0);
 const NP=PD.length;
 const cfg=[0,1,2,3].map(c=>PD.map((d,i)=>i===0?c%2:d.def));
+// V9.6 per-band PEQ bypass metadata, separate from legacy 118 parameter/ESP32 indices.
+const v960DefaultMask=()=>Array.from({length:4},()=>Array(15).fill(true));
+let peqBands=v960DefaultMask();
+function v960ValidateMask(s){
+ if(s.peqBands===undefined){if(s.schema==='dlms-118-matrix-dynamics-phase-advanced-peq-v5')throw Error('Preset V9.6 tidak memiliki 4 × 15 status PEQ.');return v960DefaultMask();}
+ const m=s.peqBands;
+ if(!Array.isArray(m)||m.length!==4||!m.every(row=>Array.isArray(row)&&row.length===15&&row.every(x=>typeof x==='boolean')))throw Error('Status PEQ tidak valid: harus 4 × 15 boolean.');
+ return m.map(row=>row.slice());
+}
+const v960BandOn=(c,b)=>c<0||!!peqBands[c]?.[b];
+const v960MaskKey=c=>peqBands[c].map(x=>+x).join('');
+const v960BandCount=c=>peqBands[c].filter(Boolean).length;
+function v960WriteMask(c,b,on){if(![0,1,2,3].includes(c)||!Number.isInteger(b)||b<0||b>=15||typeof on!=='boolean')throw Error('Status band PEQ tidak valid.');const old=peqBands[c][b];peqBands[c][b]=on;return old!==on;}
 const legacyRoute=src=>[0,1].map(i=>({on:src===2||src===i,db:src===2?20*Math.log10(.5):0}));
 let routing=[legacyRoute(0),legacyRoute(1)];
 let dynamics=Array.from({length:4},defaultDynamics);
@@ -1783,7 +1844,7 @@ function filters(v,c=cfg.indexOf(v)){
  const xo=(freq,sl,tp,kind,base)=>XO[tp][sl].forEach(([q,m],i)=>f.push([base+i,design(kind,sectionFreq(freq,m,kind==='hp'),0,q)]));
  if(hpAct(v))xo(v[1],v[2],v[70],'hp',0);
  if(lpAct(v))xo(v[3],v[4],v[71],'lp',4);
- for(let b=0;v[PEQ_ON]&&b<15;b++){const o=6+b*4;if(Math.abs(v[o+2])>=.05)f.push([8+b,design(v[o],effectiveFreq(v[o+1]),v[o+2],v[o+3])]);}
+ for(let b=0;v[PEQ_ON]&&b<15;b++){const o=6+b*4;if(v960BandOn(c,b)&&Math.abs(v[o+2])>=.05)f.push([8+b,design(v[o],effectiveFreq(v[o+1]),v[o+2],v[o+3])]);}
  if(v[G_ON])GF.forEach((fq,i)=>{if(Math.abs(v[G0+i])>=.05)f.push([23+i,design(0,effectiveFreq(fq),v[G0+i],4.32)]);});
  if(c>=0&&phaseSettings[c].apOn)f.push([54,allpass(phaseSettings[c].apHz,phaseSettings[c].apQ,FS)]);
  return f;
@@ -3157,7 +3218,7 @@ const strips=['IN 1','IN 2','OUT 1','OUT 2'].map((name,i)=>{
  title.onchange=()=>setName(c,title.value);title.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')title.blur();};
  return {title,selectCh,inv,txt:0,cmp,cr:0,lim,mark,i,c,isIn,get,root,knob,fader,leds,num,lv,rmsRead,holdRead,headRead,peakdot,gr,clip,mute,shown:-100,hold:0,grv:0,grHold:0,clipUntil:0,holdPeak:0,rmsShown:0,preShown:0};
 });
-// V9.5.0: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
+// V9.6.3: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
 
 const v668Surfaces=new Map(),v668Visibility=new WeakMap();
 let v668Observer=null;
@@ -3251,14 +3312,22 @@ const v63BandColor=b=>V63_BAND_COLORS[b];
 const v63BandName=b=>'B'+String(b+1).padStart(2,'0');
 const v63Signed=db=>(db>0?'+':'')+db.toFixed(1)+' dB';
 const v63Freq=f=>f>=1000?String(+(f/1000).toFixed(2))+' kHz':Math.round(f)+' Hz';
+// The ±15 reference is a display viewport. The original ±24 PEQ gain
+// limits remain available, including for old presets. Keep wide mode stable
+// once entered; a large ON band can never disappear behind the viewport.
+let v962Wide=false;
+function v962NeedsWide(){
+ for(let k=0;k<2;k++){const c=ch^k;for(let b=0;b<15;b++)if(v960BandOn(c,b)&&Math.abs(cfg[c][8+b*4])>15.0001)return true;}return false;
+}
+function v962ViewRange(){if(!v962Wide&&v962NeedsWide())v962Wide=true;return v962Wide?24:15;}
 function v63PlotBox(w,h){
  const l=w>=500?39:30,r=Math.max(l+1,w-(w>=500?39:30)),t=17,b=Math.max(t+1,h-24);
- return {l,r,t,b,w:r-l,h:b-t};
+ return {l,r,t,b,w:r-l,h:b-t,range:v962ViewRange()};
 }
 const v63X=(f,p)=>p.l+Math.log10(clamp(f,20,20000)/20)/3*p.w;
 const v63FX=(px,p)=>20*1000**clamp((px-p.l)/p.w,0,1);
-const v63Y=(db,p)=>p.t+(24-db)/48*p.h;
-const v63YD=(py,p)=>24-48*clamp((py-p.t)/p.h,0,1);
+const v63Y=(db,p)=>p.t+((p.range||15)-db)/(2*(p.range||15))*p.h;
+const v63YD=(py,p)=>(p.range||15)*(1-2*clamp((py-p.t)/p.h,0,1));
 // Each column is a peak of the actual FFT bins covered by its logarithmic
 // interval. No random/synthetic data in the application; -Infinity = silence.
 const v668BinMaps=new Map();
@@ -3279,20 +3348,48 @@ function v63Columns(data,fs,fft,count){
  }
  return a;
 }
-// RTA display color only: use each column's measured current FFT level,
-// not its vertical position, PEQ gain, the held peak trace, or sample CLIP.
-// Left 0 dB EQ grid is the same height as -50 dB on the right FFT scale.
-const V667_RTA_STOPS=[
- [-100,37,75,112,184],[-70,51,104,137,184],[-62,61,120,149,184],
- [-55,130,148,135,174],[-50,222,187,77,174],[-35,219,169,70,174],
- [-22,222,129,70,174],[-12,222,85,75,174],[-6,232,76,88,180],[0,244,91,100,184]
-];
-const V667_RTA_PALETTE=Object.freeze(Array.from({length:101},(_,i)=>{
- const db=i-100,hi=V667_RTA_STOPS.findIndex(s=>s[0]>=db),b=V667_RTA_STOPS[hi],a=V667_RTA_STOPS[Math.max(0,hi-1)];
- const t=a===b?0:(db-a[0])/(b[0]-a[0]),rgba=a.slice(1).map((v,k)=>Math.round(v+(b[k+1]-v)*t));
- return '#'+rgba.map(v=>v.toString(16).padStart(2,'0')).join('');
-}));
-const v667RtaColor=db=>V667_RTA_PALETTE[clamp(Math.floor(db+100),0,100)];
+// RTA relative VISUAL scale (not an actual dB gain or dBFS reading).
+// fixed −100…0 FFT dB -> −15…+15, so colors match their plotted height.
+// Each frequency column uses ONE hue from base to peak. No auto-leveling.
+function v962RtaRel(db){return clamp(db,-100,0)*.3+15;}
+function v962RtaY(db,p){const range=p.range||15;return p.t+(range-v962RtaRel(db))/(range*2)*p.h;}
+// UI-only color preferences; no participation in cfg, preset or audio packets.
+const V963_RTA_KEY='dlms.ui.rtaColorV1',V963_DEFAULT_THRESHOLDS=Object.freeze([-10,-5,5,10]),V963_COLORS=Object.freeze(['#2374ede6','#16c8f9e5','#27dd73e4','#f1d53de8','#fa424aeb']);
+function v963Default(){return {thresholds:[...V963_DEFAULT_THRESHOLDS],hysteresis:.4};}
+function v963Validate(value){
+ const t=value?.thresholds,h=value?.hysteresis;
+ if(!Array.isArray(t)||t.length!==4||!Number.isFinite(h)||h<0||h>1||Math.abs(h*10-Math.round(h*10))>1e-7)return null;
+ if(t.some((v,i)=>!Number.isFinite(v)||v< -14||v>14||Math.abs(v*10-Math.round(v*10))>1e-7||(i>0&&v-t[i-1]<.9999999)))return null;
+ return {thresholds:t.map(v=>Math.round(v*10)/10),hysteresis:Math.round(h*10)/10};
+}
+let v963ColorConfig=v963Default(),v963ColorState=null;
+try{const stored=v963Validate(JSON.parse(localStorage.getItem(V963_RTA_KEY)||'null'));if(stored)v963ColorConfig=stored;}catch(_){}
+function v963RawZone(rel,t=v963ColorConfig.thresholds){
+ if(rel>t[3])return 4;
+ if(rel>=t[2])return 3;
+ if(rel>=t[1])return 2;
+ if(rel>=t[0])return 1;
+ return 0;
+}
+function v963Zone(rel,previous,config=v963ColorConfig){
+ const raw=v963RawZone(rel,config.thresholds);
+ // Immediate upgrade (including red); retain the higher hue on a small
+ // downward excursion. Margin only affects color, never the plotted height.
+ if(previous<0||previous>4||raw>=previous||config.hysteresis===0)return raw;
+ let zone=previous;
+ while(zone>raw&&rel<=config.thresholds[zone-1]-config.hysteresis+1e-8)zone--;
+ return zone;
+}
+function v963ColorReset(){v963ColorState=null;}
+function v962ColorForRel(rel){return V963_COLORS[v963RawZone(rel)];}
+const v667RtaColor=db=>v962ColorForRel(v962RtaRel(db));
+function v963ColorHistory(key,now,n){
+ if(key==null)return null; // stateless use by isolated graph checks
+ let s=v963ColorState;
+ if(!s||s.key!==key||s.zones.length!==n||!Number.isFinite(now)||now<s.at||now-s.at>650)
+  s=v963ColorState={key,at:now,zones:new Int8Array(n).fill(-1)};
+ s.at=now;return s.zones;
+}
 function v63Grid(g,p,w,h,master=false){
  g.fillStyle='#090b10';g.fillRect(0,0,w,h);
  g.fillStyle='#090b10';g.fillRect(p.l,p.t,p.w,p.h);
@@ -3302,18 +3399,18 @@ function v63Grid(g,p,w,h,master=false){
  // Reserve both endpoints; choose extra labels only when they fit pixel width.
  const labels=v66FreqLabels(p);
  for(const f of labels){const px=v63X(f,p);g.fillStyle='#a9c0cf';g.textAlign=f===20?'left':f===20000?'right':'center';g.fillText(v66FreqTick(f),px,p.b+15);}
- const grid=master?[-100,-80,-60,-40,-20,0]:[-24,-12,0,12,24];
+ const grid=master?[-100,-80,-60,-40,-20,0]:p.range===24?[-24,-20,-15,-10,-5,0,5,10,15,20,24]:[-15,-10,-5,0,5,10,15];
  for(const db of grid){
   const py=master?p.t+(-db/100)*p.h:v63Y(db,p);
   g.fillStyle=db===0?'#566171':'#262f3c';g.fillRect(p.l,py,p.w,1);
   g.textAlign='right';g.fillStyle='#abc1d0';
   g.fillText(db>0?'+'+db:String(db),p.l-4,clamp(py+3,p.t+8,p.b-1));
  }
- if(!master)for(const db of [-100,-80,-60,-40,-20,0]){
-  const py=p.t+(-db/100)*p.h;
-  g.textAlign='left';g.fillStyle='#8ea7b9';g.fillText(db,p.r+4,clamp(py+3,p.t+8,p.b-1));
+ if(!master)for(const db of [-100,-83.333333,-66.666667,-50,-33.333333,-16.666667,0]){
+  const py=v962RtaY(db,p);
+  g.textAlign='left';g.fillStyle='#8ea7b9';g.fillText(String(+db.toFixed(p.w>=460?1:0)),p.r+4,clamp(py+3,p.t+8,p.b-1));
  }
- g.textAlign='left';g.fillStyle='#91afc3';g.font='9px system-ui, sans-serif';g.fillText(master?'FFT dB':'EQ dB',3,11);
+ g.textAlign='left';g.fillStyle='#91afc3';g.font='9px system-ui, sans-serif';g.fillText(master?'FFT dB':'EQ dB / RTA rel.',3,11);
  if(!master){g.textAlign='right';g.fillText('FFT dB',w-3,11);g.textAlign='left';}
  g.strokeStyle='#374353';g.lineWidth=1;g.strokeRect(p.l,p.t,p.w,p.h);
 }
@@ -3321,7 +3418,7 @@ const v668GridLayers=new Map();
 function v668Grid(g,p,w,h,d,master=false){
  if(typeof OffscreenCanvas==='function'&&w*h*d*d<=4000000){
   try{
-   const key=[w,h,d,master].join('|'),id=master?'sum':'eq';let item=v668GridLayers.get(id);
+   const key=[w,h,d,master,master?0:p.range].join('|'),id=master?'sum':'eq';let item=v668GridLayers.get(id);
    if(!item||item.key!==key){const layer=new OffscreenCanvas(Math.round(w*d),Math.round(h*d)),lg=layer.getContext('2d');
     lg.setTransform(d,0,0,d,0,0);v63Grid(lg,p,w,h,master);item={key,layer};v668GridLayers.set(id,item);}
    g.drawImage(item.layer,0,0,w,h);return;
@@ -3329,25 +3426,42 @@ function v668Grid(g,p,w,h,d,master=false){
  }
  v63Grid(g,p,w,h,master);
 }
-function v63RtaBars(g,p,cols){
- const n=cols.length,step=p.w/n;
- const bar=Math.max(0.7,step-Math.min(1.5,step*.24));
+// Live bars/white held peaks use the same column width.
+const v961BarWidth=step=>Math.max(.7,step-Math.min(.85,step*.14));
+function v63RtaBars(g,p,cols,key=null,now=0){
+ const n=cols.length;if(!n||p.h<=0)return;
+ const step=p.w/n,bar=v961BarWidth(step),base=v962RtaY(-100,p),zones=v963ColorHistory(key,now,n);
  for(let j=0;j<n;j++){
-  const db=cols[j];if(!Number.isFinite(db)||db<=-100)continue;
-  const a=clamp((db+100)/100,0,1),height=a*p.h,px=p.l+j*step;
-  g.fillStyle=v667RtaColor(db); // entire column uses its own level color
-  g.fillRect(px+(step-bar)/2,p.b-height,bar,height);
+  const db=cols[j];if(!Number.isFinite(db)||db<=-100){if(zones)zones[j]=-1;continue;}
+  const y=v962RtaY(db,p),px=p.l+j*step,rel=v962RtaRel(db),zone=zones?v963Zone(rel,zones[j]):v963RawZone(rel);
+  if(zones)zones[j]=zone;g.fillStyle=V963_COLORS[zone];
+  g.fillRect(px+(step-bar)/2,y,bar,base-y);
  }
-
 }
+// A PEQ band bypass changes only its SOS membership; the core ramps coefficients as usual.
+function v960ChangeBands(c,bands,on){
+ if(v3Locked||![0,1,2,3].includes(c))return false;
+ let dirty=false;const linked=wsLinks[c<2?0:1]!=='off';
+ for(const b of bands){dirty=v960WriteMask(c,b,on)||dirty;if(linked)dirty=v960WriteMask(c^1,b,on)||dirty;}
+ if(!dirty)return false;
+ if(!v960BandOn(ch,band)){dragging=false;v63Gesture=null;v666BandFocused=false;}
+ changed();v63SyncControls();v802SyncStates();return true;
+}
+function v960BandSwitch(c,b,id,label){
+ const btn=el('button',{id,type:'button',className:id==='v960BandToggle'?'v960-band-toggle':'v960-row-band',ariaLabel:NM[c]+' B'+String(b+1).padStart(2,'0')+' on/off',onclick:()=>v960ChangeBands(c,[b],!v960BandOn(c,b))});
+ return v802BindState(btn,()=>v960BandOn(c,b),label);
+}
+function v960CountText(c){return v960BandCount(c)+'/15 BAND ON'+(cfg[c][PEQ_ON]?'':' · PEQ BYPASS');}
 function v63SyncControls(){
  v668Attr($('cv'),'data-peq-focused',v666BandFocused);
  const rta=$('v63RtaToggle'),peq=$('v63PeqToggle'),info=$('v63BandRead'),pol=$('v66Polarity');if(pol){const on=!!cfg[ch][5];pol.textContent=on?'Ø INVERT':'Ø NORMAL';pol.setAttribute('aria-pressed',String(on));}
  if(rta)v802State(rta,v63RtaEnabled,'RTA');
  if(peq)v802State(peq,!!cfg[ch][PEQ_ON],'PEQ');
  if(info){const v=cfg[ch],o=6+band*4;
-  v5Text(info,(v666BandFocused?'':'Editor: ')+v63BandName(band)+'  ·  '+v63Freq(v[o+1])+'  ·  '+v63Signed(v[o+2])+'  ·  Q '+v[o+3].toFixed(2));info.style.color=v666BandFocused?v63BandColor(band):'#a9c0cf';}
- Array.from($('bands')?.children||[]).forEach((btn,b)=>{const on=v666BandFocused&&b===band;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));});
+  v5Text(info,(v666BandFocused?'':'Editor: ')+v63BandName(band)+(v960BandOn(ch,band)?' ON':' OFF')+'  ·  '+v63Freq(v[o+1])+'  ·  '+v63Signed(v[o+2])+'  ·  Q '+v[o+3].toFixed(2));info.style.color=v666BandFocused?v63BandColor(band):'#a9c0cf';}
+ Array.from($('bands')?.children||[]).forEach((btn,b)=>{const selected=v666BandFocused&&b===band,enabled=v960BandOn(ch,b);btn.classList.toggle('on',selected);v668Attr(btn,'aria-pressed',String(selected));v668Attr(btn,'data-v960-state',enabled?'on':'off');v668Attr(btn,'aria-label','Pilih band '+(b+1)+' · '+(enabled?'ON':'OFF'));});
+ for(const id of ['v960BandCount','v960TableCount']){const e=$(id);if(e)v5Text(e,v960CountText(ch));}
+ const allOn=$('v960AllOn'),allOff=$('v960AllOff');if(allOn)allOn.disabled=v960BandCount(ch)===15&&wsLinks[ch<2?0:1]==='off';if(allOff)allOff.disabled=v960BandCount(ch)===0&&wsLinks[ch<2?0:1]==='off';
 }
 // Visual focus only. No changed(), DSP packets, preset mutation, or DOM rebuild.
 function v666SetBandFocus(on){
@@ -3375,7 +3489,41 @@ document.addEventListener?.('focusin',v666BandInteraction,true);
 document.addEventListener?.('keydown',e=>{if(e.key==='Escape'){v666SetBandFocus(false);dragging=false;v63Gesture=null;}});
 function v66TogglePolarity(c){if(v3Locked)return;wsEditF(c,5,cfg[c][5]?0:1);changed('polarity:'+c);render();}
 $('v66Polarity').onclick=()=>v66TogglePolarity(ch);
+function v963SyncLegend(){
+ const t=v963ColorConfig.thresholds,ends=[-15,...t,15],fmt=v=>v>0?'+'+v:String(v);
+ const legend=$('v963Legend'),swatch=$('v963Swatch');
+ if(legend)legend.setAttribute('title','RTA relatif: biru < '+fmt(t[0])+', cyan ≥ '+fmt(t[0])+', hijau ≥ '+fmt(t[1])+', kuning ≥ '+fmt(t[2])+', merah > '+fmt(t[3])+'. Toleransi turun '+v963ColorConfig.hysteresis.toFixed(1)+'. Bukan CLIP/dBFS.');
+ if(swatch)swatch.style.background='linear-gradient(to right,'+V963_COLORS.map((c,i)=>c+' '+((ends[i]+15)/30*100).toFixed(2)+'% '+((ends[i+1]+15)/30*100).toFixed(2)+'%').join(',')+')';
+}
+function v963SyncFields(){
+ v963ColorConfig.thresholds.forEach((v,i)=>{$('v963T'+i).value=String(v);});
+ $('v963H').value=String(v963ColorConfig.hysteresis);
+}
+function v963Status(msg,tone='ok'){const e=$('v963ColorStatus');v5Text(e,msg);v668Attr(e,'data-tone',tone);}
+function v963Panel(open){
+ $('v963ColorPanel').hidden=!open;v668Attr($('v963ColorToggle'),'aria-expanded',open);
+ if(open){v963SyncFields();v963Status('');}
+}
+function v963SetConfig(candidate,reset=false){
+ const valid=v963Validate(candidate);
+ if(!valid){v963Status('Batas harus urut −14…+14 (jarak ≥ 1), toleransi 0…1; gunakan langkah 0,1.','warn');return false;}
+ v963ColorConfig=valid;v963ColorReset();v5VisualRevision++;v963SyncFields();v963SyncLegend();
+ try{localStorage.setItem(V963_RTA_KEY,JSON.stringify(valid));v963Status(reset?'Default diterapkan.':'Diterapkan dan disimpan.');}
+ catch(_){v963Status('Diterapkan untuk sesi ini; penyimpanan browser tidak tersedia.','warn');}
+ return true;
+}
+$('v963ColorToggle').onclick=()=>v963Panel($('v963ColorPanel').hidden);
+$('v963ColorClose').onclick=()=>v963Panel(false);
+$('v963ColorReset').onclick=()=>v963SetConfig(v963Default(),true);
+$('v963ColorApply').onclick=()=>{
+ const raw=[0,1,2,3].map(i=>$('v963T'+i).value),h=$('v963H').value;
+ if([...raw,h].some(v=>String(v).trim()==='')){v963Status('Isi semua batas dan toleransi.','warn');return;}
+ v963SetConfig({thresholds:raw.map(Number),hysteresis:Number(h)});
+};
+v963SyncLegend();
 $('v63RtaToggle').onclick=()=>{v666SetBandFocus(false);v63RtaEnabled=!v63RtaEnabled;v66PeakReset();v5VisualRevision++;v63SyncControls();};
+$('v960AllOn').onclick=()=>v960ChangeBands(ch,Array.from({length:15},(_,i)=>i),true);
+$('v960AllOff').onclick=()=>v960ChangeBands(ch,Array.from({length:15},(_,i)=>i),false);
 $('v63PeqToggle').onclick=()=>{v666SetBandFocus(false);if(v3Locked)return;wsEditF(ch,PEQ_ON,cfg[ch][PEQ_ON]?0:1);changed('peq-enable:'+ch);render();};
 function v63LiveState(live){
  const e=$('v63RtaState');if(e){const state=!v63RtaEnabled?'RTA NONAKTIF':live?'RTA LIVE':'RTA SIAP';v5Text(e,state);e.setAttribute('data-live',String(live&&v63RtaEnabled));}
@@ -3399,7 +3547,7 @@ function sumGraph(){
  g.restore();
 }
 const cv=$('cv'),W=()=>cv.clientWidth,H=()=>cv.clientHeight;
-const x=f=>v63X(f,v63PlotBox(W(),H())),R=()=>24,y=db=>v63Y(db,v63PlotBox(W(),H()));
+const x=f=>v63X(f,v63PlotBox(W(),H())),R=()=>v962ViewRange(),y=db=>v63Y(db,v63PlotBox(W(),H()));
 const fx=px=>v63FX(px,v63PlotBox(W(),H())),yd=py=>v63YD(py,v63PlotBox(W(),H()));
 function v63Pill(g,x0,y0,w,h,fill,stroke){
  g.beginPath();if(typeof g.roundRect==='function')g.roundRect(x0,y0,w,h,Math.min(5,h/2));else g.rect(x0,y0,w,h);
@@ -3413,7 +3561,7 @@ function v66FreqLabels(p){
  for(const f of priority){const [l,r]=box(f);if(labels.every(a=>{const [al,ar]=box(a);return r+3<al||l>ar+3;}))labels.push(f);}
  return labels.sort((a,b)=>a-b);
 }
-function v66PeakReset(){v66PeakState=null;}
+function v66PeakReset(){v66PeakState=null;v963ColorReset();}
 // V9.5: per-frequency peak caps; time-based hold/decay, independent of display FPS.
 const V950_PEAK_HOLD=400,V950_PEAK_FALL=15;
 function v66PeakUpdate(cols,now,key){
@@ -3436,19 +3584,19 @@ function v66PeakUpdate(cols,now,key){
  return s.values;
 }
 function v66PeakDraw(g,p,cols){
- const step=p.w/cols.length,bar=Math.max(.7,step-Math.min(1.5,step*.24)),half=Math.min(bar*.44,step*.39);
+ const step=p.w/cols.length,bar=v961BarWidth(step),half=Math.min(bar*.44,step*.43);
  g.beginPath();
  for(let i=0;i<cols.length;i++){
   const db=cols[i];if(!Number.isFinite(db)||db<=-100)continue;
-  const x=p.l+(i+.5)*step,y=clamp(p.b-clamp((db+100)/100,0,1)*p.h,p.t+.65,p.b-.65);
+  const x=p.l+(i+.5)*step,y=clamp(v962RtaY(db,p),p.t+.65,p.b-.65);
   g.moveTo(x-half,y);g.lineTo(x+half,y);
  }
  g.strokeStyle='#eef3f7de';g.lineWidth=1.15;g.stroke();
 }
 function v66FilterFills(g,p,v,w,h){
- const selectedBand=v666BandFocused?band:-1,key=[FS,w,h,ch,selectedBand,v.slice(0,66).join(','),v[70],v[71],v[HPF_ON],v[LPF_ON],v[PEQ_ON]].join('|');
+ const selectedBand=v666BandFocused?band:-1,key=[FS,w,h,p.range,ch,selectedBand,v.slice(0,66).join(','),v[70],v[71],v[HPF_ON],v[LPF_ON],v[PEQ_ON],v960MaskKey(ch)].join('|');
  if(v63ComponentCache?.key!==key){
-  const f=filters(v),groups=[{qs:f.filter(([n])=>n>=0&&n<4).map(x=>x[1]),color:'#f36b7068',cut:true},{qs:f.filter(([n])=>n>=4&&n<8).map(x=>x[1]),color:'#f36b7068',cut:true}];
+  const f=filters(v,ch),groups=[{qs:f.filter(([n])=>n>=0&&n<4).map(x=>x[1]),color:'#f36b7068',cut:true},{qs:f.filter(([n])=>n>=4&&n<8).map(x=>x[1]),color:'#f36b7068',cut:true}];
   // Keep the selected band on top of adjacent fills; its true response outline is visible.
   const order=[...Array(15).keys()];if(selectedBand>=0){order.splice(selectedBand,1);order.push(selectedBand);}
   for(const b of order){const q=f.find(([n])=>n===8+b),selected=b===selectedBand&&Math.abs(v[8+b*4])>=.05;
@@ -3472,6 +3620,7 @@ function v66FilterFills(g,p,v,w,h){
 function graph(){
  const w=W(),h=H();if(w<74||h<64)return;
  const d=v5Dpr(),p=v63PlotBox(w,h);
+ const rangeButton=$('v962Range');if(rangeButton){v5Text(rangeButton,'±'+p.range+' dB');v668Attr(rangeButton,'aria-pressed',p.range===24);const needWide=v962NeedsWide();if(rangeButton.disabled!==needWide)rangeButton.disabled=needWide;}
  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
  v668Grid(g,p,w,h,d);
@@ -3481,12 +3630,12 @@ function graph(){
  if(live&&v63RtaEnabled){
   an[ch].getFloatFrequencyData(spec);
   const n=Math.max(24,Math.min(150,Math.floor(p.w/3.5)));
-  const cols=v63Columns(spec,FS,fftFrames,n);v63RtaBars(g,p,cols);v66PeakDraw(g,p,v66PeakUpdate(cols,performance.now(),[ch,FS,fftFrames,n,sourceRevision].join("|")));
+  const cols=v63Columns(spec,FS,fftFrames,n),now=performance.now(),key=[ch,FS,fftFrames,n,sourceRevision].join("|");v63RtaBars(g,p,cols,key,now);v66PeakDraw(g,p,v66PeakUpdate(cols,now,key));
  }else v66PeakReset();
  const v=cfg[ch],o=6+band*4;
  v66FilterFills(g,p,v,w,h);
  const curve=(c,color,width,dash)=>{
-  const key=FS+'|'+w+'|'+h+'|'+cfg[c].join(',')+'|'+JSON.stringify(phaseSettings[c]);
+  const key=FS+'|'+w+'|'+h+'|'+p.range+'|'+cfg[c].join(',')+'|'+v960MaskKey(c)+'|'+JSON.stringify(phaseSettings[c]);
   let cached=curveCache.get(c);
   if(!cached||cached.key!==key){
    const st=filters(cfg[c]).map(f=>f[1]),points=[],fir=cachedFir(c);
@@ -3506,14 +3655,14 @@ function graph(){
  // A visibly distinct selected-band response with all 15 editable band handles.
  const showNumbers=p.w>=385;
  for(let b=0;b<15;b++){
-  if(v666BandFocused&&b===band)continue;
+  if(!v960BandOn(ch,b)||(v666BandFocused&&b===band))continue;
   const [px,py]=dot(b,p),color=v63BandColor(b),active=!!v[PEQ_ON]&&Math.abs(v[8+b*4])>=.05;
   const r=showNumbers?8:5;
   g.beginPath();g.arc(px,py,r,0,2*Math.PI);g.fillStyle=active?color:'#142b3a';g.fill();
   g.strokeStyle=color;g.lineWidth=active?1:1.25;g.stroke();
   if(showNumbers){g.font='bold 8px system-ui,sans-serif';g.textAlign='center';g.fillStyle=active?'#10212d':'#e3eef4';g.fillText(String(b+1),px,py+2.8);}
  }
- if(v666BandFocused){
+ if(v666BandFocused&&v960BandOn(ch,band)){
  const [px,py]=dot(band,p),col=v63BandColor(band);
  g.beginPath();g.arc(px,py,10,0,2*Math.PI);g.fillStyle=v[PEQ_ON]?col:'#243745';g.fill();g.strokeStyle=col;g.lineWidth=2;g.stroke();
  g.font='700 9px system-ui,sans-serif';g.textAlign='center';g.fillStyle=v[PEQ_ON]?'#071922':'#f0f6fa';g.fillText(String(band+1),px,py+3);
@@ -3527,21 +3676,22 @@ function graph(){
 }
 const dot=(b,p=v63PlotBox(W(),H()))=>[v63X(effectiveFreq(cfg[ch][7+b*4]),p),v63Y(cfg[ch][8+b*4],p)];
 let dragging=false,v63Gesture=null;
+$('v962Range').onclick=()=>{if(dragging||v962NeedsWide())return;v962Wide=!v962Wide;graph();};
 const at=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
 function near(px,py){
  let best=-1,dist=18;const p=v63PlotBox(W(),H());
- (v666BandFocused?[band,...Array(15).keys()]:[...Array(15).keys()]).forEach(b=>{const [a,c]=dot(b,p),d=Math.hypot(a-px,c-py);if(d<dist){dist=d;best=b;}});
+ (v666BandFocused?[band,...Array(15).keys()]:[...Array(15).keys()]).forEach(b=>{if(!v960BandOn(ch,b))return;const [a,c]=dot(b,p),d=Math.hypot(a-px,c-py);if(d<dist){dist=d;best=b;}});
  return best;
 }
 cv.onpointerdown=e=>{if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;const a=at(e),b=near(...a);if(b<0){v666SetBandFocus(false);return;}if(v3Locked)return;band=b;v666BandFocused=true;
  v63Gesture={id:e.pointerId,start:a,dot:dot(b),ch,band,f:cfg[ch][7+b*4],gain:cfg[ch][8+b*4]};dragging=false;cv.setPointerCapture(e.pointerId);render();};
-cv.onpointermove=e=>{const q=v63Gesture;if(!q||q.id!==e.pointerId||q.ch!==ch||q.band!==band||v3Locked)return;
+cv.onpointermove=e=>{const q=v63Gesture;if(!q||q.id!==e.pointerId||q.ch!==ch||q.band!==band||v3Locked||!v960BandOn(ch,band))return;
  const [px,py]=at(e),dx=px-q.start[0],dy=py-q.start[1];if(!dragging&&Math.hypot(dx,dy)<4)return;dragging=true;
  const o=6+band*4;wsEditF(ch,o+1,Math.abs(dx)<.5?q.f:fx(q.dot[0]+dx));wsEditF(ch,o+2,Math.abs(dy)<.5?q.gain:yd(q.dot[1]+dy));changed("peq-drag:"+ch+":"+band);};
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>{const moved=dragging;dragging=false;v63Gesture=null;if(moved)render();};
 // Wheel is local to the graph and edits only the actively selected band.
 cv.addEventListener('wheel',e=>{
- if(v3Locked||!v666BandFocused||dragging||e.ctrlKey||e.metaKey||!Number.isFinite(e.deltaY)||e.deltaY===0)return;
+ if(v3Locked||!v666BandFocused||!v960BandOn(ch,band)||dragging||e.ctrlKey||e.metaKey||!Number.isFinite(e.deltaY)||e.deltaY===0)return;
  e.preventDefault();
  const i=9+band*4,old=cfg[ch][i];
  wsEditF(ch,i,old*(e.deltaY<0?1.15:1/1.15));
@@ -4127,15 +4277,15 @@ function v75CanApply(){
 }
 function v75Apply(){
  if(!v75CanApply())return v75SetMessage('Apply diblokir: STOP, link OUT OFF, konfigurasi sama dan trace sesi terverifikasi.');
- const p=v75Plan,edits=[],edit=(c,i,v)=>{edits.push([c,i,cfg[c][i]]);setF(c,i,v);};
+ const p=v75Plan,edits=[],maskEdits=[],edit=(c,i,v)=>{edits.push([c,i,cfg[c][i]]);setF(c,i,v);};
  if(p.kind==='peq'){
   if(p.result.rows.some(r=>cfg[p.c][8+4*r.slot]!==0))return v75SetMessage('Slot tidak kosong; preview ulang.');
-  for(const r of p.result.rows){const i=6+4*r.slot;edit(p.c,i,0);edit(p.c,i+1,r.f);edit(p.c,i+2,r.g);edit(p.c,i+3,r.q);}if(!cfg[p.c][PEQ_ON])edit(p.c,PEQ_ON,1);
+  for(const r of p.result.rows){const i=6+4*r.slot;edit(p.c,i,0);edit(p.c,i+1,r.f);edit(p.c,i+2,r.g);edit(p.c,i+3,r.q);maskEdits.push([p.c,r.slot,v960BandOn(p.c,r.slot)]);v960WriteMask(p.c,r.slot,true);}if(!cfg[p.c][PEQ_ON])edit(p.c,PEQ_ON,1);
  }else for(let c=0;c<2;c++)if(p.result.add[c]>=.01){edit(c,66,p.result.target[c]);edit(c,72,1);}
- v75Undo={edits,after:wsKey(snap())};v75Plan=null;v75SetMessage('Tuning diterapkan. Ukur kembali dengan level rendah. Undo tersedia.');changed('v75-acoustic');render();v75Refresh(true);
+ v75Undo={edits,maskEdits,after:wsKey(snap())};v75Plan=null;v75SetMessage('Tuning diterapkan. Ukur kembali dengan level rendah. Undo tersedia.');changed('v75-acoustic');render();v75Refresh(true);
 }
 function v75CanUndo(){return !!(v75Undo&&!v71Session&&flatResetAllowed()&&!v3Locked&&v75Undo.after===wsKey(snap()));}
-function v75UndoApply(){if(!v75CanUndo())return v75SetMessage('Undo diblokir: STOP atau konfigurasi telah berubah.');for(const [c,i,v] of v75Undo.edits)setF(c,i,v);v75Undo=null;v75Plan=null;v75SetMessage('Parameter sebelum tuning dipulihkan.');changed('v75-undo');render();v75Refresh(true);}
+function v75UndoApply(){if(!v75CanUndo())return v75SetMessage('Undo diblokir: STOP atau konfigurasi telah berubah.');for(const [c,i,v] of v75Undo.edits)setF(c,i,v);for(const [c,b,on] of v75Undo.maskEdits||[])v960WriteMask(c,b,on);v75Undo=null;v75Plan=null;v75SetMessage('Parameter sebelum tuning dipulihkan.');changed('v75-undo');render();v75Refresh(true);}
 function v75LoopCapture(){
  const s=v71Session,r=v71Result;
  try{if(!s?.active||s.mode!=='dual'||!v75CalScope(s)||v75CalOn||mCal.length||!r?.bands?.length||r.frames<8||r.seconds<1)throw Error('Perlu dual input stereo terkonfirmasi, koreksi OFF, mic cal kosong dan ≥1 s.');
@@ -4308,7 +4458,7 @@ function v8ProjectParse(o){
  if(!o||o.schema!==V8_PROJECT||!o.dsp||!Array.isArray(o.names)||o.names.length!==4||o.names.some(x=>typeof x!=='string'||!x.trim()||x.length>12)||!Array.isArray(o.traces)||o.traces.length>24)throw Error('Format project V8 tidak valid.');
  return {dsp:validatedPreset(o.dsp),names:o.names.map(x=>x.trim()),traces:v75ReadTraces({schema:'zura-dlms-traces-v2',traces:o.traces}),title:typeof o.title==='string'?o.title.slice(0,64):'Project'};
 }
-function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.5.0',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
+function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.6.3',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
 let v8ProjectTitle='';
 function v8ProjectSet(s){v8ProjectMessage=s;v8Text('v8ProjectStatus',s);}
 function v8ProjectExport(){try{pDownload('ZURA-DLMS-Project-V8.json',v8ProjectSnapshot());v8ProjectSet('Project JSON dikirim ke pengelola unduhan.');}catch(e){v8ProjectSet('Export gagal: '+e.message);}}
@@ -4586,7 +4736,7 @@ function pPreviewProfile(){
  catch(e){pProfilePlan=null;pNamedStatus=e.message;}pProfileRefresh();if(pProfilePlan&&tab===5)$('presetReviewSection')?.scrollIntoView?.({block:'nearest'});
 }
 function v4PresetDiff(a,b){
- let fields=0,routes=0,groups=0;for(let c=0;c<4;c++){for(let p=0;p<NP;p++)if(a.cfg[c][p]!==b.cfg[c][p])fields++;for(const k of ['dynamics','phase','advanced'])if(JSON.stringify(a[k][c])!==JSON.stringify(b[k][c]))groups++;}
+ let fields=0,routes=0,groups=0;for(let c=0;c<4;c++){for(let p=0;p<NP;p++)if(a.cfg[c][p]!==b.cfg[c][p])fields++;for(const k of ['dynamics','phase','advanced','peqBands'])if(JSON.stringify(a[k][c])!==JSON.stringify(b[k][c]))groups++;}
  for(let c=0;c<2;c++)for(let i=0;i<2;i++)if(JSON.stringify(a.routing[c][i])!==JSON.stringify(b.routing[c][i]))routes++;
  for(let i=0;i<2;i++)if(a.compLink[i]!==b.compLink[i])groups++;return fields+' parameter dasar, '+routes+' jalur routing, '+groups+' grup DSP berbeda';
 }
@@ -5016,7 +5166,7 @@ function render(){
  const o=6+band*4,q=m=>()=>{wsEditF(ch,o+3,cfg[ch][o+3]*m);changed("peq-q:"+ch+":"+band);};
  const v63Field=(label,p)=>el('div',{className:'v63-param'},field(label,control(p)),slide(p));
  $('bandctl').replaceChildren(el('div',{className:'v63-params'},v63Field('Freq (Hz)',o+1),v63Field('Gain (dB)',o+2),v63Field('Q',o+3)),
-  el('div',{className:'v63-bandtools'},field('Tipe filter',control(o)),
+  el('div',{className:'v63-bandtools'},v960BandSwitch(ch,band,'v960BandToggle','BAND'),field('Tipe filter',control(o)),
   el('button',{textContent:'Q −',onclick:q(1/1.25)}),el('button',{textContent:'Q +',onclick:q(1.25)}),
   el('button',{textContent:'Reset band',onclick:()=>{for(let i=o;i<o+4;i++)wsEditF(ch,i,PD[i].def,true);changed();}})));
  const ed=$('ed'),mobileOverview=v804MobileOverview();v804RenderedMobileOverview=mobileOverview;
@@ -5024,8 +5174,8 @@ function render(){
  ed.setAttribute('data-v66-module',String(editorTab));
  if(mobileOverview)ed.replaceChildren(...v801CrossoverView(true));
  else if(tab===0){
-  ed.replaceChildren(chHead('PEQ 15 band',PEQ_ON),el('table',{},el('tr',{},...['Band','Tipe','Freq (Hz)','Gain (dB)','Q'].map(t=>el('th',{textContent:t}))),
-   ...[...Array(15).keys()].map(b=>el('tr',{},el('td',{textContent:b+1}),...[0,1,2,3].map(k=>el('td',{},control(6+b*4+k)))))));
+  ed.replaceChildren(chHead('PEQ 15 band',PEQ_ON),el('div',{className:'v960-table-count',id:'v960TableCount',textContent:v960CountText(ch)}),el('table',{},el('tr',{},...['Band','Tipe','Freq (Hz)','Gain (dB)','Q'].map(t=>el('th',{textContent:t}))),
+   ...[...Array(15).keys()].map(b=>el('tr',{},el('td',{},v960BandSwitch(ch,b,'v960RowBand'+b,v63BandName(b))),...[0,1,2,3].map(k=>el('td',{},control(6+b*4+k)))))));
  }else if(tab===5)ed.replaceChildren(...presetView());
  else if(tab===6)ed.replaceChildren(...phaseView());
  else if(tab===7)ed.replaceChildren(...mView());
@@ -5197,11 +5347,11 @@ const sget=k=>{if(sessionOnly.has(k))return mem[k]??null;try{return localStorage
 const sset=(k,v)=>{mem[k]=String(v);try{localStorage.setItem('dlms.'+k,v);sessionOnly.delete(k);return true;}catch(e){storageWarning=true;sessionOnly.add(k);return false;}};
 let slot=0,armed=null,msg='',msgUntil=0,presetTone='info',presetTimer=0;
 const used=n=>sget('q'+n)!==null||sget('p'+n)!==null;
-const snap=()=>({schema:'dlms-118-matrix-dynamics-phase-advanced-v4',compLink:compLink.slice(),advanced:advancedSettings.map(canonicalAdvanced),phase:phaseSettings.map(v=>({...v})),dynamics:dynamics.map(d=>({...d})),cfg:cfg.map(v=>v.slice()),routing:routing.map(row=>row.map(x=>({...x})))});
+const snap=()=>({schema:'dlms-118-matrix-dynamics-phase-advanced-peq-v5',peqBands:peqBands.map(row=>row.slice()),compLink:compLink.slice(),advanced:advancedSettings.map(canonicalAdvanced),phase:phaseSettings.map(v=>({...v})),dynamics:dynamics.map(d=>({...d})),cfg:cfg.map(v=>v.slice()),routing:routing.map(row=>row.map(x=>({...x})))});
 const sdel=k=>{mem[k]=null;try{localStorage.removeItem('dlms.'+k);sessionOnly.delete(k);return true;}catch(e){storageWarning=true;sessionOnly.add(k);return false;}};
 const pname=n=>sget('n'+n)||'';
 const presetLabel=n=>'P'+(n+1)+(pname(n)?' — '+pname(n):'');
-const presetKey=v=>JSON.stringify([v.cfg,v.routing,v.dynamics,v.phase,v.advanced,v.compLink]);
+const presetKey=v=>JSON.stringify([v.cfg,v.routing,v.dynamics,v.phase,v.advanced,v.compLink,v960ValidateMask(v)]);
 const flat=JSON.stringify(validatedPreset(snap())),flatKey=presetKey(JSON.parse(flat));
 let active=-1,activeNamed='',activeKey='',before=flat,delArm=-1;
 function activateQuick(n){active=n;activeNamed='';activeKey=presetKey(snap());slot=n;}
@@ -5279,13 +5429,13 @@ function presetView(){
 }
 function normalizePreset(s){
  if(!s||!Array.isArray(s.cfg)||s.cfg.length!==4||s.cfg.some(v=>!Array.isArray(v)||v.length!==NP))throw Error('Format preset tidak valid: harus 4 × 118 parameter');
- const schemas=['dlms-118','dlms-118-matrix-v1','dlms-118-matrix-dynamics-v1','dlms-118-matrix-dynamics-phase-v1','dlms-118-matrix-dynamics-phase-advanced-v2','dlms-118-matrix-dynamics-phase-advanced-v4'];
+ const schemas=['dlms-118','dlms-118-matrix-v1','dlms-118-matrix-dynamics-v1','dlms-118-matrix-dynamics-phase-v1','dlms-118-matrix-dynamics-phase-advanced-v2','dlms-118-matrix-dynamics-phase-advanced-v4','dlms-118-matrix-dynamics-phase-advanced-peq-v5'];
  if(s.schema!==undefined&&!schemas.includes(s.schema))throw Error('Skema preset tidak dikenal; import ditolak');
  const ver=schemas.indexOf(s.schema);
  if(ver>=1&&s.routing===undefined||ver>=2&&s.dynamics===undefined||ver>=3&&s.phase===undefined||ver>=4&&s.advanced===undefined)throw Error('Data preset tidak lengkap untuk skema ini');
- if(ver===5&&(!Array.isArray(s.compLink)||!Array.isArray(s.advanced)||s.advanced.some(a=>!Array.isArray(a?.extra))))throw Error('Band Dynamic EQ V4 tidak lengkap');
+ if(ver>=5&&(!Array.isArray(s.compLink)||!Array.isArray(s.advanced)||s.advanced.some(a=>!Array.isArray(a?.extra))))throw Error('Band Dynamic EQ V4 tidak lengkap');
  const next=s.cfg.map((a,c)=>{
-  if(a.length!==NP||a.some((x,p)=>typeof x!=='number'||!Number.isFinite(x)||(ver===5&&(x<PD[p].mn-1e-9||x>PD[p].mx+1e-9))))throw Error('Parameter preset rusak atau di luar batas');
+  if(a.length!==NP||a.some((x,p)=>typeof x!=='number'||!Number.isFinite(x)||(ver>=5&&(x<PD[p].mn-1e-9||x>PD[p].mx+1e-9))))throw Error('Parameter preset rusak atau di luar batas');
   const b=PD.map((d,p)=>fix(p,a[p]===undefined?(p===0?c%2:d.def):a[p]));
   if(s.inp||s.omute)b[MUTE]=+(c<2?!!s.omute?.[c]:!!s.inp?.[c-2]?.m);
   b[66]=Math.min(b[66],c<2?150:50);return b;
@@ -5309,11 +5459,11 @@ function validatedPreset(s){
  }
  for(let c=0;c<2;c++){const a=routes[c];next[c][0]=a[0].on&&!a[1].on?0:a[1].on&&!a[0].on?1:2;}
  const links=s.compLink??[false,false];if(!Array.isArray(links)||links.length!==2||links.some(v=>typeof v!=='boolean'))throw Error('Stereo link preset rusak');
- return {schema:'dlms-118-matrix-dynamics-phase-advanced-v4',compLink:links.slice(),advanced:nextAdvanced,cfg:next,phase:nextPhase,dynamics:nextDynamics,routing:routes};
+ return {schema:'dlms-118-matrix-dynamics-phase-advanced-peq-v5',peqBands:v960ValidateMask(s),compLink:links.slice(),advanced:nextAdvanced,cfg:next,phase:nextPhase,dynamics:nextDynamics,routing:routes};
 }
 function apply(s){
  const v=validatedPreset(s);if(running&&(JSON.stringify(v.advanced)!==JSON.stringify(advancedSettings)||JSON.stringify(v.compLink)!==JSON.stringify(compLink)))throw Error("STOP sebelum mengubah gate/dynamic EQ atau stereo compressor link.");mCancel("Preset berubah.");for(let c=0;c<4;c++)cfg[c].splice(0,NP,...v.cfg[c]);
- phaseSettings=v.phase;advancedSettings=v.advanced;compLink=v.compLink;firCache.clear();dynamics=v.dynamics;routing=v.routing;curveCache.clear();wsRecord();
+ peqBands=v.peqBands;phaseSettings=v.phase;advancedSettings=v.advanced;compLink=v.compLink;firCache.clear();dynamics=v.dynamics;routing=v.routing;curveCache.clear();wsRecord();
 }
 function save(n){pProfileBefore=null;if(active<0)before=JSON.stringify(snap());const ok=sset('q'+n,JSON.stringify(snap())),last=sset('lastq',n);activateQuick(n);say(presetLabel(n)+(ok?' berhasil disimpan.':' tersimpan di sesi ini saja; ekspor JSON untuk backup.')+(!last&&ok?' Status aktif tidak tersimpan untuk restart.':''),ok&&last?'ok':'warn',ok&&last?'Save berhasil':'Save dengan peringatan');}
 function load(n){
@@ -5357,7 +5507,7 @@ function loadNames(){try{const a=JSON.parse(sget('names'));DEF.forEach((d,c)=>NM
 const WS_MAX=48,WS_AB={A:null,B:null};
 let wsABDiff="",wsReady=false,wsRestoring=false,wsHistory=[],wsIndex=-1,wsLastGroup='',wsLastTime=0,wsClipboard=null,wsPasteArm=null;
 // Mute is a safety control, never restored by history, paste or A/B.
-function wsKey(s){return JSON.stringify([s.cfg.map(v=>v.map((x,p)=>p===MUTE?0:x)),s.routing,s.dynamics,s.phase,s.advanced,s.compLink]);}
+function wsKey(s){return JSON.stringify([s.cfg.map(v=>v.map((x,p)=>p===MUTE?0:x)),s.routing,s.dynamics,s.phase,s.advanced,s.compLink,v960ValidateMask(s)]);}
 function wsEntry(){const data=snap();return {data,key:wsKey(data)};}
 function wsInit(){wsHistory=[wsEntry()];wsIndex=0;wsLastGroup='';wsLastTime=0;wsReady=true;wsRefresh();}
 function wsRecord(group=""){
@@ -5381,7 +5531,7 @@ function wsSetLink(pair,mode){
 }
 function wsCopy(c=ch,scope=$('wsCopyScope').value){
  if(![0,1,2,3].includes(c)||!['eq','dsp'].includes(scope))return false;
- const s=snap();wsClipboard={c,scope,cfg:s.cfg[c].slice(),dynamics:{...s.dynamics[c]},phase:{...s.phase[c]},advanced:canonicalAdvanced(s.advanced[c])};wsPasteArm=null;
+ const s=snap();wsClipboard={c,scope,cfg:s.cfg[c].slice(),peqBands:s.peqBands[c].slice(),dynamics:{...s.dynamics[c]},phase:{...s.phase[c]},advanced:canonicalAdvanced(s.advanced[c])};wsPasteArm=null;
  wsStatus('Disalin: '+NM[c]+' · '+(scope==='eq'?'PEQ + GEQ':'Processing DSP')+'. Audio tidak berubah.');wsRefresh();return true;
 }
 function wsPasteAllowed(c){
@@ -5394,6 +5544,7 @@ function wsPaste(c=ch){
   wsPasteArm={c,key,clip};wsStatus('Konfirmasi paste '+NM[clip.c]+' → '+NM[c]+'. '+(clip.scope==='dsp'?'Termasuk crossover, delay, gain, limiter, compressor, FIR dan phase. ':'PEQ + GEQ saja. ')+'Routing dan mute tujuan tetap.',true);wsRefresh();return false;
  }
  for(let p=1;p<NP;p++)if(p!==MUTE&&(clip.scope==='dsp'||wsEqParam(p)))target.cfg[c][p]=clip.cfg[p];
+ target.peqBands[c]=clip.peqBands.slice();
  if(clip.scope==='dsp'){target.dynamics[c]={...clip.dynamics};target.phase[c]={...clip.phase};target.advanced[c]=canonicalAdvanced(clip.advanced);}
  wsPasteArm=null;return wsRecall(target,'Paste '+NM[clip.c]+' → '+NM[c]+' berhasil.',true);
 }
@@ -5431,6 +5582,7 @@ function wsDiff(a,b){
   if(JSON.stringify(x.dynamics[c])!==JSON.stringify(y.dynamics[c]))count++;
   if(JSON.stringify(x.phase[c])!==JSON.stringify(y.phase[c]))count++;
   if(JSON.stringify(x.advanced[c])!==JSON.stringify(y.advanced[c]))count++;
+  for(let b=0;b<15;b++)if(x.peqBands[c][b]!==y.peqBands[c][b])count++;
  }
  for(let c=0;c<2;c++){if(a.data.compLink[c]!==b.data.compLink[c])count++;for(let i=0;i<2;i++)if(JSON.stringify(a.data.routing[c][i])!==JSON.stringify(b.data.routing[c][i]))count++;}
  return count+' perbedaan parameter/grup';
@@ -5444,7 +5596,8 @@ function fwExportProfile(s=snap()){
   if(p.taps>257)throw Error(NM[c]+': FIR '+p.taps+' tidak tersedia di ESP32 V3.0. Pilih 65/129/257 secara manual.');
   const route=c<2?q.routing[c]:[{on:c===2,db:0},{on:c===3,db:0}];
   const round=(v,step)=>Number((Math.round(v/step)*step).toFixed(4));
-  const row=r.slice().concat([+route[0].on,round(route[0].db,.01),+route[1].on,round(route[1].db,.01),d.mode,round(d.look,.1),round(d.rms,.1),d.detector,+p.on,[65,129,257].indexOf(p.taps),round(p.low,.1),round(p.mid,.1),round(p.high,.1),Math.round(p.loHz),Math.round(p.hiHz),+p.apOn,Math.round(p.apHz),round(p.apQ,.01)]);
+  const effective=r.slice();for(let b=0;b<15;b++)if(!q.peqBands[c][b])effective[8+4*b]=0;
+  const row=effective.concat([+route[0].on,round(route[0].db,.01),+route[1].on,round(route[1].db,.01),d.mode,round(d.look,.1),round(d.rms,.1),d.detector,+p.on,[65,129,257].indexOf(p.taps),round(p.low,.1),round(p.mid,.1),round(p.high,.1),Math.round(p.loHz),Math.round(p.hiHz),+p.apOn,Math.round(p.apHz),round(p.apQ,.01)]);
   if(row.length!==136||row.some(v=>!Number.isFinite(v)))throw Error('Profil parameter tidak valid');
   return row;
  });

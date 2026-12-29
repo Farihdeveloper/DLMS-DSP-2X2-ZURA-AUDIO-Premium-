@@ -1,7 +1,7 @@
 // Version-coherent shell: install only a complete, matching release.
 // Keep a playing document alive; activating a worker never reloads a page.
-const RELEASE='V9.5.0',prefix='zura-dlms-'+self.registration.scope+'-';
-const CACHE=prefix+'v9.5.0-intelligent-v950';
+const RELEASE='V9.6.3',prefix='zura-dlms-'+self.registration.scope+'-';
+const CACHE=prefix+'v9.6.3-rta-color-v963';
 const FILES=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const scope=new URL(self.registration.scope),NAV_TIMEOUT=4500;
 async function installRelease(){
