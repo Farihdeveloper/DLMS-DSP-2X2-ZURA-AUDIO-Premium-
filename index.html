@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><link rel="manifest" href="./manifest.webmanifest"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.7.0 • Unified Settings Management</title>
+<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.7.2 • Unified Metering</title>
 <meta name="theme-color" content="#101216">
 <meta name="claude:search" content="Simulator DLMS 2x2 di browser. Fader gain dan LED meter dBFS input serta output, PEQ 15 band yang bisa digeser di spektrum, EQ 31 band, compressor, routing input, crossover, delay, limiter, FIR EQ, phase analyzer, measurement, Auto EQ, dan preset.">
 <style>
@@ -239,7 +239,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 <div id="presetToast" class="preset-toast" hidden><div><strong id="presetToastTitle"></strong><div id="presetToastText" role="status" aria-live="polite" aria-atomic="true"></div></div><button id="presetToastClose" aria-label="Tutup notifikasi preset">×</button></div>
 <div class="wrap">
 <header class="row">
- <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.7.0</small></div>
+ <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.7.2</small></div>
  <div class="row" id="pre"></div>
  <div class="v3-toolbar"><label>Workspace <select id="v3Mode" aria-label="Mode workspace"><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label><button id="tuneLock" aria-pressed="false" title="Kunci kontrol tuning; transport tetap tersedia">LOCK TUNING</button></div>
  <span id="presetState" class="preset-state" role="status">FLAT / DEFAULT</span>
@@ -278,7 +278,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
  <div id="v7MixPanel" hidden>
   <div class="v7-input-grid"><label>Pemetaan file <select id="v7FileMap"><option value="auto">Stereo</option><option value="mono1">Mono → IN 1 saja</option><option value="mono2">Mono → IN 2 saja</option></select></label><label>Trim file (dB) <input id="v7FileTrim" type="number" min="-60" max="12" step="0.1" value="0"></label><button id="v7FileToggle" type="button" disabled>PLAY FILE</button><span class="mut">Pad mix −6.1 dB per sumber. L/R dari dua sumber dijumlah sebelum DSP 2×2.</span></div>
  </div>
- <div id="v7LineMeter" class="mut v7-meter-info">Input sebelum trim: — | Bus DSP sebelum filter: —</div>
+ <div id="v7LineMeter" class="mut v7-meter-info" title="Line L/R snapshot sebelum trim dan bus DSP sebelum filter. Merah = dekat full scale, bukan bukti clipping ADC."><span class="v972-line-row">Line L/R sebelum trim: <span id="v972LineL">—</span> / <span id="v972LineR">—</span></span><span class="v972-line-row">Bus IN 1/2: <span id="v972BusL">—</span> / <span id="v972BusR">—</span></span></div>
  <div id="lineInfo" class="mut" role="status">Pilih Line-In / USB audio interface di sistem, lalu klik MULAI SUARA.</div>
  <div class="mut">Gunakan input line yang benar, volume rendah. Matikan monitoring langsung/Listen to this device dan hindari loopback output atau mikrofon ke speaker.</div>
 </div>
@@ -462,7 +462,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
   .strip input{width:100%;text-align:center;padding:3px 0;min-width:0}
   .lv{font:700 11px monospace;background:#06080c;border-radius:4px;padding:3px 0;width:100%;text-align:center}
   </style>
-  <div class="card v61-mixer-card"><div class="channel-toolbar"><h3 style="margin:0">FADER BANK</h3><span class="meter-scale-label mut">Gain: dB · Level: dBFS</span><button id="resetPeak" title="Reset peak hold dan lampu clip, bukan counter DSP">RESET PEAK</button></div><div class="mixer" id="mixer"></div>
+  <div class="card v61-mixer-card"><div class="channel-toolbar"><h3 style="margin:0">FADER BANK</h3><span class="meter-scale-label mut">Kiri: GAIN dB · Kanan: LEVEL dBFS</span><button id="resetPeak" title="Reset peak hold dan lampu clip, bukan counter DSP">RESET PEAK</button></div><div class="mixer" id="mixer"></div>
    </div><div class="card v61-routing-card"><h3>Routing matrix 2×2</h3><div id="route"></div><details class="v61-guide"><summary>Info routing &amp; meter</summary>
    <div class="mut" style="margin-top:5px">Atur setiap jalur ON/OFF dan level −60 hingga 0 dB secara mandiri. Dua jalur 0 dB dapat menambah level hingga +6 dB; periksa meter dan limiter.</div>
    <div class="mut" style="margin-top:6px">Fader tetap gain dB (0 = unity). Meter: PK/HOLD setelah limiter sebelum hard clip; RMS dari sampel output (OUT setelah hard clip, IN sebelum matrix); HR pra-limiter. 0 dBFS = full scale. Skala kiri = gain fader; skala kanan (jika ruang cukup) = level sinyal.</div></details></div>
@@ -1330,6 +1330,38 @@ button[data-v802-state]:focus-visible,button[data-v802-select]:focus-visible{out
 }
 </style>
 
+<style id="v972-unified-meter">
+:root{--v972-off:#8499a5;--v972-green:#62df4d;--v972-blue:#24b8ff;--v972-yellow:#ffce36;--v972-orange:#ff9239;--v972-red:#ff5045}
+[data-v972-zone="off"]{--v972-level:var(--v972-off)}
+[data-v972-zone="blue"]{--v972-level:var(--v972-blue)}
+[data-v972-zone="green"]{--v972-level:var(--v972-green)}
+[data-v972-zone="yellow"]{--v972-level:var(--v972-yellow)}
+[data-v972-zone="orange"]{--v972-level:var(--v972-orange)}
+[data-v972-zone="red"]{--v972-level:var(--v972-red)}
+[data-v972-role="text"]{color:var(--v972-level,var(--v972-off))!important}
+/* Use ordinary color stops; clamp short fills so the tip still reads as a tip. */
+.v66-dual-track .v66-signal-rail i[data-v972-role="bar"],.hb i[data-v972-role="bar"]{
+ background:linear-gradient(to right,var(--v972-green) 0%,var(--v972-green) max(0%,calc(100% - 5px)),var(--v972-level,var(--v972-green)) max(0%,calc(100% - 5px)),var(--v972-level,var(--v972-green)) 100%);
+}
+.v66-dual-track .v66-signal-rail i[data-v972-zone="off"],.hb i[data-v972-zone="off"]{background:transparent}
+#v7LineMeter .v972-line-row{display:block;white-space:normal}
+</style>
+<style id="v971-dynamic-meter">
+.strip .led.v971-meter{width:22px;flex:0 0 22px;gap:1px;padding:0 1px;box-sizing:border-box;border-radius:4px;background:#09151b;outline:none;overflow:visible}
+.strip .led.v971-meter>i{width:100%;max-width:none;min-width:0;aspect-ratio:auto;flex:1 1 0;min-height:0;border:0;border-radius:999px;background:#293a36;box-shadow:inset 0 0 0 1px #3b514a;box-sizing:border-box;transition:none}
+.strip .led.v971-meter>i[data-zone="off"]{background:#293a36;box-shadow:inset 0 0 0 1px #3b514a}
+.strip .led.v971-meter>i[data-zone="green"]{background:var(--v972-green);box-shadow:0 0 3px #62df4d35}
+.strip .led.v971-meter>i[data-zone="blue"]{background:var(--v972-blue);box-shadow:0 0 3px #24b8ff48}
+.strip .led.v971-meter>i[data-zone="yellow"]{background:var(--v972-yellow);box-shadow:0 0 3px #ffce3648}
+.strip .led.v971-meter>i[data-zone="orange"]{background:var(--v972-orange);box-shadow:0 0 3px #ff923948}
+.strip .led.v971-meter>i[data-zone="red"]{background:var(--v972-red);box-shadow:0 0 3px #ff504548}
+.strip .led.v971-meter>i[data-peak="true"]{opacity:.92;box-shadow:inset 0 0 0 1px #effaff88}
+.strip .led.v971-meter::after{display:none}
+.strip .led.v971-meter .v971-limit-mark{left:-4px;right:auto;width:3px;height:2px;margin-bottom:-1px;box-shadow:none;border-radius:1px}
+@container (max-width:115px){.strip .led.v971-meter{width:16px;flex-basis:16px}.strip .col{gap:2px;padding-inline:1px}}
+@container (min-width:116px) and (max-width:145px){.strip .led.v971-meter{width:18px;flex-basis:18px}.strip .col{gap:3px;padding-inline:2px}}
+@container (min-width:200px){.strip .led.v971-meter{width:25px;flex-basis:25px}}
+</style>
 <script id="dsp-src">
 // Browser DSP engine; 118 base parameters retained; optional advanced dynamics packet.
 // Normalized audio: 1.0 = digital full scale (+12 dB on original ZURA meter).
@@ -2381,16 +2413,15 @@ function v7RefreshSourceControls(){
 }
 function v7InputMeter(){
  const e=$('v7LineMeter');if(!e||!$('linePanel')||$('linePanel').hidden||document.hidden||!v668Visible('v7LineMeter',e))return;
- const fmt=x=>Number.isFinite(x)&&x>0?(20*Math.log10(x)).toFixed(1):'−∞';
- if(!running||!v7LineGraph){v5Text(e,'Input sebelum trim: — | Bus DSP sebelum filter: —');return;}
+ const read=(id,value)=>{const node=$(id),db=v972Db(value);v5Text(node,formatMeter(db)+(db!==null?' dBFS':''));v972Mark(node,db);};
+ if(!running||!v7LineGraph){for(const id of ['v972LineL','v972LineR','v972BusL','v972BusR'])read(id,null);return;}
  const raw=v7LineGraph.meters.map(({node,data})=>{
   if(typeof node.getFloatTimeDomainData!=='function')return null;
   node.getFloatTimeDomainData(data);let p=0;for(const x of data)if(Number.isFinite(x))p=Math.max(p,Math.abs(x));return p;
  });
  const m=v664DynWindow,ok=m&&m.testRev===sourceRevision&&performance.now()-v66TelemetryAt<600;
  const bus=ok?[m.raw?.[2],m.raw?.[3]]:[null,null];
- const label=(xs)=>xs.map(x=>x===null||x===undefined?'—':fmt(x)+' dBFS'+(x>=.999?' !':'')).join(' / ');
- v5Text(e,'Line L/R (cuplikan): '+label(raw)+' | Bus IN 1/2: '+label(bus)+' • ! mendekati FS, bukan bukti clip ADC');
+ read('v972LineL',raw[0]);read('v972LineR',raw[1]);read('v972BusL',bus[0]);read('v972BusR',bus[1]);
 }
 
 let recoveryReason='',lastProgressFrames=0,sentNode=null,sentPacketKey='',sentTestKey='',localRejected=0,sourceRevision=0,requestedRate=48000,fallbackFrames=2048,fftFrames=8192;
@@ -2479,7 +2510,7 @@ async function v434WaitConfig(own,ownNode,epoch){
 }
 function v4SourceState(t){v4Source=t;$('v4Source').textContent=t;}
 function v4SourceFault(t){v434CancelStart();if(v7HasLine($('kind').value)){running=false;setOutputGate(true);v669StopLine();}v4SourceState(t);healthEvent('SOURCE',t);running=false;setOutputGate(true);if(v7HasFile($('kind').value))unloadFile();clearMeters();flushSend();const k=fileEpoch,c=captureEpoch;setRun(false,$('kind').value==='tab'?c:null,v7HasFile($('kind').value)?k:null).catch(e=>notice('Gagal stop: '+e.message,'warn'));notice(t+' — pilih sumber dan mulai manual.','warn');}
-const zz=v=>[v,v,v,v],lvl={out:zz(0),gr:zz(1),cr:zz(0),ci:zz(0),co:zz(0),energy:zz(0),energyN:0,pre:zz(0)};
+const zz=v=>[v,v,v,v],lvl={out:zz(0),gr:zz(1),cr:zz(0),ci:zz(0),co:zz(0),energy:zz(0),energyN:0,pre:zz(0),over:zz(false)};
 const testMsg=()=>({kind:running?v669DspKind($('kind').value):'silent',rev:sourceRevision,freq:clamp(+$('freq').value||1000,20,20000),db:generatorDb($('testDb').value===''?NaN:Number($('testDb').value))});
 let healthEvents=[],healthCounts={},healthRenderKey='',testElapsed=0;
 function healthEvent(type,detail,delta=1){
@@ -2532,7 +2563,7 @@ function take(m){
   // Keep one report-window snapshot; never mix held UI meters with fresh DSP peaks.
   v664DynWindow=current?m:null;
   if(v664DynWindow){for(let i=0;i<2;i++)if(Number.isFinite(m.raw?.[i+2])&&m.raw[i+2]>1)v7BusWindows[i]++;
-   for(let i=0;i<4;i++)if(Number.isFinite(m.co?.[i])&&m.co[i]>1)v7PreWindows[i]++;}
+   for(let i=0;i<4;i++){const peak=v972Pre(m,i);if(Number.isFinite(peak)&&peak>1)v7PreWindows[i]++;}}
  }
  const count=(prev,next)=>Number.isSafeInteger(next)&&next>=0?Math.max(prev||0,next):prev||0;
  // Missing or reordered counters never erase a recorded fault/clip. Reset engine alone resets these totals.
@@ -2548,7 +2579,8 @@ function take(m){
  if(!fresh||!current)return;
  if(Number.isSafeInteger(m.energyN)&&m.energyN>0&&Array.isArray(m.energy)&&m.energy.length===4&&m.energy.every(v=>Number.isFinite(v)&&v>=0)){lvl.energyN+=m.energyN;for(let c=0;c<4;c++)lvl.energy[c]+=m.energy[c];}
  for(let c=0;c<4;c++){
-  if(Number.isFinite(m.co?.[c]))lvl.pre[c]=Math.max(lvl.pre[c],m.co[c]);
+  const pre=v972Pre(m,c);if(Number.isFinite(pre)&&pre>=0)lvl.pre[c]=Math.max(lvl.pre[c],pre);
+  if(c>=2&&[m.raw?.[c],m.gateIn?.[c],m.gateOut?.[c],m.ci?.[c],m.co?.[c],pre,m.out?.[c]].some(x=>Number.isFinite(x)&&x>1))lvl.over[c]=true;
   for(const k of ['out','ci','co'])if(Number.isFinite(m[k]?.[c]))lvl[k][c]=Math.max(lvl[k][c],m[k][c]);
   for(const k of ['gr','cr'])if(Number.isFinite(m[k]?.[c]))lvl[k][c]=Math.min(lvl[k][c],m[k][c]);
  }
@@ -2572,9 +2604,9 @@ function setOutputGate(instant=false){
 }
 function clearMeters(){
  v66TelemetryAt=0;v664DynWindow=null;v66PeakReset();stats.stage=null;stats.tp=zz(0);stats.rms=zz(0);
- for(const k of ['out','ci','co','cr','energy','pre'])lvl[k]=zz(0);lvl.energyN=0;lvl.gr=zz(1);
- for(const s of strips){s.shown=-100;s.rmsShown=0;s.preShown=0;s.holdPeak=0;s.clipUntil=0;s.hold=0;s.grv=0;s.grHold=0;s.cr=0;s.limiting=false;}
- for(let c=0;c<4;c++){hist[c].length=0;hold[c].i=hold[c].o=-100;hold[c].t=0;}
+ for(const k of ['out','ci','co','cr','energy','pre'])lvl[k]=zz(0);lvl.energyN=0;lvl.gr=zz(1);lvl.over=zz(false);
+ for(const s of strips){s.shown=-Infinity;s.rmsShown=0;s.preShown=0;s.holdPeak=0;s.clipUntil=0;s.hold=0;v971ResetTransient(s);s.grv=0;s.grHold=0;s.cr=0;s.limiting=false;}
+ for(let c=0;c<4;c++){hist[c].length=0;hold[c].i=hold[c].o=-Infinity;hold[c].t=0;}
 }
 function v850NewSource(){sourceRevision++;testElapsed=0;clearMeters();}
 function failEngine(reason){
@@ -2582,8 +2614,43 @@ function failEngine(reason){
  v434CancelStart();healthEvent('ENGINE_STOP',reason);recoveryReason=reason;running=false;setOutputGate(true);mCancel('Engine fault: '+reason);stopFile();stopTab();v669StopLine();clearMeters();flushSend();
  v434QueueSuspend();notice('Engine dihentikan: '+reason+'. RESET ENGINE lalu mulai manual.','warn');
 }
-function signalDb(v){return v>1e-8?20*Math.log10(v):-Infinity;}
-function formatMeter(v){return Number.isFinite(v)?v.toFixed(1):'−∞';}
+// V9.7.2: the one digital sample-level display reference. This is NOT FFT,
+// dBTP, gain, gain reduction, calibrated SPL or an analog clipping detector.
+function v972Db(amplitude){
+ if(typeof amplitude!=='number'||!Number.isFinite(amplitude)||amplitude<0)return null;
+ return amplitude===0?-Infinity:20*Math.log10(amplitude);
+}
+function v972Zone(db){
+ if(!Number.isFinite(db))return 'off';
+ return db< -24?'blue':db< -6?'green':db< -3?'yellow':db< -1?'orange':'red';
+}
+function v972Percent(db){return Number.isFinite(db)?clamp((db+72)/72*100,0,100):0;}
+function v972Format(db){
+ if(db===-Infinity)return '−∞';
+ if(!Number.isFinite(db))return '—';
+ // Display rounds to 0.1 dB; zone and clipping use unrounded telemetry.
+ return db.toFixed(1);
+}
+function v972Mark(e,db,role='text'){
+ if(!e)return;
+ v668Attr(e,'data-v972-role',role);v668Attr(e,'data-v972-zone',v972Zone(db));
+}
+function v972Bar(e,db){
+ if(!e)return;
+ v972Mark(e,db,'bar');v668Style(e,'width',v972Percent(db).toFixed(1)+'%');
+}
+function v972Pre(m,c){
+ // The real limiter input is aligned to its lookahead buffer. Legacy report
+ // fallback only if the meter field is absent, never on a valid zero.
+ const a=m?.limIn?.[c];return a===undefined?m?.co?.[c]:a;
+}
+function v972Worst(values){
+ let highest=-Infinity,valid=false;
+ for(const v of values)if(Number.isFinite(v)){valid=true;highest=Math.max(highest,v);}
+ return valid?highest:null;
+}
+function signalDb(v){return v972Db(v);}
+function formatMeter(v){return v972Format(v);}
 function refreshSeek(){
  const p=player,valid=v7HasFile($('kind').value)&&!!selectedFile&&!!p&&loadedFileURL===fileURL&&!!fileURL&&Number.isFinite(p.duration)&&p.duration>0;
  const time=t=>{const v=Math.max(0,Math.floor(t));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');};
@@ -2627,7 +2694,7 @@ function updateAudioInfo(){
  $('latencyDetail').textContent='Blok DSP: '+(stats.block?stats.block+' sampel / '+ms(stats.block/FS):'n/a')+' • Base: '+ms(lag)+' • Output browser: '+ms(outLag)+' • FFT: '+fftFrames+' / '+(FS/fftFrames).toFixed(2)+' Hz per bin';
  $('clipDetail').textContent='Output hard clip: '+stats.clips.toLocaleString('id-ID')+' sampel (kumulatif sejak reset; bukan true peak).';
  $('clipDetail').textContent+=' • OUT 1: '+(stats.clipChannels?.[0]??0)+' / OUT 2: '+(stats.clipChannels?.[1]??0);
- $('clipDetail').style.color=stats.clips?'#fbbf24':'';
+ $('clipDetail').style.color=stats.clips?'var(--v972-red)':'';
  if($('v7BusDetail'))v5Text($('v7BusDetail'),ctx?'Jendela >FS (sejak RESET): bus IN '+v7BusWindows.join(' / ')+' • pra-limiter IN/OUT '+[2,3,0,1].map(i=>v7PreWindows[i]).join(' / ')+' • level floating-point, bukan hard clip atau jumlah sampel.':'Bus DSP: belum ada pengamatan');
  $('guardDetail').textContent=recoveryReason?'DSP guard / engine: RESET REQUIRED • '+recoveryReason:'DSP guard: aktif • mute pada 256 frame fault berurutan; clipping dilaporkan, bukan proteksi daya speaker.';
  $('guardDetail').style.color=recoveryReason?'#fbbf24':'';
@@ -2641,7 +2708,7 @@ function updateAudioInfo(){
  $('dynDetail').textContent='Dynamics (IN + OUT): '+ms((ds[0]+ds[1])/FS)+' • TP melewati ceiling (estimasi): '+stats.tpOver;
  const fd=ctx?stats.firDelays:firPairDelays(params());
  const peaks=strips.filter(x=>!x.isIn).map(x=>signalDb(x.preShown));
- $('headroomDetail').textContent=peaks.every(x=>!Number.isFinite(x))?'—':peaks.map((v,i)=>NM[i]+' '+(Number.isFinite(v)?(-v).toFixed(1)+' dB':'—')).join(' / ');$('firDetail').textContent='FIR delay (IN + OUT): '+ms(fd[1]/FS)+' + '+ms(fd[0]/FS)+' = '+ms((fd[0]+fd[1])/FS)+' • belum termasuk dynamics, manual delay, I/O';
+ $('headroomDetail').textContent=peaks.every(x=>!Number.isFinite(x))?'—':peaks.map((v,i)=>NM[i]+' '+(Number.isFinite(v)?(-v).toFixed(1)+' dB':'—')).join(' / ');$('headroomDetail').title='Warna mengikuti headroom terkecil (peak pra-limiter tertinggi).';v972Mark($('headroomDetail'),v972Worst(peaks));$('firDetail').textContent='FIR delay (IN + OUT): '+ms(fd[1]/FS)+' + '+ms(fd[0]/FS)+' = '+ms((fd[0]+fd[1])/FS)+' • belum termasuk dynamics, manual delay, I/O';
  const dl=$('dynLive');if(dl)dl.textContent='Ceiling '+(cfg[ch][68]-12).toFixed(1)+' dBFS • '+(dynamics[ch].mode===2&&cfg[ch][74]?'Peak 4×: '+db(stats.tp[ch])+' dBTP est. • ':dynamics[ch].mode===3&&cfg[ch][74]?'RMS detector: '+db(stats.rms[ch])+' dBFS • ':'')+'Delay tambahan kanal: '+ms(ds[ch<2?0:1]/FS)+' • GR '+(S(ch).grv||0).toFixed(1)+' dB';
 
  if(stale)$('health').style.color='#fbbf24';else $('health').style.color='';
@@ -3204,17 +3271,17 @@ if($('v7SelfTest'))$('v7SelfTest').onclick=()=>{try{const r=v7DigitalSelfTest();
 
 /* ---------- strip input/output ---------- */
 const pos=db=>clamp((db+60)/72,0,1)*100;
-$('resetPeak').onclick=()=>{lvl.out=zz(0);for(const s of strips){s.holdPeak=0;s.clipUntil=0;}};
+$('resetPeak').onclick=()=>{lvl.out=zz(0);lvl.over=zz(false);for(const s of strips){s.holdPeak=0;s.clipUntil=0;v971ResetTransient(s);}};
 $('expandGraph').onclick=()=>{const e=$('eqCard'),b=$('expandGraph'),on=b.textContent!=='NORMAL';e.classList.toggle('expanded',on);b.textContent=on?'NORMAL':'PERBESAR';b.setAttribute('aria-pressed',String(on));v970Expanded=on;v970SaveVisual();};
 const strips=['IN 1','IN 2','OUT 1','OUT 2'].map((name,i)=>{
  const title=el('input',{className:'nm',value:name,maxLength:12,title:'Klik untuk mengubah nama',ariaLabel:'Nama '+name});
  const c=ORD[i],isIn=i<2;
  const get=()=>cfg[c][67];
  const set=v=>{v=fix(67,Number.isFinite(v)?v:cfg[c][67]);const touched=cfg[c][67]!==v||!cfg[c][73];wsEditF(c,67,v);wsEditF(c,73,1,touched);changed("gain:"+c);};
- const clip=el('div',{className:'clip',textContent:'CLIP'});
+ const clip=el('div',{className:'clip',textContent:isIn?'OVER':'CLIP',title:isIn?'Level bus/input digital di atas full scale; bukan bukti clipping ADC fisik.':'Hard clip digital OUT (> 0 dBFS sebelum clamp).'});
  const mute=el('button',{className:'mute',textContent:'MUTE',onclick:()=>{cfg[c][MUTE]=cfg[c][MUTE]?0:1;changed();}});
- const scale=el('div',{className:'scale',title:'Skala gain fader (dB), bukan level sinyal.'});
- const levelScale=el('div',{className:'scale level-scale',title:'Skala peak meter (dBFS).'});
+ const scale=el('div',{className:'scale',title:'KIRI · gain relatif dB; 0 = unity, bukan 0 dBFS.'});
+ const levelScale=el('div',{className:'scale level-scale',title:'KANAN · level sinyal dBFS (0 = full scale).'});
  [0,-12,-24,-36,-48,-60,-72].forEach(d=>{const s=el('span',{textContent:d});s.style.bottom=pos(d+12)+'%';levelScale.append(s);});
  [12,6,0,-6,-12,-24,-36,-48,-60].forEach(d=>{const s=el('span',{textContent:d>0?'+'+d:d});s.style.bottom=pos(d)+'%';scale.append(s);});
  const knob=el('div',{className:'knob'}),fader=el('div',{className:'fader',tabIndex:0},knob);
@@ -3230,20 +3297,20 @@ const strips=['IN 1','IN 2','OUT 1','OUT 2'].map((name,i)=>{
  };
  fader.onpointerup=fader.onpointercancel=fader.onlostpointercapture=()=>{gesture=null;};
  fader.onkeydown=e=>{const s={ArrowUp:.1,ArrowDown:-.1}[e.key];if(s){e.preventDefault();pick(c);set(get()+s);}else if(e.key==='Enter'){pick(c);}};
- const leds=[...Array(36)].map((_,n)=>{const e=el('i'),zone=n>=35?'red':n>=30?'amber':'green';e.setAttribute('data-zone',zone);e.setAttribute('data-lit','false');e.style.background=zone==='red'?'#482a2e':zone==='amber'?'#403824':'#233b30';return e;});
+ const leds=[...Array(36)].map(()=>{const e=el('i');e.setAttribute('data-zone','off');e.setAttribute('data-lit','false');e.setAttribute('data-peak','false');return e;});
  const num=el('input',{type:'number',min:-60,max:12,step:.1,ariaLabel:'Gain '+name+' dB',onchange:()=>{set(num.value===''?get():+num.value);num.value=get();}});
- const lv=el('div',{className:'lv'}),rmsRead=el('div',{className:'rms-read',textContent:'RMS —'}),holdRead=el('div',{className:'hold-read',textContent:'HOLD —'}),headRead=el('div',{className:'headroom-read',textContent:'HR —'}),peakdot=el('b',{className:'peakdot'}),gr=el('div',{className:'mut',textContent:'GR 0.0'});peakdot.hidden=true;
- const lim=el('div',{className:'lim',textContent:'LIMIT'}),mark=el('b');mark.hidden=true;
+ const lv=el('div',{className:'lv',title:'Peak sample output DSP sebelum clamp; bukan gain fader atau dBTP.'}),rmsRead=el('div',{className:'rms-read',textContent:'RMS —'}),holdRead=el('div',{className:'hold-read',textContent:'HOLD —'}),headRead=el('div',{className:'headroom-read',textContent:'HR —',title:'Headroom = −peak input limiter (dB); warna berdasarkan dBFS aktual.'}),gr=el('div',{className:'mut',textContent:'GR 0.0'});
+ const lim=el('div',{className:'lim',textContent:'LIMIT'}),mark=el('b',{className:'v971-limit-mark'});mark.hidden=true;
  const cmp=el('div',{className:'cmp',textContent:'COMP'});
  const inv=el('button',{className:'inv',textContent:'Ø NOR',ariaLabel:'Polaritas '+name,onclick:()=>v66TogglePolarity(c)});
  const selectCh=el('button',{className:'v61-select',textContent:'SELECT · '+name,ariaLabel:'Pilih channel '+name,onclick:()=>pick(c)});selectCh.setAttribute('aria-pressed','false');
- const root=el('div',{className:'strip',tabIndex:0},title,selectCh,el('div',{className:'v61-lamps'},clip,lim,cmp),el('div',{className:'v61-switches'},mute,inv),el('div',{className:'col'},scale,fader,el('div',{className:'led',title:'Meter sinyal digital, −72 hingga 0 dBFS. Garis ungu: threshold limiter. Garis putih: peak hold.'},...leds,mark,peakdot),levelScale),el('div',{className:'v62-gain'},el('span',{textContent:'GAIN dB'}),num),el('div',{className:'v62-readouts'},lv,rmsRead,holdRead,headRead,gr));
+ const root=el('div',{className:'strip',tabIndex:0},title,selectCh,el('div',{className:'v61-lamps'},clip,lim,cmp),el('div',{className:'v61-switches'},mute,inv),el('div',{className:'col'},scale,fader,el('div',{className:'led v971-meter',title:'Meter −72…0 dBFS; badan hijau, tip sesuai level, kapsul terpisah peak hold 300 ms; titik ungu di sisi: threshold limiter.'},...leds,mark),levelScale),el('div',{className:'v62-gain'},el('span',{textContent:'GAIN dB'}),num),el('div',{className:'v62-readouts'},lv,rmsRead,holdRead,headRead,gr));
  root.setAttribute('role','group');root.setAttribute('aria-label','Channel '+name);root.onpointerdown=()=>pick(c);root.onclick=()=>pick(c);root.onfocusin=()=>pick(c);root.onkeydown=e=>{if(e.target===root&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(c);}};root.style.borderTopColor=['#22d3ee','#f472b6','#a3e635','#fbbf24'][c];
  $('mixer').append(root);
  title.onchange=()=>setName(c,title.value);title.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')title.blur();};
- return {title,selectCh,inv,txt:0,cmp,cr:0,lim,mark,i,c,isIn,get,root,knob,fader,leds,num,lv,rmsRead,holdRead,headRead,peakdot,gr,clip,mute,shown:-100,hold:0,grv:0,grHold:0,clipUntil:0,holdPeak:0,rmsShown:0,preShown:0};
+ return {title,selectCh,inv,txt:0,cmp,cr:0,lim,mark,i,c,isIn,get,root,knob,fader,leds,num,lv,rmsRead,holdRead,headRead,gr,clip,mute,shown:-Infinity,hold:0,grv:0,grHold:0,clipUntil:0,holdPeak:0,rmsShown:0,preShown:0,v971Peak:-Infinity,v971PeakUntil:0};
 });
-// V9.7.0: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
+// V9.7.2: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
 
 const v668Surfaces=new Map(),v668Visibility=new WeakMap();
 let v668Observer=null;
@@ -3262,6 +3329,43 @@ function v668Attr(e,k,v){v=String(v);if(typeof e.getAttribute!=='function'||e.ge
 function v668Style(e,k,v){if(e.style[k]!==v)e.style[k]=v;}
 let last=performance.now();
 function v5Text(e,v){if(e.textContent!==v)e.textContent=v;}
+// Fader Bank only: physical dBFS measured by the same DSP telemetry.
+// The moving peak is distinct from the numeric, manually reset session HOLD.
+const V971_HOLD_MS=300,V971_BODY_HOLD_MS=50,V971_BODY_DECAY=60,V971_PEAK_DECAY=24;
+function v971TipZone(db){
+ return v972Zone(db);
+}
+function v971Count(db){return Math.max(0,Math.ceil(v972Percent(db)*.36-1e-10));}
+function v971ResetTransient(s){s.v971Peak=-Infinity;s.v971PeakUntil=0;}
+function v971Step(s,raw,now,dt,active){
+ if(!active){s.shown=-Infinity;s.hold=0;v971ResetTransient(s);return;}
+ const db=Number.isFinite(raw)?raw:-Infinity;
+ // Small grace period bridges 60 Hz DSP reports; fallback may report less often.
+ if(db>=s.shown){s.shown=db;s.hold=now+V971_BODY_HOLD_MS;}
+ else if(now>s.hold){s.shown=Math.max(db,s.shown-V971_BODY_DECAY*Math.min(dt,(now-s.hold)/1000));if(s.shown< -120&&!Number.isFinite(db))s.shown=-Infinity;}
+ const peak=Math.min(0,db);
+ if(peak> -72&&peak>=s.v971Peak){s.v971Peak=peak;s.v971PeakUntil=now+V971_HOLD_MS;}
+ else if(Number.isFinite(s.v971Peak)&&now>s.v971PeakUntil){
+  s.v971Peak=Math.max(peak,s.v971Peak-V971_PEAK_DECAY*Math.min(dt,(now-s.v971PeakUntil)/1000));
+  if(s.v971Peak<=-72)v971ResetTransient(s);
+ }
+}
+function v971Paint(s){
+ const count=v971Count(s.shown),tip=count-1,peakCount=v971Count(s.v971Peak),peak=peakCount>count?peakCount-1:-1;
+ const tipZone=count?v971TipZone(s.shown):'off',peakZone=peak>=0?v971TipZone(s.v971Peak):'off';
+ // Cache the requested presentation, including hue changes within one 2 dB segment.
+ const key=[count,tipZone,peak,peakZone].join('|');
+ if(s.v971PaintKey===key)return;
+ s.v971PaintKey=key;s.ledCount=count;
+ const painted=s.v971Painted||(s.v971Painted=new Array(s.leds.length));
+ for(let n=0;n<s.leds.length;n++){
+  const zone=n===tip?tipZone:n<count?'green':n===peak?peakZone:'off',isPeak=n===peak;
+  const state=zone+(isPeak?':peak':'');
+  if(painted[n]===state)continue;painted[n]=state;
+  const led=s.leds[n];led.setAttribute('data-zone',zone);led.setAttribute('data-lit',String(n<count));led.setAttribute('data-peak',String(isPeak));
+ }
+}
+
 function meters(now){
  requestAnimationFrame(meters);v8FrameSample(now);if(document.hidden)return;
  const dt=Math.max(0,Math.min(.2,(now-last)/1000));last=now;
@@ -3270,21 +3374,20 @@ function meters(now){
  for(const s of strips){
   const pk=running?lvl.out[s.c]:0;lvl.out[s.c]=0;
   if(running){s.holdPeak=Math.max(s.holdPeak,pk);if(lvl.energyN>0)s.rmsShown=Math.sqrt(lvl.energy[s.c]/lvl.energyN);s.preShown=Math.max(lvl.pre[s.c],s.preShown*Math.exp(-dt*3));}else{s.rmsShown=0;s.preShown=0;}lvl.energy[s.c]=0;lvl.pre[s.c]=0;
-  const db=pk>1e-6?20*Math.log10(pk)+12:-100;
-  if(db>=s.shown){s.shown=db;s.hold=now+150;}else if(now>s.hold)s.shown=Math.max(db,s.shown-30*dt);
-  if(running&&(db>=11.95||(s.isIn&&lvl.ci[s.c]>=.995)))s.clipUntil=now+1200;
+  const db=v972Db(pk);
+  v971Step(s,db,now,dt,running);
+  if(running&&(pk>1||(s.isIn&&(lvl.ci[s.c]>1||lvl.over[s.c]))))s.clipUntil=now+1200;
+  lvl.over[s.c]=false;
+  if(!running)s.clipUntil=0;
   // Keep all meter statistics active; only avoid hidden/redundant DOM writes.
   if(paintMixer){s.clip.classList.toggle('on',now<s.clipUntil);
-   const count=clamp(Math.ceil((s.shown+60)/2),0,s.leds.length),prev=s.ledCount;
-   const lo=Number.isFinite(prev)?Math.min(prev,count):0,hi=Number.isFinite(prev)?Math.max(prev,count):s.leds.length;
-   for(let n=lo;n<hi;n++){const db=-60+n*2,led=s.leds[n],zone=db>=10?'red':db>=0?'amber':'green';led.setAttribute('data-zone',zone);led.setAttribute('data-lit',String(n<count));led.style.background=n<count?(zone==='red'?'#ff7469':zone==='amber'?'#f2c256':'#79e46f'):(zone==='red'?'#482a2e':zone==='amber'?'#403824':'#233b30');}s.ledCount=count;
+   v971Paint(s);
   const unit=' dBFS';
-  v5Text(s.lv,'PK '+formatMeter(s.shown<=-60?-Infinity:s.shown-12)+unit);
-  v5Text(s.rmsRead,'RMS '+formatMeter(signalDb(s.rmsShown))+unit);
-  v5Text(s.holdRead,'HOLD '+formatMeter(signalDb(s.holdPeak))+unit);
-  const pre=signalDb(s.preShown);v5Text(s.headRead,'HR '+(Number.isFinite(pre)?(-pre).toFixed(1)+' dB':'—'));v668Attr(s.headRead,'data-risk',pre>=0);
-  if(s.peakdot.hidden!==!s.holdPeak)s.peakdot.hidden=!s.holdPeak;v668Style(s.peakdot,'bottom',pos(signalDb(s.holdPeak)+12)+'%');
-  v668Style(s.lv,'color',s.shown>=12?'#ef4444':'#4ade80');}
+  const rms=v972Db(s.rmsShown),max=v972Db(s.holdPeak),pre=v972Db(s.preShown);
+  v5Text(s.lv,'PK '+formatMeter(s.shown)+unit);v972Mark(s.lv,s.shown);
+  v5Text(s.rmsRead,'RMS '+formatMeter(rms)+unit);v972Mark(s.rmsRead,rms);
+  v5Text(s.holdRead,'HOLD '+formatMeter(max)+unit);v972Mark(s.holdRead,max);
+  v5Text(s.headRead,'HR '+(Number.isFinite(pre)?(-pre).toFixed(1)+' dB':'—'));v972Mark(s.headRead,pre);v668Attr(s.headRead,'data-risk',Number.isFinite(pre)&&pre>=0);}
   const r=20*Math.log10(Math.max(lvl.gr[s.c],1e-4));lvl.gr[s.c]=1;
   if(r<s.grv){s.grv=r;s.grHold=now+400;}else if(now>s.grHold)s.grv=Math.min(r,s.grv+12*dt);
   if(!running){s.grv=0;s.grHold=0;}s.limiting=running&&s.grv<=-.3;if(paintMixer)s.lim.classList.toggle('on',s.limiting);
@@ -4486,7 +4589,7 @@ function v8ProjectParse(o){
  if(!o||o.schema!==V8_PROJECT||!o.dsp||!Array.isArray(o.names)||o.names.length!==4||o.names.some(x=>typeof x!=='string'||!x.trim()||x.length>12)||!Array.isArray(o.traces)||o.traces.length>24)throw Error('Format project V8 tidak valid.');
  return {dsp:validatedPreset(o.dsp),names:o.names.map(x=>x.trim()),traces:v75ReadTraces({schema:'zura-dlms-traces-v2',traces:o.traces}),title:typeof o.title==='string'?o.title.slice(0,64):'Project'};
 }
-function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.7.0',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
+function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.7.2',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
 let v8ProjectTitle='';
 function v8ProjectSet(s){v8ProjectMessage=s;v8Text('v8ProjectStatus',s);}
 function v8ProjectExport(){try{pDownload('ZURA-DLMS-Project-V8.json',v8ProjectSnapshot());v8ProjectSet('Project JSON dikirim ke pengelola unduhan.');}catch(e){v8ProjectSet('Export gagal: '+e.message);}}
@@ -4874,7 +4977,7 @@ function v3Refresh(){
  v5Text($('flowMatrix'),routing.flat().filter(x=>x.on).length+' / 4 jalur aktif');
  v5Text($('flowOUT'),'OUT 1 / OUT 2');v5Text($('flowEngine'),recoveryReason?'RESET REQUIRED':v434Starting?'STARTING':live?(v5FileLoading?'LOADING FILE':'RUNNING'):'STOPPED');
  if(!v3StageNodes.length){for(const c of ORD){const cells=Array.from({length:6},()=>el('td'));$('stageRows').append(el('tr',{},...cells));v3StageNodes.push(cells);}}
- for(let i=0;i<4;i++){const c=ORD[i],cells=v3StageNodes[i],g=st?.gate?.[c],q=st?.deq?.[c],values=[NM[c],fmt(st?.raw?.[c]),fmt(st?.ci?.[c]),fmt(st?.co?.[c]),fmt(st?.out?.[c]),live&&Number.isFinite(g)&&Number.isFinite(q)?fmt(g)+' / '+fmt(q):'—'];for(let j=0;j<6;j++)if(cells[j].textContent!==values[j])cells[j].textContent=values[j];}
+ for(let i=0;i<4;i++){const c=ORD[i],cells=v3StageNodes[i],g=st?.gate?.[c],q=st?.deq?.[c],values=[NM[c],fmt(st?.raw?.[c]),fmt(st?.ci?.[c]),fmt(st?.co?.[c]),fmt(st?.out?.[c]),live&&Number.isFinite(g)&&Number.isFinite(q)?fmt(g)+' / '+fmt(q):'—'];for(let j=0;j<6;j++)if(cells[j].textContent!==values[j])cells[j].textContent=values[j];[st?.raw?.[c],st?.ci?.[c],st?.co?.[c],st?.out?.[c]].forEach((amp,j)=>v972Mark(cells[j+1],live?v972Db(amp):null));}
  if(tab===8){const e=$('v3AdvLive');if(e)e.textContent='Gate GR '+fmt(st?.gate?.[ch])+' dB • Dynamic EQ max GR (satu band) '+fmt(st?.deq?.[ch])+' dB';const inactive=!flatResetAllowed()||v3Locked;for(const k of Object.keys(ADV_DEFAULT)){const f=$('adv_'+k);if(f)f.disabled=inactive;}for(let i=0;i<2;i++)for(const k of EXTRA_KEYS){const f=$('adv_extra_'+i+'_'+k);if(f)f.disabled=inactive;}}
  if(tab===4&&$('v4CompLink')){$('v4CompLink').disabled=!flatResetAllowed()||v3Locked;v5Text($('v4CompLinkStatus'),compLink[ch<2?0:1]?(cfg[ch<2?0:2][C_ON]&&cfg[ch<2?1:3][C_ON]?'LINK ACTIVE pada kedua compressor':'LINK SIAP — aktifkan kedua compressor'):'Independent');}if(tab===9)v3CalRead();if(tab===10)v3UpdateRta();
 }
@@ -5011,7 +5114,7 @@ function v64Reduction(id,label,kind='comp'){
  el('div',{className:'v66-dual-track',id:id+'Track'},
   el('div',{className:'v66-dual-rail v66-signal-rail',id:id+'SignalTrack',title:'Peak OUT setelah modul: kiri ke kanan (-72…0 dBFS)'},el('i',{id:id+'Signal'})),
   el('div',{className:'v66-dual-rail v66-gr-rail',id:id+'GRTrack',title:'Gain reduction: kanan ke kiri (0…60 dB)'},el('b',{id:id+'Bar'}))),
- el('div',{className:'v66-dual-label'},el('span',{id:id+'SignalText',textContent:'IN — · OUT → — dBFS'}),el('span',{textContent:'← GR (0…60 dB)'})));
+ el('div',{className:'v66-dual-label'},el('span',{id:id+'SignalText'},el('span',{id:id+'InText',textContent:'IN —'}),' · ',el('span',{id:id+'OutText',textContent:'OUT → — dBFS'})),el('span',{textContent:'← GR (0…60 dB)'})));
  wrapper.children[1].setAttribute('data-kind',kind);return wrapper;
 }
 
@@ -5103,12 +5206,12 @@ function v64Transfer(g,w,h,kind,config,live=null){
 function v66DynTelemetry(now=performance.now()){
  const m=v664DynWindow,active=!!(running&&ctx?.state==='running'&&!recoveryReason&&m&&m.testRev===sourceRevision&&m.testKind===v669DspKind($('kind').value)&&v66TelemetryAt>0&&now-v66TelemetryAt<650);
  const st=active?m:null,c=ch;
- const db=x=>Number.isFinite(x)&&x>=0?(x>0?20*Math.log10(x):-Infinity):null;
+ const db=v972Db;
  const linGR=x=>Number.isFinite(x)&&x>=0?20*Math.log10(Math.max(1e-12,Math.min(1,x))):null;
  const gr=x=>Number.isFinite(x)?Math.min(0,x):null;
  return {active,gate:{input:db(st?.gateIn?.[c]),output:db(st?.gateOut?.[c]),gr:linGR(st?.gate?.[c]),enabled:st?.gateEnabled?.[c],open:st?.gateOpen?.[c]},
  comp:{input:db(st?.ci?.[c]),output:db(st?.co?.[c]),gr:gr(st?.cr?.[c])},
- lim:{input:db(st?.limIn?.[c]),output:db(st?.out?.[c]),gr:linGR(st?.gr?.[c])}};
+ lim:{input:db(v972Pre(st,c)),output:db(st?.out?.[c]),gr:linGR(st?.gr?.[c])}};
 }
 function v64DrawQuick(now=performance.now()){
  if(document.hidden)return;
@@ -5140,9 +5243,10 @@ function v64QuickLive(now=performance.now()){
  for(const [id,kind] of items){
   const text=$(id+'Text'),bar=$(id+'Bar'),signal=$(id+'Signal'),read=$(id+'SignalText'),track=$(id+'Track');if(!text||!bar||!signal||!read||!track||!v668Visible(id,track))continue;
   const {input,output,gr}=tele[kind],valid=tele.active&&Number.isFinite(gr),g=valid?Math.min(0,gr):0,
-   p=tele.active&&Number.isFinite(output)?clamp((output+72)/72*100,0,100):0,r=clamp(-g/60*100,0,100);
-  v5Text(text,valid?g.toFixed(1)+' dB':'— dB');const fmt=v=>tele.active&&v!==null?formatMeter(v):'—';v5Text(read,'IN '+fmt(input)+' · OUT → '+fmt(output)+' dBFS');
-  v668Style(signal,'width',p.toFixed(1)+'%');v668Style(bar,'width',r.toFixed(1)+'%');v668Attr(track,'data-kind',kind);
+   r=clamp(-g/60*100,0,100),inDb=tele.active?input:null,outDb=tele.active?output:null;
+  v5Text(text,valid?g.toFixed(1)+' dB':'— dB');
+  const inText=$(id+'InText'),outText=$(id+'OutText');v5Text(inText,'IN '+formatMeter(inDb));v5Text(outText,'OUT → '+formatMeter(outDb)+' dBFS');v972Mark(inText,inDb);v972Mark(outText,outDb);
+  v972Bar(signal,outDb);v668Style(bar,'width',r.toFixed(1)+'%');v668Attr(track,'data-kind',kind);
  }
  for(const id of ['v66GateState','v66DetailGateState']){
   const e=$(id);if(!e||!v668Visible(id,e))continue;const q=tele.gate,state=!tele.active||typeof q.enabled!=='boolean'?'—':!q.enabled?'BYPASS':q.open?'TARGET OPEN':'TARGET CLOSED';
@@ -5269,31 +5373,30 @@ function compView(){
  return [chHead('Compressor',C_ON),el('div',{className:'row'},v802BindState(el('button',{id:'v4CompLink',type:'button',onclick:()=>{if(!flatResetAllowed()||v3Locked)return notice('STOP dan buka tuning dahulu.','warn');const pair=c<2?0:1;compLink[pair]=!compLink[pair];changed('compLink:'+pair);render();}}),()=>!!compLink[c<2?0:1],'STEREO COMP LINK'),el('span',{id:'v4CompLinkStatus',className:'mut'})),el('div',{className:'mut',textContent:'Link menggunakan gain reduction compressor terbesar pada pasangan IN atau OUT jika kedua compressor aktif; makeup, gate, Dynamic EQ dan limiter tetap independen.'}),field('Detector',dynCtl('detector',c)),el('div',{className:'mut',textContent:'Peak: respons transien. RMS: deteksi energi 30 ms; attack/release mengikuti pengaturan compressor.'}),live,el('div',{className:'comp'},el('div',{},...rows),
   el('div',{},el('canvas',{id:'cc',width:320,height:200}),v64Reduction('v66DetailCompGR','COMP REDUCTION','comp'),el('div',{className:'mut',textContent:'Titik peak IN/OUT aktual dari window DSP; kurva model statis.'})))];
 }
-const hist=[[],[],[],[]],hold=zz(0).map(()=>({i:-60,o:-60,t:0}));
-const toDb=p=>p>1e-6?20*Math.log10(p)+12:-100;
+const hist=[[],[],[],[]],hold=zz(0).map(()=>({i:-Infinity,o:-Infinity,t:0}));
 function compLive(now,dt){
  for(let c=0;c<4;c++){
-  const h=hold[c],i=toDb(lvl.ci[c]),o=toDb(lvl.co[c]);
+  const h=hold[c],i=v972Db(lvl.ci[c]),o=v972Db(lvl.co[c]);
   // Telemetri worklet ~60 Hz: tahan antara report asli, tanpa interpolasi data DSP palsu.
-  if(lvl.ci[c]>0){h.i=i;h.o=o;h.t=now;}else if(now-h.t>100){h.i=Math.max(-100,h.i-60*dt);h.o=Math.max(-100,h.o-60*dt);}
+  if(lvl.ci[c]>0||lvl.co[c]>0){h.i=i;h.o=o;h.t=now;}else if(now-h.t>100){h.i=h.i-60*dt;h.o=h.o-60*dt;if(h.i< -120)h.i=-Infinity;if(h.o< -120)h.o=-Infinity;}
   lvl.ci[c]=lvl.co[c]=0;
   if(running){hist[c].push([h.i,h.o,cfg[c][C_ON]?S(c).cr:0,now]);while(hist[c].length>720||now-hist[c][0][3]>5333)hist[c].shift();}
  }
  const cv2=$('ch');if(!cv2||document.hidden||!v668Visible('compHistory',cv2)||cv2.clientWidth===0||(v41Mobile()&&v41Page!=='process'))return;
  
- const w=cv2.width,H2=cv2.height,g=cv2.getContext('2d'),Y=db=>(12-clamp(db,-48,12))/60*H2,h=hist[ch],n=h.length,X=k=>w-(now-h[k][3])*w/5333;
+ const w=cv2.width,H2=cv2.height,g=cv2.getContext('2d'),Y=db=>(1-v972Percent(db)/100)*H2,h=hist[ch],n=h.length,X=k=>w-(now-h[k][3])*w/5333;
  g.clearRect(0,0,w,H2);g.font='10px monospace';
- for(const db of [0,-12,-24,-36]){g.fillStyle=db?'#16202e':'#334155';g.fillRect(0,Y(db),w,1);g.fillStyle='#64748b';g.fillText(db-12,3,Y(db)-2);}
+ for(const db of [0,-12,-24,-36,-48,-60,-72]){g.fillStyle=db?'#16202e':'#334155';g.fillRect(0,Y(db),w,1);g.fillStyle='#64748b';g.fillText(db,3,clamp(Y(db)-2,10,H2-2));}
  if(n){
   g.beginPath();g.moveTo(X(0),H2);h.forEach((p,k)=>g.lineTo(X(k),Y(p[1])));g.lineTo(X(n-1),H2);g.fillStyle=CH[ch]+'55';g.fill();
   const line=(j,col)=>{g.beginPath();h.forEach((p,k)=>k?g.lineTo(X(k),Y(p[j])):g.moveTo(X(k),Y(p[j])));g.strokeStyle=col;g.lineWidth=1.6;g.stroke();};
   line(1,CH[ch]);line(0,'#e8edf5');
   g.fillStyle='#f59e0bcc';h.forEach((p,k)=>{if(p[2]<-.05)g.fillRect(X(k),0,w/320+1,-p[2]/60*H2);});
  }
- if(cfg[ch][C_ON]){g.setLineDash([5,4]);g.strokeStyle='#f59e0b';g.lineWidth=1;g.beginPath();g.moveTo(0,Y(cfg[ch][C_ON+1]));g.lineTo(w,Y(cfg[ch][C_ON+1]));g.stroke();g.setLineDash([]);}
- const {i,o}=hold[ch],txt=v=>v<=-60?'-∞':(v-12).toFixed(1);
- $('cin').textContent=txt(i);$('cout').textContent=txt(o);$('cred').textContent=(cfg[ch][C_ON]?S(ch).cr:0).toFixed(1);
- $('mi').style.width=clamp((i+48)/60*100,0,100)+'%';$('mo').style.width=clamp((o+48)/60*100,0,100)+'%';
+ if(cfg[ch][C_ON]){g.setLineDash([5,4]);g.strokeStyle='#f59e0b';g.lineWidth=1;g.beginPath();g.moveTo(0,Y(displayParam(C_ON+1,cfg[ch][C_ON+1])));g.lineTo(w,Y(displayParam(C_ON+1,cfg[ch][C_ON+1])));g.stroke();g.setLineDash([]);}
+ const {comp}=v66DynTelemetry(now),i=comp.input,o=comp.output;
+ v5Text($('cin'),formatMeter(i));v5Text($('cout'),formatMeter(o));v972Mark($('cin'),i);v972Mark($('cout'),o);v5Text($('cred'),Number.isFinite(comp.gr)?comp.gr.toFixed(1):'—');
+ v972Bar($('mi'),i);v972Bar($('mo'),o);
 }
 function compCurve(){if($('cc'))v64DrawQuick();}
 
@@ -5360,7 +5463,7 @@ function sync(){
   const g=s.get();s.knob.style.bottom=pos(g)+'%';s.fader.setAttribute('aria-valuenow',g);
   if(document.activeElement!==s.num)s.num.value=g;
   s.mute.classList.toggle('on',!!cfg[s.c][MUTE]);const inv=!!cfg[s.c][5];s.inv.classList.toggle('on',inv);s.inv.textContent=inv?'Ø INV':'Ø NOR';s.inv.setAttribute('aria-pressed',String(inv));
-  {const v=cfg[s.c];const on=s.c===ch;s.root.classList.toggle('sel',on);v802Tag(s.root,s.c);v802Selected(s.selectCh,s.c,on);s.root.style.borderColor=on?CH[s.c]:'';s.root.style.borderTopColor=CH[s.c];s.root.style.boxShadow=on?'0 0 0 1px '+CH[s.c]+' inset':'';s.root.firstChild.style.color=on?CH[s.c]:'';s.mark.hidden=!v[74];s.mark.style.bottom=pos(v[68])+'%';s.lim.textContent=v[74]?'LIMIT':'LIM OFF';}
+  {const v=cfg[s.c];const on=s.c===ch;s.root.classList.toggle('sel',on);v802Tag(s.root,s.c);v802Selected(s.selectCh,s.c,on);s.root.style.borderColor=on?CH[s.c]:'';s.root.style.borderTopColor=CH[s.c];s.root.style.boxShadow=on?'0 0 0 1px '+CH[s.c]+' inset':'';s.root.firstChild.style.color=on?CH[s.c]:'';s.mark.hidden=!v[74];s.mark.style.bottom=v972Percent(displayParam(68,v[68]))+'%';s.lim.textContent=v[74]?'LIMIT':'LIM OFF';}
  }
 }
 let syncFrame=0;function changed(key=""){v5VisualRevision++;wsRecord(key);mCancel("Parameter DSP berubah; ukur ulang.");refreshPresetState();send();if(tab===7)mRefresh();if(tab===5)pProfileRefresh();if(!syncFrame)syncFrame=requestAnimationFrame(()=>{syncFrame=0;sync();draw();v8XRefresh();});}
@@ -5886,7 +5989,7 @@ function v41Init(){
  }
 }
 
-// V9.7.0 — unified non-DSP settings, versioned and independently portable.
+// V9.7.2 — unified non-DSP settings, versioned and independently portable.
 // Never mix with snap(), cfg, presets, source permissions, or project imports.
 const V970_SYS_KEY='dlms.ui.systemSettingsV1',V970_VIS_KEY='dlms.ui.visualSettingsV1';
 const V970_SYS_SCHEMA='zura-dlms-system-settings-v1',V970_VIS_SCHEMA='zura-dlms-visual-settings-v1';
