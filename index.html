@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><link rel="manifest" href="./manifest.webmanifest"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.6.3 • RTA Color Threshold</title>
+<title>DLMS Mini DSP 2x2 ZURA AUDIO — V9.6.4 • RTA Color Threshold</title>
 <meta name="theme-color" content="#101216">
 <meta name="claude:search" content="Simulator DLMS 2x2 di browser. Fader gain dan LED meter dBFS input serta output, PEQ 15 band yang bisa digeser di spektrum, EQ 31 band, compressor, routing input, crossover, delay, limiter, FIR EQ, phase analyzer, measurement, Auto EQ, dan preset.">
 <style>
@@ -228,7 +228,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
 <div id="presetToast" class="preset-toast" hidden><div><strong id="presetToastTitle"></strong><div id="presetToastText" role="status" aria-live="polite" aria-atomic="true"></div></div><button id="presetToastClose" aria-label="Tutup notifikasi preset">×</button></div>
 <div class="wrap">
 <header class="row">
- <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.6.3</small></div>
+ <div class="v61-brand"><strong>ZURA AUDIO</strong><small>DLMS 2×2 · V9.6.4</small></div>
  <div class="row" id="pre"></div>
  <div class="v3-toolbar"><label>Workspace <select id="v3Mode" aria-label="Mode workspace"><option value="advanced">Advanced</option><option value="basic">Basic</option></select></label><button id="tuneLock" aria-pressed="false" title="Kunci kontrol tuning; transport tetap tersedia">LOCK TUNING</button></div>
  <span id="presetState" class="preset-state" role="status">FLAT / DEFAULT</span>
@@ -370,7 +370,7 @@ header{border-bottom:2px solid #22b9cd}button.on,.module-tabs button.on{backgrou
    </div>
    <div class="v63-graphbar">
     <span id="v63RtaState" data-live="false">RTA SIAP</span>
-    <div class="v63-graph-actions"><button id="v962Range" type="button" aria-pressed="false" title="Skala tampilan EQ ±15 / ±24 dB; tidak mengubah audio">±15 dB</button><button id="v963ColorToggle" type="button" aria-expanded="false" aria-controls="v963ColorPanel" title="Atur batas warna visual RTA">WARNA RTA</button><button id="v63RtaToggle" type="button" aria-pressed="true" title="Tampilkan atau sembunyikan RTA di grafik PEQ (audio tidak berubah)">RTA ON</button><button id="v63PeqToggle" type="button" aria-pressed="true" title="Aktif atau bypass PEQ channel terpilih">PEQ ON</button><button id="v66Polarity" type="button" aria-pressed="false" title="Balik polarity channel terpilih">Ø NORMAL</button></div>
+    <div class="v63-graph-actions"><button id="v962Range" type="button" aria-pressed="false" title="Skala EQ ±15 / ±24 dB. RTA tetap menggunakan seluruh tinggi grafik dan batas warnanya tidak berubah.">±15 dB</button><button id="v963ColorToggle" type="button" aria-expanded="false" aria-controls="v963ColorPanel" title="Atur batas warna visual RTA">WARNA RTA</button><button id="v63RtaToggle" type="button" aria-pressed="true" title="Tampilkan atau sembunyikan RTA di grafik PEQ (audio tidak berubah)">RTA ON</button><button id="v63PeqToggle" type="button" aria-pressed="true" title="Aktif atau bypass PEQ channel terpilih">PEQ ON</button><button id="v66Polarity" type="button" aria-pressed="false" title="Balik polarity channel terpilih">Ø NORMAL</button></div>
    </div>
    <section id="v963ColorPanel" hidden aria-label="Pengaturan batas warna RTA">
     <div class="v963-head"><strong>RTA COLOR THRESHOLD</strong><button id="v963ColorClose" type="button">TUTUP</button></div>
@@ -3218,7 +3218,7 @@ const strips=['IN 1','IN 2','OUT 1','OUT 2'].map((name,i)=>{
  title.onchange=()=>setName(c,title.value);title.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')title.blur();};
  return {title,selectCh,inv,txt:0,cmp,cr:0,lim,mark,i,c,isIn,get,root,knob,fader,leds,num,lv,rmsRead,holdRead,headRead,peakdot,gr,clip,mute,shown:-100,hold:0,grv:0,grHold:0,clipUntil:0,holdPeak:0,rmsShown:0,preShown:0};
 });
-// V9.6.3: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
+// V9.6.4: full-refresh visual scheduling. Meter accumulation and DSP/watchdogs stay independent.
 
 const v668Surfaces=new Map(),v668Visibility=new WeakMap();
 let v668Observer=null;
@@ -3349,10 +3349,12 @@ function v63Columns(data,fs,fft,count){
  return a;
 }
 // RTA relative VISUAL scale (not an actual dB gain or dBFS reading).
-// fixed −100…0 FFT dB -> −15…+15, so colors match their plotted height.
+// fixed −100…0 FFT dB -> −15…+15 for colors (independent of EQ zoom).
 // Each frequency column uses ONE hue from base to peak. No auto-leveling.
 function v962RtaRel(db){return clamp(db,-100,0)*.3+15;}
-function v962RtaY(db,p){const range=p.range||15;return p.t+(range-v962RtaRel(db))/(range*2)*p.h;}
+// Map FFT using the entire plot height in BOTH EQ zoom modes.
+ // The left EQ axis is separate when ±24 is selected.
+function v962RtaY(db,p){return p.b-(clamp(db,-100,0)+100)/100*p.h;}
 // UI-only color preferences; no participation in cfg, preset or audio packets.
 const V963_RTA_KEY='dlms.ui.rtaColorV1',V963_DEFAULT_THRESHOLDS=Object.freeze([-10,-5,5,10]),V963_COLORS=Object.freeze(['#2374ede6','#16c8f9e5','#27dd73e4','#f1d53de8','#fa424aeb']);
 function v963Default(){return {thresholds:[...V963_DEFAULT_THRESHOLDS],hysteresis:.4};}
@@ -3408,9 +3410,10 @@ function v63Grid(g,p,w,h,master=false){
  }
  if(!master)for(const db of [-100,-83.333333,-66.666667,-50,-33.333333,-16.666667,0]){
   const py=v962RtaY(db,p);
+  g.fillStyle='#63788b';g.fillRect(p.r,clamp(py,p.t,p.b-1),3,1);
   g.textAlign='left';g.fillStyle='#8ea7b9';g.fillText(String(+db.toFixed(p.w>=460?1:0)),p.r+4,clamp(py+3,p.t+8,p.b-1));
  }
- g.textAlign='left';g.fillStyle='#91afc3';g.font='9px system-ui, sans-serif';g.fillText(master?'FFT dB':'EQ dB / RTA rel.',3,11);
+ g.textAlign='left';g.fillStyle='#91afc3';g.font='9px system-ui, sans-serif';g.fillText(master?'FFT dB':p.range===24?'EQ dB':'EQ dB / RTA rel.',3,11);
  if(!master){g.textAlign='right';g.fillText('FFT dB',w-3,11);g.textAlign='left';}
  g.strokeStyle='#374353';g.lineWidth=1;g.strokeRect(p.l,p.t,p.w,p.h);
 }
@@ -3430,7 +3433,7 @@ function v668Grid(g,p,w,h,d,master=false){
 const v961BarWidth=step=>Math.max(.7,step-Math.min(.85,step*.14));
 function v63RtaBars(g,p,cols,key=null,now=0){
  const n=cols.length;if(!n||p.h<=0)return;
- const step=p.w/n,bar=v961BarWidth(step),base=v962RtaY(-100,p),zones=v963ColorHistory(key,now,n);
+ const step=p.w/n,bar=v961BarWidth(step),base=p.b,zones=v963ColorHistory(key,now,n);
  for(let j=0;j<n;j++){
   const db=cols[j];if(!Number.isFinite(db)||db<=-100){if(zones)zones[j]=-1;continue;}
   const y=v962RtaY(db,p),px=p.l+j*step,rel=v962RtaRel(db),zone=zones?v963Zone(rel,zones[j]):v963RawZone(rel);
@@ -3492,7 +3495,7 @@ $('v66Polarity').onclick=()=>v66TogglePolarity(ch);
 function v963SyncLegend(){
  const t=v963ColorConfig.thresholds,ends=[-15,...t,15],fmt=v=>v>0?'+'+v:String(v);
  const legend=$('v963Legend'),swatch=$('v963Swatch');
- if(legend)legend.setAttribute('title','RTA relatif: biru < '+fmt(t[0])+', cyan ≥ '+fmt(t[0])+', hijau ≥ '+fmt(t[1])+', kuning ≥ '+fmt(t[2])+', merah > '+fmt(t[3])+'. Toleransi turun '+v963ColorConfig.hysteresis.toFixed(1)+'. Bukan CLIP/dBFS.');
+ if(legend)legend.setAttribute('title','RTA relatif: biru < '+fmt(t[0])+', cyan ≥ '+fmt(t[0])+', hijau ≥ '+fmt(t[1])+', kuning ≥ '+fmt(t[2])+', merah > '+fmt(t[3])+'. Toleransi turun '+v963ColorConfig.hysteresis.toFixed(1)+'. Pada EQ ±24 baca sumbu FFT kanan; batas warna tetap. Bukan CLIP/dBFS.');
  if(swatch)swatch.style.background='linear-gradient(to right,'+V963_COLORS.map((c,i)=>c+' '+((ends[i]+15)/30*100).toFixed(2)+'% '+((ends[i+1]+15)/30*100).toFixed(2)+'%').join(',')+')';
 }
 function v963SyncFields(){
@@ -3676,7 +3679,7 @@ function graph(){
 }
 const dot=(b,p=v63PlotBox(W(),H()))=>[v63X(effectiveFreq(cfg[ch][7+b*4]),p),v63Y(cfg[ch][8+b*4],p)];
 let dragging=false,v63Gesture=null;
-$('v962Range').onclick=()=>{if(dragging||v962NeedsWide())return;v962Wide=!v962Wide;graph();};
+$('v962Range').onclick=()=>{if(dragging||v962NeedsWide())return;v962Wide=!v962Wide;v5VisualRevision++;graph();};
 const at=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
 function near(px,py){
  let best=-1,dist=18;const p=v63PlotBox(W(),H());
@@ -4458,7 +4461,7 @@ function v8ProjectParse(o){
  if(!o||o.schema!==V8_PROJECT||!o.dsp||!Array.isArray(o.names)||o.names.length!==4||o.names.some(x=>typeof x!=='string'||!x.trim()||x.length>12)||!Array.isArray(o.traces)||o.traces.length>24)throw Error('Format project V8 tidak valid.');
  return {dsp:validatedPreset(o.dsp),names:o.names.map(x=>x.trim()),traces:v75ReadTraces({schema:'zura-dlms-traces-v2',traces:o.traces}),title:typeof o.title==='string'?o.title.slice(0,64):'Project'};
 }
-function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.6.3',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
+function v8ProjectSnapshot(){return {schema:V8_PROJECT,version:'9.6.4',title:v8ProjectTitle.trim().slice(0,64)||'ZURA DLMS Project',createdAt:new Date().toISOString(),dsp:snap(),names:NM.slice(),traces:v71Memory.map(v75Trace),notes:'No source audio, raw samples, device IDs, capture authorization or automatic start. Imports preserve current mutes; traces historical.'};}
 let v8ProjectTitle='';
 function v8ProjectSet(s){v8ProjectMessage=s;v8Text('v8ProjectStatus',s);}
 function v8ProjectExport(){try{pDownload('ZURA-DLMS-Project-V8.json',v8ProjectSnapshot());v8ProjectSet('Project JSON dikirim ke pengelola unduhan.');}catch(e){v8ProjectSet('Export gagal: '+e.message);}}
